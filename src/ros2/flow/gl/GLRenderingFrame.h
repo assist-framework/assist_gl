@@ -2,6 +2,7 @@
 
 #include <ros2/flow/visual/ImGuiWindow.h>
 #include <ros2/flow/type/Vec.h>
+#include <ros2/flow/components/GLCamera.h>
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_internal.h>
@@ -13,6 +14,7 @@ class GLRenderingFrame : public GuiInternalData
 {
 public:
 	GLRenderingFrame()
+	: d_camera(initParams(&d_camera,"camera","camera"))
 	{
 		initVisual();
 		initTexture();
@@ -119,7 +121,7 @@ public:
 
 			glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
 			glBindTexture(GL_TEXTURE_2D, m_imageTexture);
-
+			d_camera.beginEdit().setCamera();
 
 
 			ImGui::Image((ImTextureID)m_imageTexture, wsize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
@@ -129,15 +131,19 @@ public:
 			if(ImGui::IsItemHovered()) //Mouse is on the image
 			{
 				if(ImGui::IsMouseClicked(ImGuiMouseButton_Left))
-					std::cout<<"Left click !"<<std::endl;
+					d_camera.beginEdit().mouseLeftPressed(ImGui::GetMousePos().x,ImGui::GetMousePos().y);
+				else if(ImGui::IsMouseClicked(ImGuiMouseButton_Right))
+					d_camera.beginEdit().mouseRightPressed(ImGui::GetMousePos().x,ImGui::GetMousePos().y);
 				else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left))
-					std::cout<<"Left drag !"<<std::endl;
+					d_camera.beginEdit().mouseMoveEvent(ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).x,ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).y);
+				else if (ImGui::IsMouseDragging(ImGuiMouseButton_Right))
+					d_camera.beginEdit().mouseMoveEvent(ImGui::GetMouseDragDelta(ImGuiMouseButton_Right).x,ImGui::GetMouseDragDelta(ImGuiMouseButton_Right).y);
 				else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left))
-					std::cout<<"Left Released !"<<std::endl;
+					d_camera.beginEdit().mouseReleased();
 
 				float MW = ImGui::GetIO().MouseWheel;
 
-				if(MW != 0.0) std::cout<<"Mouse wheel : "<<ImGui::GetIO().MouseWheel<<std::endl;
+				if(MW != 0.0) d_camera.beginEdit().wheelEvent(ImGui::GetIO().MouseWheel);
 
 
 			}
@@ -152,6 +158,8 @@ public:
 	}
 
 	void open() { m_open = true; }
+
+	Params<gl::GLCamera> d_camera;
 
 private:
 

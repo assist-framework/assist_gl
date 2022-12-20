@@ -6,26 +6,13 @@ add_compile_options(-Wall -Wextra -Wpedantic)
 
 include_directories(src/)
 
-#file(GLOB_RECURSE HEADER_FILES
-#    "src/*.h"
-#    "src/*.inl"
-#)
-#
-#file(GLOB_RECURSE SOURCE_FILES
-#    "src/*.cpp"
-#)
-
 file(GLOB_RECURSE HEADER_FILES
-    "src/*/GLRenderingFrame.h"
-    "src/*/VisualModel.h"
-    "src/*/VisualFactory.h"
-
+    "src/ros2/*.h"
+    "src/ros2/*.inl"
 )
 
 file(GLOB_RECURSE SOURCE_FILES
-    "src/*/initPlugin.cpp"
-    "src/*/VisualFactory.cpp"
-    "src/*/VisualParams.cpp"
+    "src/ros2/*.cpp"
 )
 
 find_package(ros2_flow REQUIRED)
