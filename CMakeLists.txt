@@ -18,11 +18,12 @@ file(GLOB_RECURSE SOURCE_FILES
 find_package(ros2_flow REQUIRED)
 find_package(ros2_glfw REQUIRED)
 find_package(ros2_imgui REQUIRED)
+find_package(ros2_node-editor REQUIRED)
 find_package(GLEW REQUIRED)
 include_directories(${GLEW_INCLUDE_DIRS})
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 #target_link_libraries(${PROJECT_NAME} ros2_flow ros2_flow_glfw glut GL GLU GLEW)
-target_link_libraries(${PROJECT_NAME} ros2_flow ros2_glfw  ros2_imgui glut GL GLU GLEW)
+target_link_libraries(${PROJECT_NAME} ros2_flow ros2_glfw  ros2_imgui ros2_node-editor glut GL GLU GLEW)
 
 create_package()
