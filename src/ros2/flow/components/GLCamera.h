@@ -11,7 +11,10 @@ namespace ros2::flow::gl
 class GLCamera
 {
 public:
-	GLCamera() = default;
+	GLCamera() : m_lookAt(Vector3(0,0,0)), m_orientation(Quat::identity()), m_distance(1.0)
+	{
+		saveView();
+	}
 
 	virtual ~GLCamera() = default;
 
@@ -31,6 +34,23 @@ public:
 	{
 		return m_simulation_size;
 	}
+
+	void saveView()
+	{
+		m_saved_lookAt = m_lookAt;
+		m_saved_orientation = m_orientation;
+		m_saved_distance = m_distance;
+	}
+
+
+	void loadView()
+	{
+		 m_lookAt = m_saved_lookAt;
+		 m_orientation = m_saved_orientation;
+		 m_distance = m_saved_distance;
+	}
+
+
 
 	void setCamera()
 	{
@@ -66,15 +86,11 @@ public:
 
 	void mouseLeftPressed(int x, int y)
 	{
-		m_mouse_x = x;
-		m_mouse_y = y;
 		m_camera_mode = 1;
 	}
 
 	void mouseRightPressed(int x, int y)
 	{
-		m_mouse_x = x;
-		m_mouse_y = y;
 		m_camera_mode = 2;
 	}
 
@@ -86,17 +102,13 @@ public:
 	void wheelEvent(double delta)
 	{
 		m_camera_mode = 0;
-		zoomCamera(delta);
+		zoomCamera(delta*20);
 	}
 
 	void mouseMoveEvent(int x, int y)
 	{
-		int dx = x - m_mouse_x;
-		int dy = y - m_mouse_y;
-
-		m_mouse_x = x;
-		m_mouse_y = y;
-
+		int dx = x ;
+		int dy = y ;
 		if (m_camera_mode == 1) rotateCamera(dx, dy);
 		else if (m_camera_mode == 2) translateCamera(dx, dy);
 		else if (m_camera_mode == 3) zoomCamera(dy);
@@ -138,13 +150,16 @@ public:
 	}
 
 private:
-	int m_mouse_x;
-	int m_mouse_y;
 	int m_camera_mode;
+
 	Vector3 m_lookAt;
 	Quat m_orientation;
 	double m_distance;
 	double m_simulation_size;
+
+	Vector3 m_saved_lookAt;
+	Quat m_saved_orientation;
+	double m_saved_distance;
 };
 
 

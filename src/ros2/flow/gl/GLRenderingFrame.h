@@ -115,19 +115,31 @@ public:
 		if(m_open)
 		{
 			ImGui::Begin("OpenGL rendering", &m_open);
+
 			if(ImGui::Button("ResetView"))
 			{
 				flow::gl::BoundingBox bbox;
 				for(auto it = ctx->getData().begin(); it!=ctx->getData().end(); ++it)
 				{
-					BaseVisualModel *visuModel;
-					if (visuModel = (*it)->internalData().get<BaseVisualModel>())
+					VisualModelContainer *visuModel;
+					if (visuModel = (*it)->internalData().get<VisualModelContainer>())
 					{
-						visuModel->computeBBox(&bbox);
+						visuModel->getVisualModel()->computeBBox(&bbox);
 					}
 				}
 				d_camera.beginEdit().resetCamera(bbox);
 			}
+			ImGui::SameLine();
+			if(ImGui::Button("SaveView"))
+			{
+				d_camera.beginEdit().saveView();
+			}
+			ImGui::SameLine();
+			if(ImGui::Button("ReloadView"))
+			{
+				d_camera.beginEdit().loadView();
+			}
+
 			ImGui::BeginChild("Render",ImVec2(0, 0), false, ImGuiWindowFlags_NoMove /* Don't move when mouse is dragged over the image, to allow camera motion */);
 
 			ImVec2 wsize = ImGui::GetWindowSize();
@@ -135,23 +147,31 @@ public:
 
 			glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
 			glBindTexture(GL_TEXTURE_2D, m_imageTexture);
+
+			GLuint clearColor[4] = {0, 0, 0, 0};
+			glClearBufferuiv(GL_COLOR, 0, clearColor);
+			glClearTexImage(m_imageTexture, 0, GL_RGB, GL_UNSIGNED_BYTE, &clearColor);
+//			initVisual();
+//			initTexture();
+
 			d_camera.beginEdit().setCamera();
 
 			for(auto it = ctx->getData().begin(); it!=ctx->getData().end(); ++it)
 			{
+				VisualModelContainer* visuModelCont;
 				BaseVisualModel* visuModel;
-				if(visuModel = (*it)->internalData().get<BaseVisualModel>())
+				if(visuModelCont = (*it)->internalData().get<VisualModelContainer>())
 				{
-					visuModel->draw();
+					visuModelCont->getVisualModel()->draw();
 				}
 				else if ( visuModel = flow::gl::VisualFactory::getFactory()->create(*it) )
 				{
-					(*it)->internalData().set<BaseVisualModel>(visuModel);
+					(*it)->internalData().set<VisualModelContainer>(new VisualModelContainer(visuModel));
 					visuModel->draw();
 				}
 
 			}
-
+			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_imageTexture, 0);
 
 			ImGui::Image((ImTextureID)m_imageTexture, wsize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
 
