@@ -178,7 +178,7 @@ public:
 
 			//Capture mouse event for GL camera settings
 			ImGui::SetItemUsingMouseWheel();
-			
+
 			if(m_mouseClicked || ImGui::IsItemHovered()) //Mouse is on the image
 			{
 				if(ImGui::IsMouseClicked(ImGuiMouseButton_Left))

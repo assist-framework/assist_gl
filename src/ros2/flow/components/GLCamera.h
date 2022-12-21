@@ -11,10 +11,7 @@ namespace ros2::flow::gl
 class GLCamera
 {
 public:
-	GLCamera() : m_lookAt(Vector3(0,0,0)), m_orientation(Quat::identity()), m_distance(1.0)
-	{
-		saveView();
-	}
+	GLCamera() = default;
 
 	virtual ~GLCamera() = default;
 
@@ -40,14 +37,16 @@ public:
 		m_saved_lookAt = m_lookAt;
 		m_saved_orientation = m_orientation;
 		m_saved_distance = m_distance;
+		m_saved_simulation_size = m_simulation_size;
 	}
 
 
 	void loadView()
 	{
-		 m_lookAt = m_saved_lookAt;
-		 m_orientation = m_saved_orientation;
-		 m_distance = m_saved_distance;
+		m_lookAt = m_saved_lookAt;
+		m_orientation = m_saved_orientation;
+		m_distance = m_saved_distance;
+		m_simulation_size = m_saved_simulation_size;
 	}
 
 
@@ -147,12 +146,17 @@ public:
 		in >> cam.m_lookAt;
 		in >> cam.m_orientation;
 		in >> cam.m_distance;
+		in >> cam.m_simulation_size;
+		in >> cam.m_saved_lookAt;
+		in >> cam.m_saved_orientation;
+		in >> cam.m_saved_distance;
+		in >> cam.m_saved_simulation_size;
 		return in;
 	}
 
 	friend std::ostream & operator<<(std::ostream& out ,const GLCamera& cam)
 	{
-		return out<<cam.m_lookAt<<" "<<cam.m_orientation<<" "<<cam.m_distance;
+		return out<<cam.m_lookAt<<" "<<cam.m_orientation<<" "<<cam.m_distance<<" "<<cam.m_simulation_size<<" "<<cam.m_saved_lookAt<<" "<<cam.m_saved_orientation<<" "<<cam.m_saved_distance<<" "<<cam.m_saved_simulation_size;
 	}
 
 private:
@@ -168,6 +172,7 @@ private:
 	Vector3 m_saved_lookAt;
 	Quat m_saved_orientation;
 	double m_saved_distance;
+	double m_saved_simulation_size;
 };
 
 
