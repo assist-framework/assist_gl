@@ -86,11 +86,17 @@ public:
 
 	void mouseLeftPressed(int x, int y)
 	{
+		m_clicked_lookAt = m_lookAt;
+		m_clicked_orientation = m_orientation;
+
 		m_camera_mode = 1;
 	}
 
 	void mouseRightPressed(int x, int y)
 	{
+		m_clicked_lookAt = m_lookAt;
+		m_clicked_orientation = m_orientation;
+
 		m_camera_mode = 2;
 	}
 
@@ -102,7 +108,7 @@ public:
 	void wheelEvent(double delta)
 	{
 		m_camera_mode = 0;
-		zoomCamera(delta*20);
+		zoomCamera(delta*50);
 	}
 
 	void mouseMoveEvent(int x, int y)
@@ -119,7 +125,7 @@ public:
 		Quat qx = Quat(Vector3(0, 1, 0), dx * -0.005);
 		Quat qy = Quat(Vector3(1, 0, 0), dy * 0.005);
 
-		m_orientation = m_orientation * qx * qy;
+		m_orientation = m_clicked_orientation * qx * qy;
 	}
 
 	void translateCamera(int dx, int dy)
@@ -127,7 +133,7 @@ public:
 		Vector3 X = m_orientation.rotate(Vector3(1, 0, 0)) * 0.001 * m_simulation_size;
 		Vector3 Y = m_orientation.rotate(Vector3(0, 1, 0)) * 0.001 * m_simulation_size;
 
-		m_lookAt = m_lookAt + X * dx + Y * dy;
+		m_lookAt = m_clicked_lookAt + X * dx + Y * dy;
 	}
 
 	void zoomCamera(int dy)
@@ -151,6 +157,8 @@ public:
 
 private:
 	int m_camera_mode;
+	Vector3 m_clicked_lookAt;
+	Quat    m_clicked_orientation;
 
 	Vector3 m_lookAt;
 	Quat m_orientation;
