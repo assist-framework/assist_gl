@@ -16,6 +16,7 @@ class GLRenderingFrame : public visual::GuiInternalData
 public:
 	GLRenderingFrame()
 	: d_camera(initParams(&d_camera,"camera","camera"))
+	, m_mouseClicked(false)
 	{
 		initVisual();
 		initTexture();
@@ -177,18 +178,28 @@ public:
 
 			//Capture mouse event for GL camera settings
 			ImGui::SetItemUsingMouseWheel();
-			if(ImGui::IsItemHovered()) //Mouse is on the image
+			
+			if(m_mouseClicked || ImGui::IsItemHovered()) //Mouse is on the image
 			{
 				if(ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+				{
+					m_mouseClicked = true;
 					d_camera.beginEdit().mouseLeftPressed(ImGui::GetMousePos().x,ImGui::GetMousePos().y);
+				}
 				else if(ImGui::IsMouseClicked(ImGuiMouseButton_Right))
-					d_camera.beginEdit().mouseRightPressed(ImGui::GetMousePos().x,ImGui::GetMousePos().y);
+				{
+					m_mouseClicked = true;
+					d_camera.beginEdit().mouseRightPressed(ImGui::GetMousePos().x, ImGui::GetMousePos().y);
+				}
 				else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left))
 					d_camera.beginEdit().mouseMoveEvent(ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).x,ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).y);
 				else if (ImGui::IsMouseDragging(ImGuiMouseButton_Right))
 					d_camera.beginEdit().mouseMoveEvent(ImGui::GetMouseDragDelta(ImGuiMouseButton_Right).x,ImGui::GetMouseDragDelta(ImGuiMouseButton_Right).y);
 				else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left))
+				{
+					m_mouseClicked = false;
 					d_camera.beginEdit().mouseReleased();
+				}
 
 				float MW = ImGui::GetIO().MouseWheel;
 
@@ -216,6 +227,7 @@ private:
 	GLuint m_frameBuff;
 	GLuint m_imageTexture;
 
+	bool m_mouseClicked;
 
 };
 
