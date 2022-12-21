@@ -2,25 +2,25 @@
 
 #include <ros2/flow/model/DataNode.h>
 //#include <ros2/flow/data/VisualParams.h>
-//#include <ros2/flow/type/BoundingBox.h>
+#include <ros2/flow/type/BoundingBox.h>
 //#include <ros2/flow/gl/GlEvent.h>
 #include <ros2/flow/visual/ImGuiWindow.h>
 
 namespace ros2::flow::gl {
 
-class BaseVisualModel : public ros2::flow::visual::GuiInternalData {
+class BaseVisualModel : public ros2::flow::InternalDataContainer::InternalData {
 public:
 
-//    typedef std::shared_ptr<BaseVisualModel> SPtr;
-//
+    typedef std::shared_ptr<BaseVisualModel> SPtr;
+
+    virtual void computeBBox(BoundingBox * /*boox*/) = 0;
+
+	virtual void draw() = 0;
+
 //    virtual BaseObject * getOwner() { return this; }
-//
-//    virtual void draw() = 0;
-//
-//    virtual void computeBBox(BoundingBox * /*boox*/) = 0;
-//
+
 //    virtual void mousePressEvent(MouseEvent /*e*/) {}
-//
+
 //    virtual void mouseReleaseEvent(MouseEvent /*e*/) {}
 //
 //    virtual void wheelEvent ( WheelEvent /*e*/) {}
@@ -33,20 +33,20 @@ template<class OBJECT>
 class VisualModel : public BaseVisualModel {
 public:
 
-//    VisualModel(OBJECT * obj) : m_object(obj) {}
-//
-//    virtual void draw(OBJECT * obj) = 0;
-//
-//    virtual void computeBBox(OBJECT * obj, BoundingBox * /*boox*/) = 0;
-//
-//    void draw() override { draw(m_object); }
-//
-//    void computeBBox(BoundingBox * bbox) override { computeBBox(m_object,bbox); }
-//
-//    BaseObject * getOwner() override { return m_object; }
+    VisualModel(BaseDataContainer * obj) : m_object(obj) {}
+
+    virtual void draw(OBJECT * obj) = 0;
+
+    virtual void computeBBox(OBJECT * obj, BoundingBox * /*boox*/) = 0;
+
+    void draw() override { draw(reinterpret_cast<OBJECT*>(m_object->getValueVoid())); }
+
+    void computeBBox(BoundingBox * bbox) override { computeBBox(reinterpret_cast<OBJECT*>(m_object->getValueVoid()),bbox); }
+
+//	OBJECT * getOwner() override { return m_object; }
 
 private:
-    OBJECT * m_object;
+	BaseDataContainer * m_object;
 };
 
 }

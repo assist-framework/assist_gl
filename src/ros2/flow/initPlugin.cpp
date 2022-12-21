@@ -55,7 +55,7 @@ static void initPlugin(void) {
                                                 
 	flow::CustomPluginMethods func = [](flow::Context* ctx ) -> void
 	{
-		auto ID  = ctx->internalData().get_or_create<ros2::flow::visual::GLRenderingFrame>();
+		auto ID  = ctx->internalData().get_or_create<ros2::flow::gl::GLRenderingFrame>();
 		ID->open();
 	};
 

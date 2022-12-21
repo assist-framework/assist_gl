@@ -51,16 +51,7 @@ public:
 		unsigned width = viewport[2];
 		unsigned height = viewport[3];
 
-		flow::gl::BoundingBox bbox;
-//		for (auto it = m_visuals.begin(); it != m_visuals.end(); it++)
-//		{
-//			it->second->computeBBox(&bbox);
-//		}
-//
-//		if (bbox.norm() > 1.2 * getSimulationSize())
-//		{
-//			resetCamera(bbox);
-//		}
+
 
 		glViewport(0, 0, width, height);
 		glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix

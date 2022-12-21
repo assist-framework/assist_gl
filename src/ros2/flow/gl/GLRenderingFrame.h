@@ -2,15 +2,16 @@
 
 #include <ros2/flow/visual/ImGuiWindow.h>
 #include <ros2/flow/type/Vec.h>
+#include <ros2/flow/gl/VisualFactory.h>
 #include <ros2/flow/components/GLCamera.h>
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_internal.h>
 
-namespace ros2::flow::visual
+namespace ros2::flow::gl
 {
 
-class GLRenderingFrame : public GuiInternalData
+class GLRenderingFrame : public visual::GuiInternalData
 {
 public:
 	GLRenderingFrame()
@@ -114,6 +115,19 @@ public:
 		if(m_open)
 		{
 			ImGui::Begin("OpenGL rendering", &m_open);
+			if(ImGui::Button("ResetView"))
+			{
+				flow::gl::BoundingBox bbox;
+				for(auto it = ctx->getData().begin(); it!=ctx->getData().end(); ++it)
+				{
+					BaseVisualModel *visuModel;
+					if (visuModel = (*it)->internalData().get<BaseVisualModel>())
+					{
+						visuModel->computeBBox(&bbox);
+					}
+				}
+				d_camera.beginEdit().resetCamera(bbox);
+			}
 			ImGui::BeginChild("Render",ImVec2(0, 0), false, ImGuiWindowFlags_NoMove /* Don't move when mouse is dragged over the image, to allow camera motion */);
 
 			ImVec2 wsize = ImGui::GetWindowSize();
@@ -122,6 +136,21 @@ public:
 			glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
 			glBindTexture(GL_TEXTURE_2D, m_imageTexture);
 			d_camera.beginEdit().setCamera();
+
+			for(auto it = ctx->getData().begin(); it!=ctx->getData().end(); ++it)
+			{
+				BaseVisualModel* visuModel;
+				if(visuModel = (*it)->internalData().get<BaseVisualModel>())
+				{
+					visuModel->draw();
+				}
+				else if ( visuModel = flow::gl::VisualFactory::getFactory()->create(*it) )
+				{
+					(*it)->internalData().set<BaseVisualModel>(visuModel);
+					visuModel->draw();
+				}
+
+			}
 
 
 			ImGui::Image((ImTextureID)m_imageTexture, wsize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
