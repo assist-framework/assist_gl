@@ -3,6 +3,7 @@
 #include <ros2/flow/type/BoundingBox.h>
 #include <ros2/flow/type/Vec.h>
 #include <ros2/flow/type/Quat.h>
+#include <ros2/flow/type/RigidTypes.h>
 
 
 namespace ros2::flow::gl
@@ -140,6 +141,14 @@ public:
 		m_distance = m_distance * pow(0.99, dy * 0.1);
 	}
 
+
+	Vec<8,double> getCameraPose() const
+	{
+		return Vec<8,double>(m_lookAt[0],m_lookAt[1],m_lookAt[2],
+							 m_orientation[0],m_orientation[1],m_orientation[2],
+				m_distance);
+
+	}
 
 	friend std::istream& operator>>(std::istream& in ,GLCamera& cam)
 	{

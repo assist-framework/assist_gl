@@ -140,6 +140,11 @@ public:
 			{
 				d_camera.beginEdit().loadView();
 			}
+			ImGui::SameLine();
+			std::stringstream cameraString;
+			cameraString<<d_camera.getValue().getCameraPose();
+			ImGui::Text(cameraString.str().c_str());
+
 
 			ImGui::BeginChild("Render",ImVec2(0, 0), false, ImGuiWindowFlags_NoMove /* Don't move when mouse is dragged over the image, to allow camera motion */);
 
