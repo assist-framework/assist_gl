@@ -122,10 +122,10 @@ public:
 				flow::gl::BoundingBox bbox;
 				for(auto it = ctx->getData().begin(); it!=ctx->getData().end(); ++it)
 				{
-					VisualModelContainer *visuModel;
-					if (visuModel = (*it)->internalData().get<VisualModelContainer>())
+					BaseVisualModel *visuModel;
+					if (visuModel = (*it)->internalData().get<BaseVisualModel>())
 					{
-						visuModel->getVisualModel()->computeBBox(&bbox);
+						visuModel->computeBBox(&bbox);
 					}
 				}
 				d_camera.beginEdit().resetCamera(bbox);
@@ -164,15 +164,15 @@ public:
 
 			for(auto it = ctx->getData().begin(); it!=ctx->getData().end(); ++it)
 			{
-				VisualModelContainer* visuModelCont;
+				BaseVisualModel* visuModelCont;
 				BaseVisualModel* visuModel;
-				if(visuModelCont = (*it)->internalData().get<VisualModelContainer>())
+				if(visuModelCont = (*it)->internalData().get<BaseVisualModel>())
 				{
-					visuModelCont->getVisualModel()->draw();
+					visuModelCont->draw();
 				}
 				else if ( visuModel = flow::gl::VisualFactory::getFactory()->create(*it) )
 				{
-					(*it)->internalData().set<VisualModelContainer>(new VisualModelContainer(visuModel));
+					(*it)->internalData().set<BaseVisualModel>(visuModel);
 					visuModel->draw();
 				}
 

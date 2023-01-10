@@ -48,7 +48,7 @@ public:
     };
 
     static BaseVisualModel * create(BaseDataContainer * obj) {
-        if (utils::canCast<BaseVisualModel*>(obj->getTypeInfo())) return reinterpret_cast<BaseVisualModel*>(obj->getValueVoid());
+        if (utils::canCast<BaseVisualModel*>(obj->getTypeInfo())) return new VisualModelContainer(reinterpret_cast<BaseVisualModel*>(obj->getValueVoid()));
 
         for (unsigned i=0;i<getFactory()->m_creators.size();i++) {
             if (getFactory()->m_creators[i].cast(obj))

@@ -8,7 +8,7 @@
 
 namespace ros2::flow::gl {
 
-class BaseVisualModel  {
+class BaseVisualModel : public ros2::flow::InternalDataWithParams {
 public:
 
 
@@ -48,13 +48,18 @@ private:
 	BaseDataContainer * m_object;
 };
 
-class VisualModelContainer  : public ros2::flow::InternalDataContainer::InternalData {
+class VisualModelContainer  : public BaseVisualModel {
 public:
 	typedef std::shared_ptr<VisualModelContainer> SPtr;
 
 	VisualModelContainer(BaseVisualModel * obj) : m_object(obj) {}
 
 	virtual BaseVisualModel * getVisualModel() { return m_object; }
+
+	virtual void computeBBox(BoundingBox * bbox) { m_object->computeBBox(bbox); };
+
+	virtual void draw() { m_object->draw(); };
+
 
 private:
 	BaseVisualModel * m_object;
