@@ -16,6 +16,7 @@ class GLRenderingFrame : public visual::GuiInternalData
 public:
 	GLRenderingFrame()
 	: d_camera(initParams(&d_camera,"camera","camera"))
+	, d_backgroundColor(initParams(&d_backgroundColor,Vec3f(0.2,0.2,0.2),"backgroundColor","camera"))
 	, m_mouseClicked(false)
 	{
 		initVisual();
@@ -35,62 +36,83 @@ public:
 
 		glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
 
-		glEnableClientState(GL_VERTEX_ARRAY);
+        static	 GLfloat	specref[4];
+        static	 GLfloat	ambientLight[4];
+        static	 GLfloat	diffuseLight[4];
+        static	 GLfloat	specular[4];
+        static	 GLfloat	lightPosition[4], lightPosition2[4];
+        static	 GLfloat	lmodel_ambient[]	= {0.0f, 0.0f, 0.0f, 0.0f};
+        static	 GLfloat	lmodel_twoside[]	= {GL_FALSE};
+        static	 GLfloat	lmodel_local[]		= {GL_FALSE};
+        bool		initialized			= false;
 
-		glMatrixMode   ( GL_MODELVIEW );  // Select The Model View Matrix
-		glLoadIdentity ( );    // Reset The Model View Matrix
+        lightPosition[0] = -0.7f;
+        lightPosition[1] = 0.3f;
+        lightPosition[2] = 0.0f;
+        lightPosition[3] = 1.0f;
 
-		glClearColor (0,0,0,0);
+        ambientLight[0] = 0.5f;
+        ambientLight[1] = 0.5f;
+        ambientLight[2] = 0.5f;
+        ambientLight[3] = 1.0f;
 
-		Vector4 light_ambient(0.2, 0.2, 0.2, 1.0);
-		Vector4 light0_color(0.75, 0.75, 0.9, 1.0);
-		Vector4 light1_color(0.4, 0.4 ,0.4 ,1.0);
+        diffuseLight[0] = 0.9f;
+        diffuseLight[1] = 0.9f;
+        diffuseLight[2] = 0.9f;
+        diffuseLight[3] = 1.0f;
 
-		glDepthFunc(GL_LEQUAL);
-		glClearDepth(1);
-		glEnable(GL_DEPTH_TEST);
-		glEnable(GL_LINE_SMOOTH);
-		glEnable(GL_POINT_SMOOTH);
+        specular[0] = 1.0f;
+        specular[1] = 1.0f;
+        specular[2] = 1.0f;
+        specular[3] = 1.0f;
+
+        specref[0] = 1.0f;
+        specref[1] = 1.0f;
+        specref[2] = 1.0f;
+        specref[3] = 1.0f;
 
 
-		GLfloat    vzero[4] = {0, 0, 0, 0};
-		GLfloat    vone[4] = {1, 1, 1, 1};
+        glDepthFunc(GL_LEQUAL);
+        glClearDepth(1.0);
+        glEnable(GL_NORMALIZE);
 
-		GLfloat    light_ambient_ptr[4] = {(GLfloat) light_ambient[0],(GLfloat)  light_ambient[1],(GLfloat)  light_ambient[2],(GLfloat) light_ambient[3]};
-		GLfloat    light0_color_ptr[4] = {(GLfloat) light0_color[0],(GLfloat)  light0_color[1],(GLfloat)  light0_color[2],(GLfloat) light0_color[3]};
+        glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
 
-		GLfloat    light1_color_ptr[4] = {(GLfloat) light1_color[0],(GLfloat)  light1_color[1],(GLfloat)  light1_color[2],(GLfloat) light1_color[3]};
+        // Set light model
+        glLightModelfv(GL_LIGHT_MODEL_LOCAL_VIEWER, lmodel_local);
+        glLightModelfv(GL_LIGHT_MODEL_TWO_SIDE, lmodel_twoside);
+        glLightModelfv(GL_LIGHT_MODEL_AMBIENT, lmodel_ambient);
 
-		// Set light model
-		glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_FALSE);
-		glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
-		glLightModelfv(GL_LIGHT_MODEL_AMBIENT, light_ambient_ptr);
+        // Setup 'light 0'
+        glLightfv(GL_LIGHT0, GL_AMBIENT, ambientLight);
+        glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuseLight);
+        glLightfv(GL_LIGHT0, GL_SPECULAR, specular);
+        glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
 
-		// Setup 'light 0'
-		glEnable(GL_LIGHT0);
-		glLightfv(GL_LIGHT0, GL_AMBIENT, vzero);
-		glLightfv(GL_LIGHT0, GL_DIFFUSE, light0_color_ptr);
-		glLightfv(GL_LIGHT0, GL_SPECULAR, light0_color_ptr);
 
-		// Setup 'light 1'
-		glEnable(GL_LIGHT1);
-		glLightfv(GL_LIGHT1, GL_AMBIENT, vzero);
-		glLightfv(GL_LIGHT1, GL_DIFFUSE, light1_color_ptr);
-		glLightfv(GL_LIGHT1, GL_SPECULAR, light1_color_ptr);
+        // Enable color tracking
+        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
 
-		// Enable color tracking
-		glMaterialfv(GL_FRONT, GL_AMBIENT, vone);
-		glMaterialfv(GL_FRONT, GL_DIFFUSE, vone);
-		glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-		glEnable(GL_COLOR_MATERIAL);
-		glShadeModel(GL_SMOOTH);
+        // All materials hereafter have full specular reflectivity with a high shine
+        glMaterialfv(GL_FRONT, GL_SPECULAR, specref);
+        glMateriali(GL_FRONT, GL_SHININESS, 128);
 
-		// disable specular
-		glMaterialfv(GL_FRONT, GL_SPECULAR, vone);
-		glMateriali(GL_FRONT, GL_SHININESS, 100);
+        glShadeModel(GL_SMOOTH);
 
-		glEnableClientState(GL_VERTEX_ARRAY);
-	}
+        // Define background color
+
+        //glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+        //Load texture for logo
+//        setBackgroundImage();
+
+
+        glEnableClientState(GL_VERTEX_ARRAY);
+
+        // Turn on our light and enable color along with the light
+        glEnable(GL_LIGHT0);
+
+
+    }
 
 	void initTexture()
 	{
@@ -141,9 +163,11 @@ public:
 				d_camera.beginEdit().loadView();
 			}
 			ImGui::SameLine();
-			std::stringstream cameraString;
-			cameraString<<d_camera.getValue().getCameraPose();
-			ImGui::Text(cameraString.str().c_str());
+
+
+            ImGui::ColorEdit3("Background color", d_backgroundColor.beginEdit().data(),ImGuiColorEditFlags_NoInputs);
+
+
 
 
 			ImGui::BeginChild("Render",ImVec2(0, 0), false, ImGuiWindowFlags_NoMove /* Don't move when mouse is dragged over the image, to allow camera motion */);
@@ -154,9 +178,13 @@ public:
 			glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
 			glBindTexture(GL_TEXTURE_2D, m_imageTexture);
 
-			GLuint clearColor[4] = {0, 0, 0, 0};
-			glClearBufferuiv(GL_COLOR, 0, clearColor);
-			glClearTexImage(m_imageTexture, 0, GL_RGB, GL_UNSIGNED_BYTE, &clearColor);
+            GLubyte clearColorByte[3] = {(unsigned char) (d_backgroundColor.beginEdit()[0]*255),(unsigned char) (d_backgroundColor.beginEdit()[1]*255),(unsigned char) (d_backgroundColor.beginEdit()[2]*255)};
+            GLuint clearColor[4] = {0,0,0,std::numeric_limits<GLuint>::max()};
+
+
+
+            glClearBufferuiv(GL_COLOR, 0, clearColor);
+            glClearTexImage(m_imageTexture, 0, GL_RGB, GL_UNSIGNED_BYTE, &clearColorByte);
 //			initVisual();
 //			initTexture();
 
@@ -225,6 +253,7 @@ public:
 	void open() { m_open = true; }
 
 	Params<gl::GLCamera> d_camera;
+	Params<Vec3f> d_backgroundColor;
 
 private:
 
