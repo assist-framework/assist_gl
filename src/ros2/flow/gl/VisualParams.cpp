@@ -60,7 +60,7 @@ void DrawTool::drawTriangleStrip(const std::vector<Vector3> &points, const std::
     resetMaterial(colour);
 }
 
-void DrawTool::drawSphere( const Vector3 &center, float rad) const {
+void DrawTool::drawSphere( const Vec3d &center, float rad) const {
     glPushMatrix();
     const int subd1=32;
     const int subd2=16;
@@ -69,7 +69,7 @@ void DrawTool::drawSphere( const Vector3 &center, float rad) const {
     gluQuadricOrientation(quadric, GLU_OUTSIDE);
     gluQuadricNormals(quadric, GLU_SMOOTH);
     glPushMatrix();
-    glTranslated(center.x(),center.y(),center.z());
+	glTranslated(center.x(),center.y(),center.z());
     gluSphere(quadric,rad,subd1,subd2);
     glPopMatrix();
 

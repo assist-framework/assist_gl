@@ -129,7 +129,7 @@ public:
 #endif
 		glPixelStorei(GL_UNPACK_ALIGNMENT, 1),
 
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB ,800, 800, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB ,1280, 720, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
 
 	}
 
