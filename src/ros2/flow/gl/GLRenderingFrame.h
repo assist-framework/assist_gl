@@ -7,11 +7,12 @@
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_internal.h>
+#include <ros2/flow/visual/FlowView.h>
 
 namespace ros2::flow::gl
 {
 
-class GLRenderingFrame : public visual::GuiInternalData
+class GLRenderingFrame : public visual::GuiItem
 {
 public:
 	GLRenderingFrame()
@@ -133,16 +134,16 @@ public:
 
 	}
 
-	virtual void draw(Context *ctx) override
+	virtual void draw(visual::FlowView* ctx) override
 	{
-		if(m_open)
-		{
-			ImGui::Begin("OpenGL rendering", &m_open);
+//		if(m_open)
+//		{
+//			ImGui::Begin("OpenGL rendering", &m_open);
 
 			if(ImGui::Button("ResetView"))
 			{
 				flow::gl::BoundingBox bbox;
-				for(auto it = ctx->getData().begin(); it!=ctx->getData().end(); ++it)
+				for(auto it = ctx->getContext()->getData().begin(); it!=ctx->getContext()->getData().end(); ++it)
 				{
 					BaseVisualModel *visuModel;
 					if (visuModel = (*it)->internalData().get<BaseVisualModel>())
@@ -165,7 +166,7 @@ public:
 			ImGui::SameLine();
 
 
-            ImGui::ColorEdit3("Background color", d_backgroundColor.beginEdit().data(),ImGuiColorEditFlags_NoInputs);
+			ImGui::ColorEdit3("Background color", d_backgroundColor.beginEdit().data(),ImGuiColorEditFlags_NoInputs);
 
 
 
@@ -178,19 +179,19 @@ public:
 			glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
 			glBindTexture(GL_TEXTURE_2D, m_imageTexture);
 
-            GLubyte clearColorByte[3] = {(unsigned char) (d_backgroundColor.beginEdit()[0]*255),(unsigned char) (d_backgroundColor.beginEdit()[1]*255),(unsigned char) (d_backgroundColor.beginEdit()[2]*255)};
-            GLuint clearColor[4] = {0,0,0,std::numeric_limits<GLuint>::max()};
+			GLubyte clearColorByte[3] = {(unsigned char) (d_backgroundColor.beginEdit()[0]*255),(unsigned char) (d_backgroundColor.beginEdit()[1]*255),(unsigned char) (d_backgroundColor.beginEdit()[2]*255)};
+			GLuint clearColor[4] = {0,0,0,std::numeric_limits<GLuint>::max()};
 
 
 
-            glClearBufferuiv(GL_COLOR, 0, clearColor);
-            glClearTexImage(m_imageTexture, 0, GL_RGB, GL_UNSIGNED_BYTE, &clearColorByte);
+			glClearBufferuiv(GL_COLOR, 0, clearColor);
+			glClearTexImage(m_imageTexture, 0, GL_RGB, GL_UNSIGNED_BYTE, &clearColorByte);
 //			initVisual();
 //			initTexture();
 
 			d_camera.beginEdit().setCamera();
 
-			for(auto it = ctx->getData().begin(); it!=ctx->getData().end(); ++it)
+			for(auto it = ctx->getContext()->getData().begin(); it!=ctx->getContext()->getData().end(); ++it)
 			{
 				BaseVisualModel* visuModelCont;
 				BaseVisualModel* visuModel;
@@ -246,8 +247,8 @@ public:
 
 			ImGui::EndChild();
 
-			ImGui::End();
-		}
+//			ImGui::End();
+//		}
 	}
 
 	void open() { m_open = true; }

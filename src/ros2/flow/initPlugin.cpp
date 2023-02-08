@@ -26,6 +26,7 @@
 
 #define IMGUI_DEFINE_MATH_OPERATORS
 #include <imgui_internal.h>
+#include <ros2/flow/visual/FlowView.h>
 #include <ros2/flow/visual/MenuBar.h>
 
 
@@ -53,13 +54,21 @@ static void initPlugin(void) {
 //                                                100);
 
 
-	ros2::flow::visual::CustomPluginMethods func = [](flow::Context* ctx ) -> void
+
+
+
+	ros2::flow::visual::CustomViewPluginMethods drawFunc = [](visual::FlowView* ctx ) -> void
 	{
-		auto ID  = ctx->internalData().get_or_create<ros2::flow::gl::GLRenderingFrame>();
-		ID->open();
+		auto ID  = ctx->getContext()->internalData().get_or_create<ros2::flow::gl::GLRenderingFrame>();
+		ID->draw(ctx);
 	};
 
-	flow::Context::getRootContext()->internalData().get_or_create<ros2::flow::visual::CustomPluginMethodsContainer>()->addCustomMethod(std::string("GL Render"),func);
+	ros2::flow::visual::CustomViewPluginMethods func = [drawFunc](visual::FlowView* ctx ) -> void {
+
+		ctx->addMainGuiItem(std::string("GL Render"),drawFunc);
+	};
+
+	flow::Context::getRootContext()->internalData().get_or_create<ros2::flow::visual::MainViewDrawingContainer>()->addCustomMethod(std::string("GL Render"),func);
 
 }
 
