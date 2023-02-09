@@ -34,42 +34,10 @@
 namespace ros2::flow::gl {
 
 static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
-//    static int * flow_plugin;
-//
-//    char *myargv [1];
-//    int myargc=1;
-//    myargv [0]=strdup ("robot_gui");
-//
-//    glutInit(&myargc, myargv);
-////    glutInitWindowSize(640, 480);
-////    glutInitDisplayString("rgba depth>=16 double samples");
-//    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA | GLUT_DEPTH);
-//
-//    glewInit();
-//
-//
-//    ros2::flow::helper::Scheduler::addScheduler(flow_plugin,
-//                                                [=]() { glutMainLoopEvent(); },
-//                                                100);
-
-
-
-
-
-	ros2::flow::visual::CustomViewPluginMethods drawFunc = [](visual::FlowView* ctx ) -> void
-	{
-		auto ID  = ctx->getContext()->internalData().get_or_create<ros2::flow::gl::GLRenderingFrame>();
-		ID->draw(ctx);
-	};
-
-	ros2::flow::visual::CustomViewPluginMethods func = [drawFunc](visual::FlowView* ctx ) -> void {
-
-		ctx->addMainGuiItem(std::string("GL Render"),drawFunc);
-	};
-
-	flow::Context::getRootContext()->internalData().get_or_create<ros2::flow::visual::MainViewDrawingContainer>()->addCustomMethod(std::string("GL Render"),func);
-
+static void initPlugin(void)
+{
+	ros2::flow::gl::GLRenderingFrame* ID  = flow::Context::getRootContext()->internalData().get_or_create<ros2::flow::gl::GLRenderingFrame>();
+	flow::Context::getRootContext()->internalData().get_or_create<ros2::flow::visual::MainViewDrawingContainer>()->addPotentialObject(ID,std::string("GL Render"));
 }
 
 

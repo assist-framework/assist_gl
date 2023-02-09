@@ -12,7 +12,7 @@
 namespace ros2::flow::gl
 {
 
-class GLRenderingFrame : public visual::GuiItem
+class GLRenderingFrame : public visual::MainGuiItem
 {
 public:
 	GLRenderingFrame()
@@ -20,8 +20,7 @@ public:
 	, d_backgroundColor(initParams(&d_backgroundColor,Vec3f(0.2,0.2,0.2),"backgroundColor","camera"))
 	, m_mouseClicked(false)
 	{
-		initVisual();
-		initTexture();
+
 	}
 
 	virtual ~GLRenderingFrame()
@@ -136,9 +135,17 @@ public:
 
 	virtual void draw(visual::FlowView* ctx) override
 	{
+		static bool firstcall = true;
 //		if(m_open)
 //		{
 //			ImGui::Begin("OpenGL rendering", &m_open);
+
+		if(firstcall)
+		{
+			firstcall = false;
+			initVisual();
+			initTexture();
+		}
 
 			if(ImGui::Button("ResetView"))
 			{
