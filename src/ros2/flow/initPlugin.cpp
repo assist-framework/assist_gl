@@ -36,8 +36,12 @@ namespace ros2::flow::gl {
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void)
 {
-	ros2::flow::gl::GLRenderingFrame* ID  = flow::Context::getRootContext()->internalData().get_or_create<ros2::flow::gl::GLRenderingFrame>();
-	flow::Context::getRootContext()->internalData().get_or_create<ros2::flow::visual::MainViewDrawingContainer>()->addPotentialObject(ID,std::string("GL Render"));
+	helper::Scheduler::executeAsync(
+	[]()
+	{
+		ros2::flow::gl::GLRenderingFrame* ID  = flow::Context::getRootContext()->internalData().get_or_create<ros2::flow::gl::GLRenderingFrame>();
+		flow::Context::getRootContext()->internalData().get_or_create<ros2::flow::visual::MainViewDrawingContainer>()->addPotentialObject(ID,std::string("GL Render"));
+	});
 }
 
 
