@@ -147,112 +147,112 @@ public:
 			initTexture();
 		}
 
-			if(ImGui::Button("ResetView"))
+		if(ImGui::Button("ResetView"))
+		{
+			flow::gl::BoundingBox bbox;
+			for(auto it = ctx->getContext()->getData().begin(); it!=ctx->getContext()->getData().end(); ++it)
 			{
-				flow::gl::BoundingBox bbox;
-				for(auto it = ctx->getContext()->getData().begin(); it!=ctx->getContext()->getData().end(); ++it)
+				BaseVisualModel *visuModel;
+				if (visuModel = (*it)->internalData().get<BaseVisualModel>())
 				{
-					BaseVisualModel *visuModel;
-					if (visuModel = (*it)->internalData().get<BaseVisualModel>())
-					{
-						visuModel->computeBBox(&bbox);
-					}
+					visuModel->computeBBox(&bbox);
 				}
-				d_camera.beginEdit().resetCamera(bbox);
 			}
-			ImGui::SameLine();
-			if(ImGui::Button("SaveView"))
-			{
-				d_camera.beginEdit().saveView();
-			}
-			ImGui::SameLine();
-			if(ImGui::Button("ReloadView"))
-			{
-				d_camera.beginEdit().loadView();
-			}
-			ImGui::SameLine();
+			d_camera.beginEdit().resetCamera(bbox);
+		}
+		ImGui::SameLine();
+		if(ImGui::Button("SaveView"))
+		{
+			d_camera.beginEdit().saveView();
+		}
+		ImGui::SameLine();
+		if(ImGui::Button("ReloadView"))
+		{
+			d_camera.beginEdit().loadView();
+		}
+		ImGui::SameLine();
 
 
-			ImGui::ColorEdit3("Background color", d_backgroundColor.beginEdit().data(),ImGuiColorEditFlags_NoInputs);
-
-
-
-
-			ImGui::BeginChild("Render",ImVec2(0, 0), false, ImGuiWindowFlags_NoMove /* Don't move when mouse is dragged over the image, to allow camera motion */);
-
-			ImVec2 wsize = ImGui::GetWindowSize();
-
-
-			glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
-			glBindTexture(GL_TEXTURE_2D, m_imageTexture);
-
-			GLubyte clearColorByte[3] = {(unsigned char) (d_backgroundColor.beginEdit()[0]*255),(unsigned char) (d_backgroundColor.beginEdit()[1]*255),(unsigned char) (d_backgroundColor.beginEdit()[2]*255)};
-			GLuint clearColor[4] = {0,0,0,std::numeric_limits<GLuint>::max()};
+		ImGui::ColorEdit3("Background color", d_backgroundColor.beginEdit().data(),ImGuiColorEditFlags_NoInputs);
 
 
 
-			glClearBufferuiv(GL_COLOR, 0, clearColor);
-			glClearTexImage(m_imageTexture, 0, GL_RGB, GL_UNSIGNED_BYTE, &clearColorByte);
+
+		ImGui::BeginChild("Render",ImVec2(0, 0), false, ImGuiWindowFlags_NoMove /* Don't move when mouse is dragged over the image, to allow camera motion */);
+
+		ImVec2 wsize = ImGui::GetWindowSize();
+
+
+		glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
+		glBindTexture(GL_TEXTURE_2D, m_imageTexture);
+
+		GLubyte clearColorByte[3] = {(unsigned char) (d_backgroundColor.beginEdit()[0]*255),(unsigned char) (d_backgroundColor.beginEdit()[1]*255),(unsigned char) (d_backgroundColor.beginEdit()[2]*255)};
+		GLuint clearColor[4] = {0,0,0,std::numeric_limits<GLuint>::max()};
+
+
+
+		glClearBufferuiv(GL_COLOR, 0, clearColor);
+		glClearTexImage(m_imageTexture, 0, GL_RGB, GL_UNSIGNED_BYTE, &clearColorByte);
 //			initVisual();
 //			initTexture();
 
-			d_camera.beginEdit().setCamera();
+		d_camera.beginEdit().setCamera();
 
-			for(auto it = ctx->getContext()->getData().begin(); it!=ctx->getContext()->getData().end(); ++it)
+		for(auto it = ctx->getContext()->getData().begin(); it!=ctx->getContext()->getData().end(); ++it)
+		{
+			BaseVisualModel* visuModelCont;
+			BaseVisualModel* visuModel;
+			if(visuModelCont = (*it)->internalData().get<BaseVisualModel>())
 			{
-				BaseVisualModel* visuModelCont;
-				BaseVisualModel* visuModel;
-				if(visuModelCont = (*it)->internalData().get<BaseVisualModel>())
-				{
-					visuModelCont->draw();
-				}
-				else if ( visuModel = flow::gl::VisualFactory::getFactory()->create(*it) )
-				{
-					(*it)->internalData().set<BaseVisualModel>(visuModel);
-					visuModel->draw();
-				}
-
+				visuModelCont->draw();
 			}
-			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_imageTexture, 0);
-
-			ImGui::Image((ImTextureID)m_imageTexture, wsize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
-
-			//Capture mouse event for GL camera settings
-			ImGui::SetItemUsingMouseWheel();
-
-			if(m_mouseClicked || ImGui::IsItemHovered()) //Mouse is on the image
+			else if ( visuModel = flow::gl::VisualFactory::getFactory()->create(*it) )
 			{
-				if(ImGui::IsMouseClicked(ImGuiMouseButton_Left))
-				{
-					m_mouseClicked = true;
-					d_camera.beginEdit().mouseLeftPressed(ImGui::GetMousePos().x,ImGui::GetMousePos().y);
-				}
-				else if(ImGui::IsMouseClicked(ImGuiMouseButton_Right))
-				{
-					m_mouseClicked = true;
-					d_camera.beginEdit().mouseRightPressed(ImGui::GetMousePos().x, ImGui::GetMousePos().y);
-				}
-				else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left))
-					d_camera.beginEdit().mouseMoveEvent(ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).x,ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).y);
-				else if (ImGui::IsMouseDragging(ImGuiMouseButton_Right))
-					d_camera.beginEdit().mouseMoveEvent(ImGui::GetMouseDragDelta(ImGuiMouseButton_Right).x,ImGui::GetMouseDragDelta(ImGuiMouseButton_Right).y);
-				else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left))
-				{
-					m_mouseClicked = false;
-					d_camera.beginEdit().mouseReleased();
-				}
-
-				float MW = ImGui::GetIO().MouseWheel;
-
-				if(MW != 0.0) d_camera.beginEdit().wheelEvent(ImGui::GetIO().MouseWheel);
-
-
+				(*it)->internalData().set<BaseVisualModel>(visuModel);
+				visuModel->draw();
 			}
 
-			glBindTexture(GL_TEXTURE_2D, 0);
-			glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		}
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_imageTexture, 0);
 
-			ImGui::EndChild();
+		ImGui::Image((ImTextureID)m_imageTexture, wsize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
+
+		//Capture mouse event for GL camera settings
+		ImGui::SetItemUsingMouseWheel();
+
+		if(m_mouseClicked || ImGui::IsItemHovered()) //Mouse is on the image
+		{
+			if(ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+			{
+				m_mouseClicked = true;
+				d_camera.beginEdit().mouseLeftPressed(ImGui::GetMousePos().x,ImGui::GetMousePos().y);
+			}
+			else if(ImGui::IsMouseClicked(ImGuiMouseButton_Right))
+			{
+				m_mouseClicked = true;
+				d_camera.beginEdit().mouseRightPressed(ImGui::GetMousePos().x, ImGui::GetMousePos().y);
+			}
+			else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left))
+				d_camera.beginEdit().mouseMoveEvent(ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).x,ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).y);
+			else if (ImGui::IsMouseDragging(ImGuiMouseButton_Right))
+				d_camera.beginEdit().mouseMoveEvent(ImGui::GetMouseDragDelta(ImGuiMouseButton_Right).x,ImGui::GetMouseDragDelta(ImGuiMouseButton_Right).y);
+			else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left))
+			{
+				m_mouseClicked = false;
+				d_camera.beginEdit().mouseReleased();
+			}
+
+			float MW = ImGui::GetIO().MouseWheel;
+
+			if(MW != 0.0) d_camera.beginEdit().wheelEvent(ImGui::GetIO().MouseWheel);
+
+
+		}
+
+		glBindTexture(GL_TEXTURE_2D, 0);
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+		ImGui::EndChild();
 
 //			ImGui::End();
 //		}
