@@ -21,6 +21,7 @@ public:
 	, m_mouseClicked(false)
 	{
 
+
 	}
 
 	virtual ~GLRenderingFrame()
@@ -33,8 +34,11 @@ public:
 	{
 
 		glGenFramebuffers(1, &m_frameBuff);
+		glGenTextures(1, &m_imageTexture);
+
 
 		glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         static	 GLfloat	specref[4];
         static	 GLfloat	ambientLight[4];
@@ -72,9 +76,6 @@ public:
         specref[3] = 1.0f;
 
 
-        glDepthFunc(GL_LEQUAL);
-        glClearDepth(1.0);
-        glEnable(GL_NORMALIZE);
 
         glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
 
@@ -99,24 +100,37 @@ public:
 
         glShadeModel(GL_SMOOTH);
 
-        // Define background color
-
-        //glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-        //Load texture for logo
-//        setBackgroundImage();
-
 
         glEnableClientState(GL_VERTEX_ARRAY);
 
-        // Turn on our light and enable color along with the light
         glEnable(GL_LIGHT0);
-
+        glEnable(GL_NORMALIZE);
+		glEnable(GL_BLEND);
+		glEnable(GL_DEPTH_TEST);
+		glDepthMask(GL_TRUE);
+		glDepthFunc(GL_LEQUAL);
 
     }
 
+	void preDraw()
+	{
+
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		glClearDepth(1.0);
+		glEnableClientState(GL_VERTEX_ARRAY);
+
+		glEnable(GL_LIGHT0);
+		glEnable(GL_NORMALIZE);
+		glEnable(GL_BLEND);
+		glEnable(GL_DEPTH_TEST);
+		glDepthMask(GL_TRUE);
+		glDepthFunc(GL_LEQUAL);
+		glStencilFunc(GL_NOTEQUAL, 0x1, 0x1);
+		glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+	}
+
 	void initTexture()
 	{
-		glGenTextures(1, &m_imageTexture);
 
 		glBindTexture(GL_TEXTURE_2D, m_imageTexture);
 		// Setup filtering parameters for display
@@ -186,6 +200,10 @@ public:
 		glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
 		glBindTexture(GL_TEXTURE_2D, m_imageTexture);
 
+//		initVisual();
+
+		preDraw();
+
 		GLubyte clearColorByte[3] = {(unsigned char) (d_backgroundColor.beginEdit()[0]*255),(unsigned char) (d_backgroundColor.beginEdit()[1]*255),(unsigned char) (d_backgroundColor.beginEdit()[2]*255)};
 		GLuint clearColor[4] = {0,0,0,std::numeric_limits<GLuint>::max()};
 
@@ -214,6 +232,7 @@ public:
 
 		}
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_imageTexture, 0);
+		glPopMatrix();
 
 		ImGui::Image((ImTextureID)m_imageTexture, wsize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
 
@@ -251,7 +270,7 @@ public:
 
 		glBindTexture(GL_TEXTURE_2D, 0);
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
+//		glUniform3f(offsetUniform, 0.0f, 0.0f, -1.0f);
 		ImGui::EndChild();
 
 //			ImGui::End();
