@@ -34,6 +34,7 @@ public:
 	{
 
 		glGenFramebuffers(1, &m_frameBuff);
+	    glGenRenderbuffers(1, &m_depthBuff);
 		glGenTextures(1, &m_imageTexture);
 
 
@@ -114,6 +115,13 @@ public:
 
 	void preDraw()
 	{
+		glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
+		glBindTexture(GL_TEXTURE_2D, m_imageTexture);
+		glBindRenderbuffer(GL_RENDERBUFFER, m_depthBuff);
+		glRenderbufferStorage( GL_RENDERBUFFER, GL_DEPTH_COMPONENT32, 1280, 720 );
+		glBindRenderbuffer( GL_RENDERBUFFER, 0 );
+		glFramebufferRenderbuffer(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_RENDERBUFFER, m_depthBuff);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_imageTexture, 0);
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		glClearDepth(1.0);
@@ -127,6 +135,15 @@ public:
 		glDepthFunc(GL_LEQUAL);
 		glStencilFunc(GL_NOTEQUAL, 0x1, 0x1);
 		glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+		glEnable(GL_MULTISAMPLE);
+		GLubyte clearColorByte[3] = {(unsigned char) (d_backgroundColor.beginEdit()[0]*255),(unsigned char) (d_backgroundColor.beginEdit()[1]*255),(unsigned char) (d_backgroundColor.beginEdit()[2]*255)};
+		GLuint clearColor[4] = {0,0,0,std::numeric_limits<GLuint>::max()};
+
+
+
+		glClearBufferuiv(GL_COLOR, 0, clearColor);
+		glClearTexImage(m_imageTexture, 0, GL_RGB, GL_UNSIGNED_BYTE, &clearColorByte);
+
 	}
 
 	void initTexture()
@@ -143,7 +160,7 @@ public:
 #endif
 		glPixelStorei(GL_UNPACK_ALIGNMENT, 1),
 
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB ,1280, 720, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA ,1280, 720, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
 
 	}
 
@@ -197,22 +214,13 @@ public:
 		ImVec2 wsize = ImGui::GetWindowSize();
 
 
-		glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
-		glBindTexture(GL_TEXTURE_2D, m_imageTexture);
+
 
 //		initVisual();
 
 		preDraw();
 
-		GLubyte clearColorByte[3] = {(unsigned char) (d_backgroundColor.beginEdit()[0]*255),(unsigned char) (d_backgroundColor.beginEdit()[1]*255),(unsigned char) (d_backgroundColor.beginEdit()[2]*255)};
-		GLuint clearColor[4] = {0,0,0,std::numeric_limits<GLuint>::max()};
 
-
-
-		glClearBufferuiv(GL_COLOR, 0, clearColor);
-		glClearTexImage(m_imageTexture, 0, GL_RGB, GL_UNSIGNED_BYTE, &clearColorByte);
-//			initVisual();
-//			initTexture();
 
 		d_camera.beginEdit().setCamera();
 
@@ -231,7 +239,9 @@ public:
 			}
 
 		}
-		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_imageTexture, 0);
+//		glFramebufferRenderbuffer(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_RENDERBUFFER, m_depthBuff);
+
+
 		glPopMatrix();
 
 		ImGui::Image((ImTextureID)m_imageTexture, wsize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
@@ -270,6 +280,8 @@ public:
 
 		glBindTexture(GL_TEXTURE_2D, 0);
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		glBindRenderbuffer(GL_RENDERBUFFER, 0);
+
 //		glUniform3f(offsetUniform, 0.0f, 0.0f, -1.0f);
 		ImGui::EndChild();
 
@@ -286,6 +298,7 @@ private:
 
 	bool m_open;
 	GLuint m_frameBuff;
+	GLuint m_depthBuff;
 	GLuint m_imageTexture;
 
 	bool m_mouseClicked;
