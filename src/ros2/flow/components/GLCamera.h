@@ -68,12 +68,12 @@ public:
 
 		GLint viewport[4];
 		glGetIntegerv(GL_VIEWPORT, viewport);
-		unsigned width = viewport[2];
-		unsigned height = viewport[3];
+		unsigned width = m_viewPort[0];
+		unsigned height = m_viewPort[1];
 
 
 
-		glViewport(0, 0, width, height);
+		glViewport(0, 0, width,height);
 		glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
 		glLoadIdentity();                // Reset The Projection Matrix
 		gluPerspective(40, (GLdouble) width / (GLdouble) height, 0.001 * getSimulationSize(),
@@ -81,6 +81,11 @@ public:
 //
 //		for (auto it = m_visuals.cbegin(); it != m_visuals.cend(); it++)
 //			it->second->draw();
+	}
+
+	void setViewPort(ImVec2 _vp)
+	{
+		m_viewPort = Vec2i(_vp.x,_vp.y);
 	}
 
 
@@ -172,6 +177,9 @@ private:
 	int m_camera_mode;
 	Vector3 m_clicked_lookAt;
 	Quat    m_clicked_orientation;
+	Vec2i   m_viewPort;
+
+
 
 	Vector3 m_lookAt;
 	Quat m_orientation;

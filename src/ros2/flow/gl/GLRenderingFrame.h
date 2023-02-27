@@ -8,20 +8,24 @@
 #include <imgui_impl_glfw.h>
 #include <imgui_internal.h>
 #include <ros2/flow/visual/FlowView.h>
+#include <ros2/flow/type/DataListOption.h>
 
 namespace ros2::flow::gl
 {
+
 
 class GLRenderingFrame : public visual::MainGuiItem
 {
 public:
 	GLRenderingFrame()
-	: d_camera(initParams(&d_camera,"camera","camera"))
+	: m_screenSizes({"Full-size", "Half-size", "Minimum-size"})
+	, d_camera(initParams(&d_camera,"camera","camera"))
 	, d_backgroundColor(initParams(&d_backgroundColor,Vec3f(0.2,0.2,0.2),"backgroundColor","camera"))
+	, d_renderingSize(initParams(&d_renderingSize,flow::ListOption<std::string>(&m_screenSizes),"renderingSize","camera"))
 	, m_mouseClicked(false)
+	, m_init(false)
 	{
-
-
+		d_renderingSize.addCallback(std::bind(&GLRenderingFrame::reinitVisual,this));
 	}
 
 	virtual ~GLRenderingFrame()
@@ -30,8 +34,29 @@ public:
 		glDeleteFramebuffers(1, &m_frameBuff);
 	}
 
-	void initVisual()
+	void reinitVisual()
 	{
+		if(!m_init) return;
+
+		glDeleteTextures(1,{&m_imageTexture});
+		glDeleteRenderbuffers(1,{&m_depthBuff});
+		glDeleteFramebuffers(1,{&m_frameBuff});
+
+		ImVec2 screenSize;
+
+		if(d_renderingSize.getValue().toString() == std::string("Full-size"))
+			screenSize = m_currScreenSize;
+		else if (d_renderingSize.getValue().toString() == std::string("Half-size"))
+			screenSize = m_currScreenSize/2.0;
+		else
+			screenSize = m_currScreenSize/4.0;
+
+		initVisual(screenSize);
+	}
+
+	void initVisual(ImVec2 screenSize)
+	{
+
 
 		glGenFramebuffers(1, &m_frameBuff);
 	    glGenRenderbuffers(1, &m_depthBuff);
@@ -41,7 +66,23 @@ public:
 		glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        static	 GLfloat	specref[4];
+
+		glBindRenderbuffer(GL_RENDERBUFFER, m_depthBuff);
+		glRenderbufferStorage( GL_RENDERBUFFER, GL_DEPTH_COMPONENT32, screenSize.x, screenSize.y );
+
+
+		glBindTexture(GL_TEXTURE_2D, m_imageTexture);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+#if defined(GL_UNPACK_ROW_LENGTH) && !defined(__EMSCRIPTEN__)
+		glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+#endif
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA ,  screenSize.x, screenSize.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+
+
+		static	 GLfloat	specref[4];
         static	 GLfloat	ambientLight[4];
         static	 GLfloat	diffuseLight[4];
         static	 GLfloat	specular[4];
@@ -111,15 +152,23 @@ public:
 		glDepthMask(GL_TRUE);
 		glDepthFunc(GL_LEQUAL);
 
-    }
+		glBindTexture(GL_TEXTURE_2D, 0);
+		glBindRenderbuffer(GL_RENDERBUFFER, 0);
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+		d_camera.beginEdit().setViewPort(screenSize);
+
+
+	}
 
 	void preDraw()
 	{
 		glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
-		glBindTexture(GL_TEXTURE_2D, m_imageTexture);
 		glBindRenderbuffer(GL_RENDERBUFFER, m_depthBuff);
-		glRenderbufferStorage( GL_RENDERBUFFER, GL_DEPTH_COMPONENT32, 1280, 720 );
-		glBindRenderbuffer( GL_RENDERBUFFER, 0 );
+		glBindTexture(GL_TEXTURE_2D, m_imageTexture);
+
+
+
 		glFramebufferRenderbuffer(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_RENDERBUFFER, m_depthBuff);
 		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_imageTexture, 0);
 
@@ -135,48 +184,30 @@ public:
 		glDepthFunc(GL_LEQUAL);
 		glStencilFunc(GL_NOTEQUAL, 0x1, 0x1);
 		glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
-		glEnable(GL_MULTISAMPLE);
+//		glEnable(GL_MULTISAMPLE);
 		GLubyte clearColorByte[3] = {(unsigned char) (d_backgroundColor.beginEdit()[0]*255),(unsigned char) (d_backgroundColor.beginEdit()[1]*255),(unsigned char) (d_backgroundColor.beginEdit()[2]*255)};
 		GLuint clearColor[4] = {0,0,0,std::numeric_limits<GLuint>::max()};
-
 
 
 		glClearBufferuiv(GL_COLOR, 0, clearColor);
 		glClearTexImage(m_imageTexture, 0, GL_RGB, GL_UNSIGNED_BYTE, &clearColorByte);
 
+
 	}
 
-	void initTexture()
+	void postDraw()
 	{
+		glBindTexture(GL_TEXTURE_2D, 0);
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+		glBindRenderbuffer(GL_RENDERBUFFER, 0);
 
-		glBindTexture(GL_TEXTURE_2D, m_imageTexture);
-		// Setup filtering parameters for display
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		m_lastScreenSize = m_currScreenSize;
 
-		// Upload pixels into texture
-#if defined(GL_UNPACK_ROW_LENGTH) && !defined(__EMSCRIPTEN__)
-		glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-#endif
-		glPixelStorei(GL_UNPACK_ALIGNMENT, 1),
-
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA ,1280, 720, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
 
 	}
 
 	virtual void draw(visual::FlowView* ctx) override
 	{
-		static bool firstcall = true;
-//		if(m_open)
-//		{
-//			ImGui::Begin("OpenGL rendering", &m_open);
-
-		if(firstcall)
-		{
-			firstcall = false;
-			initVisual();
-			initTexture();
-		}
 
 		if(ImGui::Button("ResetView"))
 		{
@@ -201,26 +232,73 @@ public:
 		{
 			d_camera.beginEdit().loadView();
 		}
+
 		ImGui::SameLine();
 
+		ImGui::PushItemWidth(ImGui::CalcTextSize("Minimum-size").x * 1.5);
+		static ImGuiComboFlags flags = 0;
 
+		// Create the dropdown list
+		// Using the generic BeginCombo() API, you have full control over how to display the combo contents.
+		// (your selection data could be an index, a pointer to the object, an id for the object, a flag intrusively
+		// stored in the object itself, etc.)
+		unsigned item_current_idx = 0; // Here we store our selection data as an index.
+		bool hasSelected = false;
+		const char* combo_preview_value = d_renderingSize.getValue().getVector()->operator[](d_renderingSize.getValue().getSelectedIndex()).c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
+		if (ImGui::BeginCombo("Render size", combo_preview_value, flags))
+		{
+			for (unsigned n = 0; n < d_renderingSize.getValue().getVector()->size(); n++)
+			{
+				const bool is_selected = (item_current_idx == n);
+				if (ImGui::Selectable(d_renderingSize.getValue().getVector()->operator[](n).c_str(), is_selected))
+				{
+					item_current_idx = n;
+					hasSelected = true;
+				}
+
+				// Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
+				if (is_selected)
+					ImGui::SetItemDefaultFocus();
+			}
+			ImGui::EndCombo();
+		}
+		if(hasSelected && (d_renderingSize.getValue().getSelectedIndex() != item_current_idx))
+		{
+			d_renderingSize.beginEdit().setSelectedIndex(item_current_idx);
+			d_renderingSize.endEdit();
+		}
+		ImGui::PopItemWidth();
+
+//		if(ImGui::InputInt2("Rendering size",d_renderingSize.beginEdit().data()))
+//			d_renderingSize.endEdit();
+		ImGui::SameLine();
 		ImGui::ColorEdit3("Background color", d_backgroundColor.beginEdit().data(),ImGuiColorEditFlags_NoInputs);
 
 
 
 
 		ImGui::BeginChild("Render",ImVec2(0, 0), false, ImGuiWindowFlags_NoMove /* Don't move when mouse is dragged over the image, to allow camera motion */);
-
-		ImVec2 wsize = ImGui::GetWindowSize();
-
+		m_currScreenSize = ImGui::GetWindowSize();
 
 
+		if(!m_init)
+		{
+			m_init = true;
 
-//		initVisual();
+			ImVec2 screenSize;
+			if(d_renderingSize.getValue().toString() == std::string("Full size"))
+				screenSize = m_currScreenSize;
+			else if (d_renderingSize.getValue().toString() == std::string("Half size"))
+				screenSize = m_currScreenSize/2.0;
+			else
+				screenSize = m_currScreenSize/4.0;
+			initVisual(screenSize);
+		}
+		else if (m_currScreenSize != m_lastScreenSize)
+			reinitVisual();
+
 
 		preDraw();
-
-
 
 		d_camera.beginEdit().setCamera();
 
@@ -241,11 +319,9 @@ public:
 		}
 //		glFramebufferRenderbuffer(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_RENDERBUFFER, m_depthBuff);
 
+		ImGui::Image((ImTextureID)m_imageTexture, m_currScreenSize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
 
 		glPopMatrix();
-
-		ImGui::Image((ImTextureID)m_imageTexture, wsize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
-
 		//Capture mouse event for GL camera settings
 		ImGui::SetItemUsingMouseWheel();
 
@@ -278,10 +354,7 @@ public:
 
 		}
 
-		glBindTexture(GL_TEXTURE_2D, 0);
-		glBindFramebuffer(GL_FRAMEBUFFER, 0);
-		glBindRenderbuffer(GL_RENDERBUFFER, 0);
-
+		postDraw();
 //		glUniform3f(offsetUniform, 0.0f, 0.0f, -1.0f);
 		ImGui::EndChild();
 
@@ -293,6 +366,7 @@ public:
 
 	Params<gl::GLCamera> d_camera;
 	Params<Vec3f> d_backgroundColor;
+	Params<flow::ListOption<std::string> > d_renderingSize;
 
 private:
 
@@ -301,7 +375,12 @@ private:
 	GLuint m_depthBuff;
 	GLuint m_imageTexture;
 
+	std::vector<std::string> m_screenSizes;
+	ImVec2 m_lastScreenSize;
+	ImVec2 m_currScreenSize;
+
 	bool m_mouseClicked;
+	bool m_init;
 
 };
 
