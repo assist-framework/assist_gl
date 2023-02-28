@@ -90,7 +90,6 @@ public:
         static	 GLfloat	lmodel_ambient[]	= {0.0f, 0.0f, 0.0f, 0.0f};
         static	 GLfloat	lmodel_twoside[]	= {GL_FALSE};
         static	 GLfloat	lmodel_local[]		= {GL_FALSE};
-        bool		initialized			= false;
 
         lightPosition[0] = -0.7f;
         lightPosition[1] = 0.3f;
@@ -126,11 +125,12 @@ public:
         glLightModelfv(GL_LIGHT_MODEL_TWO_SIDE, lmodel_twoside);
         glLightModelfv(GL_LIGHT_MODEL_AMBIENT, lmodel_ambient);
 
-        // Setup 'light 0'
-        glLightfv(GL_LIGHT0, GL_AMBIENT, ambientLight);
-        glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuseLight);
-        glLightfv(GL_LIGHT0, GL_SPECULAR, specular);
-        glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
+//         Setup 'light 0'
+        glLightfv(GL_LIGHT1, GL_AMBIENT, ambientLight);
+        glLightfv(GL_LIGHT1, GL_DIFFUSE, diffuseLight);
+        glLightfv(GL_LIGHT1, GL_SPECULAR, specular);
+		///TODO: when using sofa, if GL_LIGHT0 is used, reinit brake the ogl models colors
+        glLightfv(GL_LIGHT1, GL_POSITION, lightPosition);
 
 
         // Enable color tracking
@@ -145,7 +145,8 @@ public:
 
         glEnableClientState(GL_VERTEX_ARRAY);
 
-        glEnable(GL_LIGHT0);
+        glEnable(GL_LIGHT1);
+        glEnable(GL_LIGHTING);
         glEnable(GL_NORMALIZE);
 		glEnable(GL_BLEND);
 		glEnable(GL_DEPTH_TEST);
