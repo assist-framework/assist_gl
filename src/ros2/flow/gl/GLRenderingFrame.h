@@ -287,9 +287,9 @@ public:
 			m_init = true;
 
 			ImVec2 screenSize;
-			if(d_renderingSize.getValue().toString() == std::string("Full size"))
+			if(d_renderingSize.getValue().toString() == std::string("Full-size"))
 				screenSize = m_currScreenSize;
-			else if (d_renderingSize.getValue().toString() == std::string("Half size"))
+			else if (d_renderingSize.getValue().toString() == std::string("Half-size"))
 				screenSize = m_currScreenSize/2.0;
 			else
 				screenSize = m_currScreenSize/4.0;
