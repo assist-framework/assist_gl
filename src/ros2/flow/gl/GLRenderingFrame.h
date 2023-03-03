@@ -9,6 +9,7 @@
 #include <imgui_internal.h>
 #include <ros2/flow/visual/FlowView.h>
 #include <ros2/flow/type/DataListOption.h>
+#include <ros2/flow/helper/AdvancedTimer.h>
 
 namespace ros2::flow::gl
 {
@@ -209,7 +210,7 @@ public:
 
 	virtual void draw(visual::FlowView* ctx) override
 	{
-
+		helper::AdvancedTimer::stepBegin("GL Render");
 		if(ImGui::Button("ResetView"))
 		{
 			flow::gl::BoundingBox bbox;
@@ -358,6 +359,7 @@ public:
 		postDraw();
 //		glUniform3f(offsetUniform, 0.0f, 0.0f, -1.0f);
 		ImGui::EndChild();
+		helper::AdvancedTimer::stepEnd("GL Render");
 
 //			ImGui::End();
 //		}
