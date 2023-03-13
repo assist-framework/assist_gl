@@ -178,6 +178,7 @@ private:
 	Vector3 m_clicked_lookAt;
 	Quat    m_clicked_orientation;
 	Vec2i   m_viewPort;
+//	float   m_fovy;
 
 
 
