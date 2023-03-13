@@ -4,6 +4,7 @@
 #include <ros2/flow/type/Vec.h>
 #include <ros2/flow/gl/VisualFactory.h>
 #include <ros2/flow/components/GLCamera.h>
+#include <ros2/flow/components/AbsoluteCamera.h>
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_internal.h>
@@ -351,7 +352,14 @@ public:
 
 			float MW = ImGui::GetIO().MouseWheel;
 
-			if(MW != 0.0) d_camera.beginEdit().wheelEvent(ImGui::GetIO().MouseWheel);
+			if(MW != 0.0)
+            {
+                if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl))
+                    d_camera.beginEdit().wheelEvent(ImGui::GetIO().MouseWheel,true);
+                else
+                    d_camera.beginEdit().wheelEvent(ImGui::GetIO().MouseWheel,false);
+
+            }
 
 
 		}
@@ -367,7 +375,8 @@ public:
 
 	void open() { m_open = true; }
 
-	Params<gl::GLCamera> d_camera;
+//    Params<gl::GLCamera> d_camera;
+	Params<gl::AbsoluteCamera> d_camera;
 	Params<Vec3f> d_backgroundColor;
 	Params<flow::ListOption<std::string> > d_renderingSize;
 

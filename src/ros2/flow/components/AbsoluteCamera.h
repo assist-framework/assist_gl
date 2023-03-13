@@ -12,18 +12,19 @@ namespace ros2::flow::gl
 class AbsoluteCamera
 {
 public:
-	AbsoluteCamera() = default;
+	AbsoluteCamera() : m_fovy(40.0)  {};
 
 	virtual ~AbsoluteCamera() = default;
 
 	void resetCamera(BoundingBox &sceneBBox)
 	{
+
 		m_simulation_size = sceneBBox.norm();
 
 		m_position = Vector3(sceneBBox.minBBoxPtr()[0] + sceneBBox.maxBBoxPtr()[0],
 						   sceneBBox.minBBoxPtr()[1] + sceneBBox.maxBBoxPtr()[1],
 						   sceneBBox.minBBoxPtr()[2] + sceneBBox.maxBBoxPtr()[2]) * 0.5f  ;
-		m_position[2] = sceneBBox.minBBoxPtr()[2];
+		m_position[2] = sceneBBox.maxBBoxPtr()[2];
 
 		m_distance = m_simulation_size /10.0;
 		m_orientation = Quat::identity();
@@ -72,8 +73,8 @@ public:
 		glViewport(0, 0, width,height);
 		glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
 		glLoadIdentity();                // Reset The Projection Matrix
-		gluPerspective(40, (GLdouble) width / (GLdouble) height, 0.001 * getSimulationSize(),
-					   100.0 * getSimulationSize());
+		gluPerspective(m_fovy, (GLdouble) width / (GLdouble) height,0.001 * getSimulationSize(),
+                100.0 * getSimulationSize());
 //
 //		for (auto it = m_visuals.cbegin(); it != m_visuals.cend(); it++)
 //			it->second->draw();
@@ -87,7 +88,7 @@ public:
 
 	void mouseLeftPressed(int x, int y)
 	{
-		m_clicked_lookAt = m_lookAt;
+		m_clicked_position = m_position;
 		m_clicked_orientation = m_orientation;
 
 		m_camera_mode = 1;
@@ -95,7 +96,7 @@ public:
 
 	void mouseRightPressed(int x, int y)
 	{
-		m_clicked_lookAt = m_lookAt;
+        m_clicked_position = m_position;
 		m_clicked_orientation = m_orientation;
 
 		m_camera_mode = 2;
@@ -106,10 +107,17 @@ public:
 		m_camera_mode = 0;
 	}
 
-	void wheelEvent(double delta)
+	void wheelEvent(double delta,bool ctrlPressed)
 	{
-		m_camera_mode = 0;
-		zoomCamera(delta*50);
+        if(!ctrlPressed)
+        {
+            m_camera_mode = 0;
+            zoomCamera(delta * 50);
+        }
+        else
+        {
+            zoomFovy(delta);
+        }
 	}
 
 	void mouseMoveEvent(int x, int y)
@@ -123,10 +131,13 @@ public:
 
 	void rotateCamera(int dx, int dy)
 	{
-		Quat qx = Quat(Vector3(0, 1, 0), dx * -0.005);
-		Quat qy = Quat(Vector3(1, 0, 0), dy * 0.005);
+        ///TODO
+        Vector3 Z = m_orientation.rotate(Vector3(0, 0, -1));
+        Quat qx = Quat(Vector3(0, 1, 0), dx * -0.001);
+        Quat qy = Quat(Vector3(1, 0, 0), dy * 0.001);
 
-		m_orientation = m_clicked_orientation * qx * qy;
+        m_position = m_clicked_position - Z*m_simulation_size*0.01 + (qx * qy).rotate(Z*m_simulation_size*0.01);
+        m_orientation = m_clicked_orientation * qy.inverse() * qx.inverse();
 	}
 
 	void translateCamera(int dx, int dy)
@@ -134,39 +145,50 @@ public:
 		Vector3 X = m_orientation.rotate(Vector3(1, 0, 0)) * 0.001 * m_simulation_size;
 		Vector3 Y = m_orientation.rotate(Vector3(0, 1, 0)) * 0.001 * m_simulation_size;
 
-		m_lookAt = m_clicked_lookAt + X * dx + Y * dy;
+        m_position = m_clicked_position - X * dx + Y * dy;
 	}
 
 	void zoomCamera(int dy)
 	{
-		m_distance = m_distance * pow(0.99, dy * 0.1);
+
+        Vector3 Z = m_orientation.rotate(Vector3(0, 0, -1));
+
+        m_position = m_position + Z*dy*m_simulation_size*0.0002;
 	}
 
 
-	Vec<8,double> getCameraPose() const
-	{
-		return Vec<8,double>(m_lookAt[0],m_lookAt[1],m_lookAt[2],
-							 m_orientation[0],m_orientation[1],m_orientation[2],
-				m_distance);
 
-	}
+    void zoomFovy(int dy)
+    {
+        m_fovy=fmin(m_fovy*pow(1.1,-dy),100);
 
+    }
+
+
+//	Vec<8,double> getCameraPose() const
+//	{
+//		return Vec<8,double>(m_lookAt[0],m_lookAt[1],m_lookAt[2],
+//							 m_orientation[0],m_orientation[1],m_orientation[2],
+//				m_distance);
+//
+//	}
+//
 	friend std::istream& operator>>(std::istream& in ,AbsoluteCamera& cam)
 	{
-		in >> cam.m_lookAt;
-		in >> cam.m_orientation;
-		in >> cam.m_distance;
-		in >> cam.m_simulation_size;
-		in >> cam.m_saved_lookAt;
-		in >> cam.m_saved_orientation;
-		in >> cam.m_saved_distance;
-		in >> cam.m_saved_simulation_size;
+//		in >> cam.m_lookAt;
+//		in >> cam.m_orientation;
+//		in >> cam.m_distance;
+//		in >> cam.m_simulation_size;
+//		in >> cam.m_saved_lookAt;
+//		in >> cam.m_saved_orientation;
+//		in >> cam.m_saved_distance;
+//		in >> cam.m_saved_simulation_size;
 		return in;
 	}
 
 	friend std::ostream & operator<<(std::ostream& out ,const AbsoluteCamera& cam)
 	{
-		return out<<cam.m_lookAt<<" "<<cam.m_orientation<<" "<<cam.m_distance<<" "<<cam.m_simulation_size<<" "<<cam.m_saved_lookAt<<" "<<cam.m_saved_orientation<<" "<<cam.m_saved_distance<<" "<<cam.m_saved_simulation_size;
+		return out;//<<cam.m_lookAt<<" "<<cam.m_orientation<<" "<<cam.m_distance<<" "<<cam.m_simulation_size<<" "<<cam.m_saved_lookAt<<" "<<cam.m_saved_orientation<<" "<<cam.m_saved_distance<<" "<<cam.m_saved_simulation_size;
 	}
 
 private:
@@ -178,7 +200,8 @@ private:
 	double	m_distance;
 	double  m_fovy;
 
-
+    Vector3 m_saved_position;
+    Quat    m_saved_orientation;
 
 	Vector3 m_position;
 	Quat m_orientation;
