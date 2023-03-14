@@ -69,7 +69,15 @@ public:
 	{
 		std::string name;
 		std::getline(in, name, ' ');
-		cam.setCamera(CameraFactory::createCamera(name));
+
+		auto camera = CameraFactory::createCamera(name);
+		if(!camera)
+		{
+			cam.setDefault();
+			return in;
+		}
+		cam.setCamera(camera);
+
 		//Create the cam;
 		in>>(*cam.m_camera);
 		return in;
