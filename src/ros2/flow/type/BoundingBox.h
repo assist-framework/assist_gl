@@ -1,6 +1,9 @@
 #pragma once
 
 #include <ros2/flow/type/Vec.h>
+#include <iostream>
+#include <istream>
+#include <ostream>
 
 namespace ros2::flow::gl {
 	

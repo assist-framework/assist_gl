@@ -3,8 +3,10 @@
 #include <ros2/flow/visual/ImGuiWindow.h>
 #include <ros2/flow/type/Vec.h>
 #include <ros2/flow/gl/VisualFactory.h>
-#include <ros2/flow/components/GLCamera.h>
+#include <ros2/flow/components/RelativeCamera.h>
 #include <ros2/flow/components/AbsoluteCamera.h>
+#include <ros2/flow/components/BaseCamera.h>
+#include <ros2/flow/components/CameraContainer.h>
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_internal.h>
@@ -28,6 +30,8 @@ public:
 	, m_init(false)
 	{
 		d_renderingSize.addCallback(std::bind(&GLRenderingFrame::reinitVisual,this));
+
+//		d_camera.beginEdit().setCamera(BaseCamera::SPtr(new AbsoluteCamera()));
 	}
 
 	virtual ~GLRenderingFrame()
@@ -59,6 +63,7 @@ public:
 	void initVisual(ImVec2 screenSize)
 	{
 
+		if(!d_camera.beginEdit().getCamera()) d_camera.beginEdit().setDefault();
 
 		glGenFramebuffers(1, &m_frameBuff);
 	    glGenRenderbuffers(1, &m_depthBuff);
@@ -159,7 +164,7 @@ public:
 		glBindRenderbuffer(GL_RENDERBUFFER, 0);
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-		d_camera.beginEdit().setViewPort(screenSize);
+		d_camera.beginEdit()->setViewPort(screenSize);
 
 
 	}
@@ -211,8 +216,11 @@ public:
 
 	virtual void draw(visual::FlowView* ctx) override
 	{
+
+
+
 		helper::AdvancedTimer::stepBegin("GL Render");
-		if(ImGui::Button("ResetView"))
+		if(ImGui::Button("ResetView") || d_camera.getValue().needReset())
 		{
 			flow::gl::BoundingBox bbox;
 			for(auto it = ctx->getContext()->getData().begin(); it!=ctx->getContext()->getData().end(); ++it)
@@ -228,43 +236,21 @@ public:
 		ImGui::SameLine();
 		if(ImGui::Button("SaveView"))
 		{
-			d_camera.beginEdit().saveView();
+			d_camera.beginEdit()->saveView();
 		}
 		ImGui::SameLine();
 		if(ImGui::Button("ReloadView"))
 		{
-			d_camera.beginEdit().loadView();
+			d_camera.beginEdit()->loadView();
 		}
 
 		ImGui::SameLine();
 
 		ImGui::PushItemWidth(ImGui::CalcTextSize("Minimum-size").x * 1.5);
-		static ImGuiComboFlags flags = 0;
 
-		// Create the dropdown list
-		// Using the generic BeginCombo() API, you have full control over how to display the combo contents.
-		// (your selection data could be an index, a pointer to the object, an id for the object, a flag intrusively
-		// stored in the object itself, etc.)
-		unsigned item_current_idx = 0; // Here we store our selection data as an index.
-		bool hasSelected = false;
-		const char* combo_preview_value = d_renderingSize.getValue().getVector()->operator[](d_renderingSize.getValue().getSelectedIndex()).c_str();  // Pass in the preview value visible before opening the combo (it could be anything)
-		if (ImGui::BeginCombo("Render size", combo_preview_value, flags))
-		{
-			for (unsigned n = 0; n < d_renderingSize.getValue().getVector()->size(); n++)
-			{
-				const bool is_selected = (item_current_idx == n);
-				if (ImGui::Selectable(d_renderingSize.getValue().getVector()->operator[](n).c_str(), is_selected))
-				{
-					item_current_idx = n;
-					hasSelected = true;
-				}
 
-				// Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
-				if (is_selected)
-					ImGui::SetItemDefaultFocus();
-			}
-			ImGui::EndCombo();
-		}
+		unsigned item_current_idx = d_renderingSize.getValue().getSelectedIndex();
+		bool hasSelected = visual::ImGuiMainWindow::WindowFrame::comboSelection(*d_renderingSize.getValue().getVector(),item_current_idx,std::string("Render size"));
 		if(hasSelected && (d_renderingSize.getValue().getSelectedIndex() != item_current_idx))
 		{
 			d_renderingSize.beginEdit().setSelectedIndex(item_current_idx);
@@ -272,8 +258,21 @@ public:
 		}
 		ImGui::PopItemWidth();
 
+		ImGui::SameLine();
+		ImGui::PushItemWidth(ImGui::CalcTextSize("AbsoluteCamera").x * 1.5);
+
+		item_current_idx = d_camera.beginEdit().getId();
+		hasSelected = visual::ImGuiMainWindow::WindowFrame::comboSelection(CameraFactory::getRegisteredKeys(),item_current_idx,std::string("Camera type"));
+		if(hasSelected && (d_camera.beginEdit().getId() != item_current_idx))
+		{
+			d_camera.beginEdit().updateCamera(CameraFactory::createCamera(CameraFactory::getRegisteredKeys()[item_current_idx]));
+			d_camera.endEdit();
+		}
+
 //		if(ImGui::InputInt2("Rendering size",d_renderingSize.beginEdit().data()))
 //			d_renderingSize.endEdit();
+		ImGui::PopItemWidth();
+
 		ImGui::SameLine();
 		ImGui::ColorEdit3("Background color", d_backgroundColor.beginEdit().data(),ImGuiColorEditFlags_NoInputs);
 
@@ -303,23 +302,30 @@ public:
 
 		preDraw();
 
-		d_camera.beginEdit().setCamera();
+		d_camera.beginEdit()->setCamera();
 
+		flow::gl::BoundingBox bbox;
 		for(auto it = ctx->getContext()->getData().begin(); it!=ctx->getContext()->getData().end(); ++it)
 		{
 			BaseVisualModel* visuModelCont;
 			BaseVisualModel* visuModel;
+
 			if(visuModelCont = (*it)->internalData().get<BaseVisualModel>())
 			{
 				visuModelCont->draw();
+				visuModelCont->computeBBox(&bbox);
 			}
 			else if ( visuModel = flow::gl::VisualFactory::getFactory()->create(*it) )
 			{
 				(*it)->internalData().set<BaseVisualModel>(visuModel);
 				visuModel->draw();
+				visuModel->computeBBox(&bbox);
+
 			}
 
 		}
+
+		d_camera.beginEdit()->setBBox(bbox);
 //		glFramebufferRenderbuffer(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_RENDERBUFFER, m_depthBuff);
 
 		ImGui::Image((ImTextureID)m_imageTexture, m_currScreenSize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
@@ -333,21 +339,21 @@ public:
 			if(ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 			{
 				m_mouseClicked = true;
-				d_camera.beginEdit().mouseLeftPressed(ImGui::GetMousePos().x,ImGui::GetMousePos().y);
+				d_camera.beginEdit()->mouseLeftPressed(ImGui::GetMousePos().x,ImGui::GetMousePos().y);
 			}
 			else if(ImGui::IsMouseClicked(ImGuiMouseButton_Right))
 			{
 				m_mouseClicked = true;
-				d_camera.beginEdit().mouseRightPressed(ImGui::GetMousePos().x, ImGui::GetMousePos().y);
+				d_camera.beginEdit()->mouseRightPressed(ImGui::GetMousePos().x, ImGui::GetMousePos().y);
 			}
 			else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left))
-				d_camera.beginEdit().mouseMoveEvent(ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).x,ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).y);
+				d_camera.beginEdit()->mouseMoveEvent(ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).x,ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).y);
 			else if (ImGui::IsMouseDragging(ImGuiMouseButton_Right))
-				d_camera.beginEdit().mouseMoveEvent(ImGui::GetMouseDragDelta(ImGuiMouseButton_Right).x,ImGui::GetMouseDragDelta(ImGuiMouseButton_Right).y);
+				d_camera.beginEdit()->mouseMoveEvent(ImGui::GetMouseDragDelta(ImGuiMouseButton_Right).x,ImGui::GetMouseDragDelta(ImGuiMouseButton_Right).y);
 			else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left))
 			{
 				m_mouseClicked = false;
-				d_camera.beginEdit().mouseReleased();
+				d_camera.beginEdit()->mouseReleased();
 			}
 
 			float MW = ImGui::GetIO().MouseWheel;
@@ -355,9 +361,9 @@ public:
 			if(MW != 0.0)
             {
                 if(ImGui::IsKeyDown(ImGuiKey_LeftCtrl)||ImGui::IsKeyDown(ImGuiKey_LeftCtrl))
-                    d_camera.beginEdit().wheelEvent(ImGui::GetIO().MouseWheel,true);
+                    d_camera.beginEdit()->wheelEvent(ImGui::GetIO().MouseWheel,true);
                 else
-                    d_camera.beginEdit().wheelEvent(ImGui::GetIO().MouseWheel,false);
+                    d_camera.beginEdit()->wheelEvent(ImGui::GetIO().MouseWheel,false);
 
             }
 
@@ -375,8 +381,8 @@ public:
 
 	void open() { m_open = true; }
 
-//    Params<gl::GLCamera> d_camera;
-	Params<gl::AbsoluteCamera> d_camera;
+    Params<gl::CameraContainer> d_camera;
+//	gl::BaseCamera* d_camera;
 	Params<Vec3f> d_backgroundColor;
 	Params<flow::ListOption<std::string> > d_renderingSize;
 
