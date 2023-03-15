@@ -1,6 +1,6 @@
 #pragma once
 
-#include <ros2/flow/gl/VisualModel.h>
+#include <ros2/flow/gl/visual/VisualModel.h>
 //#include <ros2/flow/data/Data.h>
 #include <ros2/flow/ObjectFactory.h>
 

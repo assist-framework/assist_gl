@@ -8,7 +8,8 @@
 #include <GL/freeglut_ext.h>
 
 #include <ros2/flow/BaseObject.h>
-#include <ros2/flow/gl/VisualModel.h>
+#include <ros2/flow/gl/visual/VisualModel.h>
+
 #include <ros2/flow/gl/VisualFactory.h>
 #include <ros2/flow/data/DataCallback.h>
 #include <ros2/flow/helper/Scheduler.h>

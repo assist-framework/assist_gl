@@ -1,11 +1,11 @@
 #pragma once
 
-#include <ros2/flow/type/BoundingBox.h>
+#include <ros2/flow/gl/type/BoundingBox.h>
 #include <ros2/flow/type/Vec.h>
 #include <ros2/flow/type/Quat.h>
 #include <ros2/flow/type/RigidTypes.h>
-#include <ros2/flow/components/BaseCamera.h>
-#include <ros2/flow/components/CameraFactory.h>
+#include <ros2/flow/gl/camera/BaseCamera.h>
+#include <ros2/flow/gl/camera/CameraFactory.h>
 
 
 namespace ros2::flow::gl

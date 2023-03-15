@@ -1,14 +1,14 @@
 #pragma once
 
-#include <ros2/flow/type/BoundingBox.h>
+#include <ros2/flow/gl/type/BoundingBox.h>
 #include <ros2/flow/type/Vec.h>
 #include <ros2/flow/type/Quat.h>
 #include <ros2/flow/type/RigidTypes.h>
 #include <imgui.h>
-#include <GL/glu.h>
 #include <ros2/flow/type/Vec.h>
-#include <ros2/flow/gl/VisualFactory.h>
+#include <ros2/flow/gl/visual/VisualFactory.h>
 #include <ros2/flow/helper/NameDecoder.h>
+#include <GL/glu.h>
 #include <memory>
 
 
@@ -85,6 +85,10 @@ public:
 
 	}
 
+
+	virtual void setOrientation( Quat _orientation) { m_orientation = _orientation; }
+
+	virtual void setPosition(Vector3 _position) { m_position = _position; }
 
 	virtual void setViewPort(Vec2i _viewPort) { m_viewPort = _viewPort; }
 

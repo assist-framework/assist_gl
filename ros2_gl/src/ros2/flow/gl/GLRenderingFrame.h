@@ -1,19 +1,20 @@
 #pragma once
 
+#include <GL/glew.h>
+#include <GL/gl.h>
+#include <GL/glu.h>
+
 #include <ros2/flow/visual/ImGuiWindow.h>
 #include <ros2/flow/type/Vec.h>
-#include <ros2/flow/gl/VisualFactory.h>
-#include <ros2/flow/components/RelativeCamera.h>
-#include <ros2/flow/components/AbsoluteCamera.h>
-#include <ros2/flow/components/BaseCamera.h>
-#include <ros2/flow/components/CameraContainer.h>
+
+#include <ros2/flow/gl/visual/VisualFactory.h>
+#include <ros2/flow/gl/camera/CameraContainer.h>
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_internal.h>
 #include <ros2/flow/visual/FlowView.h>
 #include <ros2/flow/type/DataListOption.h>
 #include <ros2/flow/helper/AdvancedTimer.h>
-
 namespace ros2::flow::gl
 {
 
@@ -381,12 +382,17 @@ public:
 
 	void open() { m_open = true; }
 
+
+	BaseCamera::SPtr getCamera()
+	{
+		return d_camera.beginEdit().getCamera();
+	}
+
+private:
     Params<gl::CameraContainer> d_camera;
 //	gl::BaseCamera* d_camera;
 	Params<Vec3f> d_backgroundColor;
 	Params<flow::ListOption<std::string> > d_renderingSize;
-
-private:
 
 	bool m_open;
 	GLuint m_frameBuff;

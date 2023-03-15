@@ -1,7 +1,7 @@
 #pragma once
 //#include <ros2/flow/type/BoundingBox.h>
 
-#include <ros2/flow/components/BaseCamera.h>
+#include <ros2/flow/gl/camera/BaseCamera.h>
 #include <map>
 
 namespace ros2::flow::gl

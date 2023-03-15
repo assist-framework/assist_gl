@@ -2,7 +2,7 @@
 
 #include <ros2/flow/model/DataNode.h>
 //#include <ros2/flow/data/VisualParams.h>
-#include <ros2/flow/type/BoundingBox.h>
+#include <ros2/flow/gl/type/BoundingBox.h>
 //#include <ros2/flow/gl/GlEvent.h>
 #include <ros2/flow/visual/ImGuiWindow.h>
 
