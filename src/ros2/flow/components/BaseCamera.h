@@ -106,7 +106,7 @@ public:
 		in >> cam.m_saved_position;
 		in >> cam.m_saved_orientation;
 		in >> cam.m_saved_fovy;
-		in >> cam.m_viewPort;
+//		in >> cam.m_viewPort;
 		return in;
 	}
 
@@ -119,8 +119,8 @@ public:
 		out << cam.m_simulation_size <<' ';
 		out << cam.m_saved_position <<' ';
 		out << cam.m_saved_orientation <<' ';
-		out << cam.m_saved_fovy <<' ';
-		out << cam.m_viewPort;
+		out << cam.m_saved_fovy/* <<' '*/;
+//		out << cam.m_viewPort;
 
 		return out;
 	}
