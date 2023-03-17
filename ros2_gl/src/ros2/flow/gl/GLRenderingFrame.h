@@ -19,7 +19,7 @@ namespace ros2::flow::gl
 {
 
 
-class GLRenderingFrame : public visual::MainGuiItem
+class GLRenderingFrame : public visual::GuiItem
 {
 public:
 	GLRenderingFrame()
