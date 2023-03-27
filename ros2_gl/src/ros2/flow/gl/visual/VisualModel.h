@@ -38,9 +38,9 @@ public:
 
     virtual void computeBBox(OBJECT * obj, BoundingBox * /*boox*/) = 0;
 
-    void draw() override { draw(reinterpret_cast<OBJECT*>(m_object->getValueVoid())); }
+    void draw() override final { draw(reinterpret_cast<OBJECT*>(m_object->getValueVoid())); }
 
-    void computeBBox(BoundingBox * bbox) override { computeBBox(reinterpret_cast<OBJECT*>(m_object->getValueVoid()),bbox); }
+    void computeBBox(BoundingBox * bbox) override final { computeBBox(reinterpret_cast<OBJECT*>(m_object->getValueVoid()),bbox); }
 
 //	OBJECT * getOwner() override { return m_object; }
 
@@ -56,9 +56,9 @@ public:
 
 	virtual BaseVisualModel * getVisualModel() { return m_object; }
 
-	virtual void computeBBox(BoundingBox * bbox) { m_object->computeBBox(bbox); };
+    void computeBBox(BoundingBox * bbox) final { m_object->computeBBox(bbox); } ;
 
-	virtual void draw() { m_object->draw(); };
+    void draw() final { m_object->draw(); };
 
 
 private:

@@ -28,7 +28,7 @@ public :
 
     void drawLine(const Vector3 &p1, const Vector3 &p2, const Vec4f& colour) const;
 
-    void drawSphere( const Vector3 &p, float radius) const;
+    void drawSphere( const Vector3 &p, float radius, const Vec4f& colour) const;
 
     void draw3DText(const Vector3 &p, float scale, const Vec4f &color, const char* text) const;
 
