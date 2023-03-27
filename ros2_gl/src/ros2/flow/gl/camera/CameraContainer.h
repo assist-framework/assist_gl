@@ -15,7 +15,7 @@ class CameraContainer
 {
 public:
 
-	CameraContainer() : m_camera(NULL),m_needReset(false){	}
+	CameraContainer() : m_needReset(false){	setDefault(); }
 	~CameraContainer() = default;
 
 	BaseCamera::SPtr getCamera(){ return m_camera; }
