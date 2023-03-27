@@ -15,7 +15,9 @@ class CameraContainer
 {
 public:
 
-	CameraContainer() : m_needReset(false){	setDefault(); }
+	CameraContainer() : m_camera(NULL), m_needReset(false)
+	{}
+
 	~CameraContainer() = default;
 
 	BaseCamera::SPtr getCamera(){ return m_camera; }
@@ -61,7 +63,8 @@ public:
 
 	friend std::ostream & operator<<(std::ostream& out ,const CameraContainer& cam)
 	{
-		out<<cam.m_camera->getName()<<" "<<(*cam.m_camera);
+		if(cam.m_camera)
+			out<<cam.m_camera->getName()<<" "<<(*cam.m_camera);
 		return out;
 	}
 
@@ -69,6 +72,13 @@ public:
 	{
 		std::string name;
 		std::getline(in, name, ' ');
+
+		if(name.empty())
+		{
+			std::cout<<"Camera name is empty, setting to default"<<std::endl;
+			cam.setDefault();
+			return in;
+		}
 
 		auto camera = CameraFactory::createCamera(name);
 		if(!camera)
