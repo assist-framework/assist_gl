@@ -1,19 +1,19 @@
 #pragma once
 
-#include <ros2/flow/gl/VisualModel.h>
-#include <ros2/flow/type/Vec.h>
-#include <ros2/flow/gl/VisualParams.h>
+#include <assist/gl/visual/VisualModel.h>
+#include <assist/core/type/Vec.h>
+#include <assist/gl/visual/VisualParams.h>
 
-namespace ros2::flow::gl {
+namespace assist::gl {
 
-class PointCloudDebug : public flow::gl::VisualModel<std::vector<Vector3>>{
+class PointCloudDebug : public assist::gl::VisualModel<std::vector<Vector3>>{
 public:
 
-     flow::Params<double> d_scale;
-     flow::Params<Vec4f> d_color;
+     core::Params<double> d_scale;
+     core::Params<Vec4f> d_color;
 
-     PointCloudDebug(ros2::flow::BaseDataContainer * point_cloud)
-     : flow::gl::VisualModel<std::vector<Vector3>>(point_cloud)
+     PointCloudDebug(core::BaseDataContainer * point_cloud)
+     : assist::gl::VisualModel<std::vector<Vector3>>(point_cloud)
      , d_scale(initParams(&d_scale , 0.005, "scale",  "Visual Params"))
      , d_color(initParams(&d_color , Vec4f(1,0,0,1), "color",  "Visual Params"))
      {
@@ -21,7 +21,7 @@ public:
 
      }
 
-     virtual void computeBBox(std::vector<Vector3> * point_cloud, flow::gl::BoundingBox * bbox) override
+     virtual void computeBBox(std::vector<Vector3> * point_cloud, assist::gl::BoundingBox * bbox) override
      {
             Vector3 min = point_cloud->operator[](0);
             Vector3 max = min;
