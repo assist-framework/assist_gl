@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assist/core/model/DataNode.h>
-//#include <ros2/flow/data/VisualParams.h>
+//#include <assist/core/data/VisualParams.h>
 #include <assist/gl/type/BoundingBox.h>
 //#include <assist/gl/GlEvent.h>
 #include <assist/core/visual/ImGuiWindow.h>

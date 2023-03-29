@@ -19,7 +19,7 @@ namespace assist::gl
 {
 
 
-class GLRenderingFrame : public core::visual::GuiItem
+class GLRenderingFrame : public visual::GuiItem
 {
 public:
 	GLRenderingFrame()
@@ -215,7 +215,7 @@ public:
 
 	}
 
-	virtual void draw(core::visual::FlowView* ctx) override
+	virtual void draw(visual::FlowView* ctx) override
 	{
 
 
@@ -251,7 +251,7 @@ public:
 
 
 		unsigned item_current_idx = d_renderingSize.getValue().getSelectedIndex();
-		bool hasSelected = core::visual::ImGuiMainWindow::WindowFrame::comboSelection(*d_renderingSize.getValue().getVector(),item_current_idx,std::string("Render size"));
+		bool hasSelected = visual::ImGuiMainWindow::WindowFrame::comboSelection(*d_renderingSize.getValue().getVector(),item_current_idx,std::string("Render size"));
 		if(hasSelected && (d_renderingSize.getValue().getSelectedIndex() != item_current_idx))
 		{
 			d_renderingSize.beginEdit().setSelectedIndex(item_current_idx);
@@ -264,7 +264,7 @@ public:
 
 
 		item_current_idx = (d_camera.beginEdit().getCamera().get() ? d_camera.beginEdit().getId() : 0);
-		hasSelected = core::visual::ImGuiMainWindow::WindowFrame::comboSelection(CameraFactory::getRegisteredKeys(),item_current_idx,std::string("Camera type"));
+		hasSelected = visual::ImGuiMainWindow::WindowFrame::comboSelection(CameraFactory::getRegisteredKeys(),item_current_idx,std::string("Camera type"));
 		if(hasSelected && (d_camera.beginEdit().getId() != item_current_idx))
 		{
 			d_camera.beginEdit().updateCamera(CameraFactory::createCamera(CameraFactory::getRegisteredKeys()[item_current_idx]));

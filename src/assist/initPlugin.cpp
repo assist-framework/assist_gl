@@ -40,7 +40,7 @@ static void initPlugin(void)
 	[]()
 	{
 		assist::gl::GLRenderingFrame* ID  = core::Context::getRootContext()->internalData().get_or_create<assist::gl::GLRenderingFrame>();
-		core::Context::getRootContext()->internalData().get_or_create<assist::core::visual::MainViewDrawingContainer>()->addPotentialObject(ID,std::string("GL Render"));
+		core::Context::getRootContext()->internalData().get_or_create<assist::visual::MainViewDrawingContainer>()->addPotentialObject(ID,std::string("GL Render"));
 	});
 }
 
