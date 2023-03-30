@@ -5,7 +5,7 @@
 #include <assist/gl/visual/VisualParams.h>
 
 namespace assist::gl {
-
+///TODO: Make it a task and not mandatory
 class PointCloudDebug : public assist::gl::VisualModel<std::vector<Vector3>>{
 public:
 
@@ -23,18 +23,19 @@ public:
 
      virtual void computeBBox(std::vector<Vector3> * point_cloud, assist::gl::BoundingBox * bbox) override
      {
-            Vector3 min = point_cloud->operator[](0);
-            Vector3 max = min;
-            for (unsigned i = 0; i < point_cloud->size(); i++){
-                if (point_cloud->at(i).x() < min.x()) min[0] = point_cloud->at(i).x();
-                if (point_cloud->at(i).y() < min.y()) min[1] = point_cloud->at(i).y();
-                if (point_cloud->at(i).z() < min.z()) min[2] = point_cloud->at(i).z();
-                if (point_cloud->at(i).x() > max.x()) max[0] = point_cloud->at(i).x();
-                if (point_cloud->at(i).y() > max.y()) max[1] = point_cloud->at(i).y();
-                if (point_cloud->at(i).z() > max.z()) max[2] = point_cloud->at(i).z();
-            }
-            bbox->include(min);
-            bbox->include(max);
+		if(point_cloud->empty()) return;
+		Vector3 min = point_cloud->operator[](0);
+		Vector3 max = min;
+		for (unsigned i = 0; i < point_cloud->size(); i++){
+			if (point_cloud->at(i).x() < min.x()) min[0] = point_cloud->at(i).x();
+			if (point_cloud->at(i).y() < min.y()) min[1] = point_cloud->at(i).y();
+			if (point_cloud->at(i).z() < min.z()) min[2] = point_cloud->at(i).z();
+			if (point_cloud->at(i).x() > max.x()) max[0] = point_cloud->at(i).x();
+			if (point_cloud->at(i).y() > max.y()) max[1] = point_cloud->at(i).y();
+			if (point_cloud->at(i).z() > max.z()) max[2] = point_cloud->at(i).z();
+		}
+		bbox->include(min);
+		bbox->include(max);
      }
 
      virtual void draw(std::vector<Vector3> * point_cloud) override {
