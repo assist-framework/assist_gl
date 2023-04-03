@@ -12,6 +12,7 @@
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_internal.h>
+#include <imgui_extra_math.h>
 #include <assist/core/visual/FlowView.h>
 #include <assist/core/type/DataListOption.h>
 #include <assist/core/helper/AdvancedTimer.h>
