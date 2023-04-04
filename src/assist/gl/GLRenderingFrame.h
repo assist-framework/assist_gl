@@ -16,11 +16,13 @@
 #include <assist/core/visual/FlowView.h>
 #include <assist/core/type/DataListOption.h>
 #include <assist/core/helper/AdvancedTimer.h>
+#include <assist/core/visual/custom_gui/BaseCustomGUI.h>
+
 namespace assist::gl
 {
 
 
-class GLRenderingFrame : public visual::GuiItem
+class GLRenderingFrame : public visual::BaseCustomGUI
 {
 public:
 	GLRenderingFrame()
@@ -376,8 +378,7 @@ public:
 		ImGui::EndChild();
 		core::helper::AdvancedTimer::stepEnd("GL Render");
 
-//			ImGui::End();
-//		}
+
 	}
 
 	void open() { m_open = true; }
