@@ -8,7 +8,7 @@
 
 namespace assist::gl {
 
-class BaseVisualModel : public assist::core::InternalDataWithParams {
+class BaseVisualModel : public assist::core::InternalDataContainer::InternalDataWithParams {
 public:
 
 
