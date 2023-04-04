@@ -35,12 +35,7 @@ namespace assist::gl {
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void)
 {
-	core::helper::Scheduler::executeAsync(
-	[]()
-	{
-		assist::gl::GLRenderingFrame* ID  = core::Context::getRootContext()->internalData().get_or_create<assist::gl::GLRenderingFrame>();
-		core::Context::getRootContext()->internalData().get_or_create<assist::visual::MainViewDrawingContainer>()->addPotentialObject(ID,std::string("GL Render"));
-	});
+
 }
 
 
