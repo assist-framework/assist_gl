@@ -4,6 +4,7 @@
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/Context.h>
 #include <assist/gl/GLRenderingFrame.h>
+#include <assist/core/model/TaskPolicy.h>
 
 
 
@@ -20,13 +21,13 @@ public:
 	CameraViewSet()
 	: d_cameraPose(initLink(&d_cameraPose,"cameraPose","Input pose of the camera"))
 	{
-		d_cameraPose.addOption(core::LinkOption::REQUIRED);
-	}
+        installTask({ &d_cameraPose}, std::bind(&CameraViewSet::execute,this));
+    }
 
 
 	virtual ~CameraViewSet() = default;
 
-	virtual void execute() override
+	virtual void execute()
 	{
 		assist::core::Context * context = core::Context::getRootContext();
 		assist::gl::GLRenderingFrame * GLRF = context->internalData().get<assist::gl::GLRenderingFrame>();
