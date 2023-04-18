@@ -6,5 +6,4 @@
 find_package(assist_core REQUIRED)
 find_package(assist_glfw REQUIRED)
 find_package(assist_imgui REQUIRED)
-find_package(assist_node-editor REQUIRED)
 find_package(GLEW REQUIRED)

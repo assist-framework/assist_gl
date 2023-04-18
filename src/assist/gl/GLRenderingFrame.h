@@ -5,18 +5,17 @@
 #include <GL/glu.h>
 
 #include <assist/core/visual/ImGuiWindow.h>
-#include <assist/core/type/Vec.h>
-
-#include <assist/gl/visual/VisualFactory.h>
-#include <assist/gl/camera/CameraContainer.h>
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_internal.h>
-#include <imgui_extra_math.h>
 #include <assist/core/visual/FlowView.h>
+#include <assist/core/visual/custom_gui/BaseCustomGUI.h>
+
+#include <assist/core/type/Vec.h>
+#include <assist/gl/visual/VisualFactory.h>
+#include <assist/gl/camera/CameraContainer.h>
 #include <assist/core/type/DataListOption.h>
 #include <assist/core/helper/AdvancedTimer.h>
-#include <assist/core/visual/custom_gui/BaseCustomGUI.h>
 
 namespace assist::gl
 {
@@ -220,9 +219,6 @@ public:
 
 	virtual void draw(visual::FlowView* ctx) override
 	{
-
-
-
 		core::helper::AdvancedTimer::stepBegin("GL Render");
 		if(ImGui::Button("ResetView") || d_camera.getValue().needReset())
 		{
@@ -298,37 +294,20 @@ public:
 			else
 				screenSize = m_currScreenSize/4.0;
 			initVisual(screenSize);
-		}
-		else if (m_currScreenSize != m_lastScreenSize)
-			reinitVisual();
+        } else if (m_currScreenSize.x != m_lastScreenSize.x || m_currScreenSize.y != m_lastScreenSize.y) {
+            reinitVisual();
+        }
 
 
 		preDraw();
 
+        auto models = collectVisualModelFromContext(ctx->getContext());
 		d_camera.beginEdit()->setCamera();
-
-		assist::gl::BoundingBox bbox;
-		for(auto it = ctx->getContext()->getData().begin(); it!=ctx->getContext()->getData().end(); ++it)
-		{
-			BaseVisualModel* visuModelCont;
-			BaseVisualModel* visuModel;
-
-			if(visuModelCont = (*it)->internalData().get<BaseVisualModel>())
-			{
-				visuModelCont->draw();
-				visuModelCont->computeBBox(&bbox);
-			}
-			else if ( visuModel = assist::gl::VisualFactory::getFactory()->create(*it) )
-			{
-				(*it)->internalData().set<BaseVisualModel>(visuModel);
-				visuModel->draw();
-				visuModel->computeBBox(&bbox);
-
-			}
-
-		}
-
+        assist::gl::BoundingBox bbox;
+        computeBBox(models,&bbox);
 		d_camera.beginEdit()->setBBox(bbox);
+        renderObjects(models);
+
 //		glFramebufferRenderbuffer(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_RENDERBUFFER, m_depthBuff);
 
 		ImGui::Image((ImTextureID)m_imageTexture, m_currScreenSize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
@@ -380,6 +359,49 @@ public:
 
 
 	}
+
+    inline std::vector<BaseVisualModel*> collectVisualModelFromContext(assist::core::Context * ctx) {
+        std::vector<BaseVisualModel*> res;
+        for(auto it = ctx->getData().begin(); it!=ctx->getData().end(); ++it) {
+            if(BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>()) {
+                res.push_back(visuModelCont);
+            } else if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
+                res.push_back(visuModel);
+            }
+        }
+
+        for(auto it_task = ctx->getTasks().begin(); it_task!=ctx->getTasks().end(); ++it_task) {
+            //Shouldn't we try to draw tasks as well ?
+//            if(BaseVisualModel* visuModelCont = (*it_task)->internalData().get<BaseVisualModel>()) {
+//                res.push_back(visuModelCont);
+//            } else if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
+//                res.push_back(visuModel);
+//            }
+
+            for (auto it=(*it_task)->getOutputData().cbegin();it!=(*it_task)->getOutputData().cend();it++) {
+                if(BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>()) {
+                    res.push_back(visuModelCont);
+                } else if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
+                    res.push_back(visuModel);
+                }
+            }
+        }
+
+        return res;
+    }
+
+    inline void computeBBox(const std::vector<BaseVisualModel*> & models,assist::gl::BoundingBox * bbox) {
+        for(auto it = models.cbegin(); it!=models.cend(); ++it) {
+            (*it)->computeBBox(bbox);
+        }
+    }
+
+
+    inline void renderObjects(const std::vector<BaseVisualModel*> & models) {
+        for(auto it = models.cbegin(); it!=models.cend(); ++it) {
+            (*it)->draw();
+        }
+    }
 
 	void open() { m_open = true; }
 

@@ -4,7 +4,6 @@
 //#include <assist/core/data/VisualParams.h>
 #include <assist/gl/type/BoundingBox.h>
 //#include <assist/gl/GlEvent.h>
-#include <assist/core/visual/ImGuiWindow.h>
 
 namespace assist::gl {
 
