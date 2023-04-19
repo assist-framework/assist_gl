@@ -31,20 +31,17 @@ template<class OBJECT>
 class VisualModel : public BaseVisualModel {
 public:
 
-    VisualModel(core::BaseDataContainer * obj) : m_object(obj) {}
+    VisualModel(core::BaseDataContainer * obj)
+    : m_object(reinterpret_cast<OBJECT*>(obj->getValueVoid())) {}
 
-    virtual void draw(OBJECT * obj) = 0;
+//    virtual void draw() { draw(getThis()); }
 
-    virtual void computeBBox(OBJECT * obj, BoundingBox * /*boox*/) = 0;
+//    virtual void computeBBox(BoundingBox * bbox) { computeBBox(getThis(),bbox); }
 
-    void draw() override final { draw(reinterpret_cast<OBJECT*>(m_object->getValueVoid())); }
-
-    void computeBBox(BoundingBox * bbox) override final { computeBBox(reinterpret_cast<OBJECT*>(m_object->getValueVoid()),bbox); }
-
-//	OBJECT * getOwner() override { return m_object; }
+    inline OBJECT * getThis() {  return m_object; }
 
 private:
-	core::BaseDataContainer * m_object;
+    OBJECT* m_object;
 };
 
 class VisualModelContainer  : public BaseVisualModel {

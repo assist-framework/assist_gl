@@ -1,5 +1,3 @@
-#pragma once
-
 #include <assist/gl/camera/CameraFactory.h>
 #include <assist/gl/camera/AbsoluteCamera.h>
 
