@@ -31,14 +31,18 @@ template<class OBJECT>
 class VisualModel : public BaseVisualModel {
 public:
 
-    VisualModel(core::BaseDataContainer * obj)
-    : m_object(reinterpret_cast<OBJECT*>(obj->getValueVoid())) {}
+	VisualModel(core::BaseDataContainer * obj)
+	: m_object(reinterpret_cast<OBJECT*>(obj->getValueVoid())) {}
 
-//    virtual void draw() { draw(getThis()); }
+	virtual void draw() { draw(getThis()); }
 
-//    virtual void computeBBox(BoundingBox * bbox) { computeBBox(getThis(),bbox); }
+	virtual void computeBBox(BoundingBox * bbox) { computeBBox(getThis(),bbox); }
 
-    inline OBJECT * getThis() {  return m_object; }
+	virtual void draw(OBJECT * /*obj*/) {}
+
+	virtual void computeBBox(OBJECT * /*obj*/, BoundingBox * /*boox*/) {}
+
+	inline OBJECT * getThis() {  return m_object; }
 
 private:
     OBJECT* m_object;
