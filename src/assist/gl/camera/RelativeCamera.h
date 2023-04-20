@@ -59,7 +59,7 @@ public:
 		return  _lookAt - Z * m_distance;
 	}
 
-	void mouseLeftPressed(int x, int y)
+    void mouseLeftPressed(int /*x*/, int /*y*/)
 	{
 		m_saved_lookAt =  computeLookAt();
 		m_clicked_orientation = m_orientation;
@@ -67,7 +67,7 @@ public:
 		m_camera_mode = 1;
 	}
 
-	void mouseRightPressed(int x, int y)
+    void mouseRightPressed(int /*x*/, int /*y*/)
 	{
 		m_saved_lookAt =  computeLookAt();
 		m_clicked_orientation = m_orientation;

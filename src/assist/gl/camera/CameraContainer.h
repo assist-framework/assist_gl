@@ -96,8 +96,8 @@ public:
 
 private :
 	BaseCamera::SPtr m_camera;
-	unsigned m_id;
 	unsigned m_needReset;
+    unsigned m_id;
 };
 
 }

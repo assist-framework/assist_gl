@@ -4,7 +4,7 @@
 #include <assist/core/type/Vec.h>
 #include <assist/core/type/Quat.h>
 #include <assist/core/type/RigidTypes.h>
-#include <imgui.h>
+#include <assist/core/visual/imgui.h>
 #include <assist/core/type/Vec.h>
 #include <assist/gl/visual/VisualFactory.h>
 #include <assist/core/helper/NameDecoder.h>
@@ -157,21 +157,21 @@ public:
 		m_orientation = Quat::identity();
 	}
 
-	virtual void mouseLeftPressed(int x, int y) {};
+    virtual void mouseLeftPressed(int /*x*/, int /*y*/) {}
 
-	virtual void mouseRightPressed(int x, int y) {};
+    virtual void mouseRightPressed(int /*x*/, int /*y*/) {}
 
-	virtual void mouseReleased() {};
+    virtual void mouseReleased() {}
 
-	virtual void mouseMoveEvent(int x, int y) {};
+    virtual void mouseMoveEvent(int /*x*/, int /*y*/) {}
 
-	virtual void wheelEvent(double delta,bool ctrlPressed) {};
+    virtual void wheelEvent(double /*delta*/,bool /*ctrlPressed*/) {}
 
-	virtual void rotateCamera(int dx, int dy) {};
+    virtual void rotateCamera(int /*dx*/, int /*dy*/) {}
 
-	virtual void translateCamera(int dx, int dy) {};
+    virtual void translateCamera(int /*dx*/, int /*dy*/) {}
 
-	virtual void zoomCamera(int dy) {};
+    virtual void zoomCamera(int /*dy*/) {}
 
 protected:
 

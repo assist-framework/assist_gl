@@ -18,7 +18,7 @@ public:
 	virtual ~AbsoluteCamera() = default;
 
 
-	virtual void mouseLeftPressed(int x, int y) override
+    virtual void mouseLeftPressed(int /*x*/, int /*y*/) override
 	{
 		m_clicked_position = m_position;
 		m_clicked_orientation = m_orientation;
@@ -26,7 +26,7 @@ public:
 		m_camera_mode = 1;
 	}
 
-	virtual void mouseRightPressed(int x, int y) override
+    virtual void mouseRightPressed(int /*x*/, int /*y*/) override
 	{
         m_clicked_position = m_position;
 		m_clicked_orientation = m_orientation;

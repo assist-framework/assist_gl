@@ -5,9 +5,7 @@
 #include <GL/glu.h>
 
 #include <assist/core/visual/ImGuiWindow.h>
-#include <imgui.h>
-#include <imgui_impl_glfw.h>
-#include <imgui_internal.h>
+#include <assist/core/visual/imgui.h>
 #include <assist/core/visual/FlowView.h>
 #include <assist/core/visual/custom_gui/BaseCustomGUI.h>
 
@@ -96,7 +94,8 @@ public:
         static	 GLfloat	ambientLight[4];
         static	 GLfloat	diffuseLight[4];
         static	 GLfloat	specular[4];
-        static	 GLfloat	lightPosition[4], lightPosition2[4];
+        static	 GLfloat	lightPosition[4];
+//        , lightPosition2[4];
         static	 GLfloat	lmodel_ambient[]	= {0.0f, 0.0f, 0.0f, 0.0f};
         static	 GLfloat	lmodel_twoside[]	= {GL_FALSE};
         static	 GLfloat	lmodel_local[]		= {GL_FALSE};
@@ -226,8 +225,7 @@ public:
 			for(auto it = ctx->getContext()->getData().begin(); it!=ctx->getContext()->getData().end(); ++it)
 			{
 				BaseVisualModel *visuModel;
-				if (visuModel = (*it)->internalData().get<BaseVisualModel>())
-				{
+                if ((visuModel = (*it)->internalData().get<BaseVisualModel>())) {
 					visuModel->computeBBox(&bbox);
 				}
 			}
@@ -310,7 +308,7 @@ public:
 
 //		glFramebufferRenderbuffer(GL_FRAMEBUFFER,GL_DEPTH_ATTACHMENT,GL_RENDERBUFFER, m_depthBuff);
 
-		ImGui::Image((ImTextureID)m_imageTexture, m_currScreenSize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
+        ImGui::Image((ImTextureID)m_imageTexture, m_currScreenSize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
 
 		glPopMatrix();
 		//Capture mouse event for GL camera settings
