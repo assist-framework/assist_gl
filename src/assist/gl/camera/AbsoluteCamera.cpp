@@ -1,9 +1,9 @@
 #include <assist/gl/camera/CameraFactory.h>
 #include <assist/gl/camera/AbsoluteCamera.h>
 
+namespace assist::gl {
 
-namespace assist::gl
-{
-	int absoluteCamera = CameraFactory::RegisterClass()
-						.add<AbsoluteCamera>("AbsoluteCamera");
+int absoluteCamera = CameraFactory::RegisterClass()
+.add<AbsoluteCamera>("AbsoluteCamera");
+
 }

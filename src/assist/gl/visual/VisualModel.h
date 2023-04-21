@@ -1,29 +1,19 @@
 #pragma once
 
 #include <assist/core/model/DataNode.h>
-//#include <assist/core/data/VisualParams.h>
-#include <assist/gl/type/BoundingBox.h>
-//#include <assist/gl/GlEvent.h>
+#include <assist/gl/camera/BaseCamera.h>
 
 namespace assist::gl {
+
+class BaseCamera;
 
 class BaseVisualModel : public assist::core::InternalDataContainer::InternalDataWithParams {
 public:
 
 
-    virtual void computeBBox(BoundingBox * /*boox*/) = 0;
+    virtual void computeBBox(BaseCamera * c) = 0;
 
-	virtual void draw() = 0;
-
-//    virtual BaseObject * getOwner() { return this; }
-
-//    virtual void mousePressEvent(MouseEvent /*e*/) {}
-
-//    virtual void mouseReleaseEvent(MouseEvent /*e*/) {}
-//
-//    virtual void wheelEvent ( WheelEvent /*e*/) {}
-//
-//    virtual void mouseMoveEvent(MouseEvent /*e*/) {}
+    virtual void draw(BaseCamera * c) = 0;
 
 };
 
@@ -34,13 +24,13 @@ public:
 	VisualModel(core::BaseDataContainer * obj)
 	: m_object(reinterpret_cast<OBJECT*>(obj->getValueVoid())) {}
 
-	virtual void draw() { draw(getThis()); }
+    virtual void draw(BaseCamera * c) { draw(getThis(),c); }
 
-	virtual void computeBBox(BoundingBox * bbox) { computeBBox(getThis(),bbox); }
+    virtual void computeBBox(BaseCamera * c) { computeBBox(getThis(),c); }
 
-	virtual void draw(OBJECT * /*obj*/) {}
+    virtual void draw(OBJECT * ,BaseCamera * c) {}
 
-	virtual void computeBBox(OBJECT * /*obj*/, BoundingBox * /*boox*/) {}
+    virtual void computeBBox(OBJECT * , BaseCamera * ) {}
 
 	inline OBJECT * getThis() {  return m_object; }
 
@@ -56,9 +46,9 @@ public:
 
 	virtual BaseVisualModel * getVisualModel() { return m_object; }
 
-    void computeBBox(BoundingBox * bbox) final { m_object->computeBBox(bbox); } ;
+    void computeBBox(BaseCamera * c) final { m_object->computeBBox(c); }
 
-    void draw() final { m_object->draw(); };
+    void draw(BaseCamera * c) final { m_object->draw(c); }
 
 
 private:

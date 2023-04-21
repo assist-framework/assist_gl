@@ -72,11 +72,6 @@ private:
 
 	std::map <std::string, std::shared_ptr<BaseCreator> > m_creators;
 	std::vector <std::string> m_keys;
-
-	CameraFactory()
-	{
-//		m_keys.push_back("");
-	}
 };
 
 }

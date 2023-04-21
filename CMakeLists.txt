@@ -16,12 +16,20 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 find_package(assist_core REQUIRED)
+<<<<<<< Updated upstream
 find_package(assist_glfw REQUIRED)
 find_package(assist_imgui REQUIRED)
+=======
+
+>>>>>>> Stashed changes
 find_package(GLEW REQUIRED)
 include_directories(${GLEW_INCLUDE_DIRS})
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
+<<<<<<< Updated upstream
 target_link_libraries(${PROJECT_NAME} assist_core assist_glfw  assist_imgui GL GLU GLEW)
+=======
+target_link_libraries(${PROJECT_NAME} assist_core GL GLU GLEW)
+>>>>>>> Stashed changes
 
 create_package()

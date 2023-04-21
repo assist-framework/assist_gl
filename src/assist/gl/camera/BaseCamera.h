@@ -21,14 +21,19 @@ public:
 
 	typedef std::shared_ptr<BaseCamera> SPtr;
 
+<<<<<<< Updated upstream
 	BaseCamera() : m_fovy(40.0) {};
+=======
+    BaseCamera()
+    : m_fovy(40.0) {}
+
+>>>>>>> Stashed changes
 	virtual ~BaseCamera() = default;
 
 	virtual std::string getName() const final { return core::helper::NameDecoder::decodeClassName(typeid(*this));	}
 
-	virtual void setCamera() const
-	{
-		Quat ori = getOrientation();
+    virtual void draw() {
+        Quat ori = getOrientation();
 		Vector3 pos = getPosition();
 		Vec2i viewPort = getViewPort();
 
@@ -66,7 +71,9 @@ public:
 
 	virtual double getFovy() const { return m_fovy; }
 
-	virtual double getSimulationSize() const { return m_simulation_size; }
+    virtual double getSimulationSize() const {
+        return m_simulation_bbox.norm();
+    }
 
 
 	void saveView()
@@ -96,7 +103,9 @@ public:
 
 	virtual void setFovy(double _fovy) { m_fovy = fmin(_fovy,100.0); }
 
-	virtual void setBBox(BoundingBox &sceneBBox) { m_simulation_size = sceneBBox.norm(); }
+    virtual void clearBBox() {
+        m_simulation_bbox.clear();
+    }
 
 	void zoomFovy(int dw) {	setFovy(m_fovy*pow(1.1,-dw)); }
 
@@ -106,7 +115,7 @@ public:
 		in >> cam.m_position;
 		in >> cam.m_orientation;
 		in >> cam.m_fovy;
-		in >> cam.m_simulation_size;
+        in >> cam.m_simulation_bbox;
 		in >> cam.m_saved_position;
 		in >> cam.m_saved_orientation;
 		in >> cam.m_saved_fovy;
@@ -120,7 +129,7 @@ public:
 		out << cam.m_position <<' ';
 		out << cam.m_orientation <<' ';
 		out << cam.m_fovy <<' ';
-		out << cam.m_simulation_size <<' ';
+        out << cam.m_simulation_bbox <<' ';
 		out << cam.m_saved_position <<' ';
 		out << cam.m_saved_orientation <<' ';
 		out << cam.m_saved_fovy/* <<' '*/;
@@ -135,7 +144,7 @@ public:
 		m_position = cam.m_position;
 		m_orientation = cam.m_orientation ;
 		m_fovy = cam.m_fovy ;
-		m_simulation_size = cam.m_simulation_size ;
+        m_simulation_bbox = cam.m_simulation_bbox ;
 		m_saved_position = cam.m_saved_position ;
 		m_saved_orientation = cam.m_saved_orientation ;
 		m_saved_fovy = cam.m_saved_fovy;
@@ -144,15 +153,11 @@ public:
 		return (*this);
 	}
 
-	virtual void resetCamera(BoundingBox &sceneBBox)
-	{
-
-		m_simulation_size = sceneBBox.norm();
-
-		m_position = Vector3(sceneBBox.minBBoxPtr()[0] + sceneBBox.maxBBoxPtr()[0],
-							 sceneBBox.minBBoxPtr()[1] + sceneBBox.maxBBoxPtr()[1],
-							 sceneBBox.minBBoxPtr()[2] + sceneBBox.maxBBoxPtr()[2]) * 0.5f  ;
-		m_position[2] = sceneBBox.maxBBoxPtr()[2];
+    virtual void resetCamera() {
+        m_position = Vector3(m_simulation_bbox.minBBoxPtr()[0] + m_simulation_bbox.maxBBoxPtr()[0],
+                             m_simulation_bbox.minBBoxPtr()[1] + m_simulation_bbox.maxBBoxPtr()[1],
+                             m_simulation_bbox.minBBoxPtr()[2] + m_simulation_bbox.maxBBoxPtr()[2]) * 0.5f  ;
+        m_position[2] = m_simulation_bbox.maxBBoxPtr()[2];
 
 		m_orientation = Quat::identity();
 	}
@@ -173,11 +178,13 @@ public:
 
     virtual void zoomCamera(int /*dy*/) {}
 
+    inline assist::gl::BoundingBox & getBBox() { return m_simulation_bbox; }
+
 protected:
 
 	Quat m_orientation;
 	Vec3d m_position;
-	double m_simulation_size;
+    assist::gl::BoundingBox m_simulation_bbox;
 	double m_fovy;
 
 	Quat   m_saved_orientation;

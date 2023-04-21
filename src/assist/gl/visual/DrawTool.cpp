@@ -1,4 +1,4 @@
-#include <assist/gl/visual/VisualParams.h>
+#include <assist/gl/visual/DrawTool.h>
 #include <vector>
 #include <GL/glu.h>
 #include <assist/core/type/Mat.h>
@@ -9,7 +9,7 @@ namespace assist::gl {
 
 static GLUquadricObj* quadric = gluNewQuadric();
 
-void DrawTool::setMaterial(const Vec4f &colour) const {
+void DrawTool::setMaterial(const Vec4f &colour) {
     glColor4f(colour[0],colour[1],colour[2],colour[3]);
     float c[4] = { (float) colour[0], (float) colour[1], (float) colour[2], (float) colour[3]};
 
@@ -34,19 +34,19 @@ void DrawTool::setMaterial(const Vec4f &colour) const {
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void DrawTool::resetMaterial(const Vec4f &colour) const {
+void DrawTool::resetMaterial(const Vec4f &colour) {
     if (colour[3] < 1)
     {
         resetMaterial();
     }
 }
 
-void DrawTool::resetMaterial() const {
+void DrawTool::resetMaterial() {
     glDisable(GL_BLEND);
     glDepthMask(1);
 }
 
-void DrawTool::drawTriangleStrip(const std::vector<Vector3> &points, const std::vector<Vector3>  &normal, const Vec4f & colour) const {
+void DrawTool::drawTriangleStrip(const std::vector<Vector3> &points, const std::vector<Vector3>  &normal, const Vec4f & colour) {
     setMaterial(colour);
     glBegin(GL_TRIANGLE_STRIP);
     {
@@ -60,7 +60,7 @@ void DrawTool::drawTriangleStrip(const std::vector<Vector3> &points, const std::
     resetMaterial(colour);
 }
 
-void DrawTool::drawSphere( const Vec3d &center, float rad, const Vec4f & colour) const {
+void DrawTool::drawSphere( const Vec3d &center, float rad, const Vec4f & colour) {
     glPushMatrix();
     const int subd1=32;
     const int subd2=16;
@@ -78,7 +78,7 @@ void DrawTool::drawSphere( const Vec3d &center, float rad, const Vec4f & colour)
     glPopMatrix();
 }
 
-void DrawTool::drawTriangleFan(const std::vector<Vector3> &points, const std::vector<Vector3>  &normal, const Vec4f & colour) const {
+void DrawTool::drawTriangleFan(const std::vector<Vector3> &points, const std::vector<Vector3>  &normal, const Vec4f & colour) {
     if (points.size() < 3) return;
     setMaterial(colour);
     glBegin(GL_TRIANGLE_FAN);
@@ -98,7 +98,7 @@ void DrawTool::drawTriangleFan(const std::vector<Vector3> &points, const std::ve
     resetMaterial(colour);
 }
 
-void DrawTool::drawCone(const Vector3& p1, const Vector3 &p2, double radius1, double radius2, const Vec4f & colour, int subd) const {
+void DrawTool::drawCone(const Vector3& p1, const Vector3 &p2, double radius1, double radius2, const Vec4f & colour, int subd) {
     Vector3 tmp = p2-p1;
     setMaterial(colour);
     /* create Vectors p and q, co-planar with the cylinder's cross-sectional disk */
@@ -170,18 +170,18 @@ void DrawTool::drawCone(const Vector3& p1, const Vector3 &p2, double radius1, do
     resetMaterial(colour);
 }
 
-void DrawTool::drawCylinder(const Vector3& p1, const Vector3 &p2, double radius, const Vec4f & colour, int subd) const {
+void DrawTool::drawCylinder(const Vector3& p1, const Vector3 &p2, double radius, const Vec4f & colour, int subd) {
     drawCone( p1,p2,radius,radius,colour,subd);
 }
 
 
-void DrawTool::drawArrow(const Vector3& p1, const Vector3 &p2, double radius, const Vec4f & colour, int subd) const {
+void DrawTool::drawArrow(const Vector3& p1, const Vector3 &p2, double radius, const Vec4f & colour, int subd) {
     Vector3 p3 = p1*.2 + p2*.8;
     drawCylinder( p1,p3,radius,colour,subd);
     drawCone( p3,p2,radius*2.5f,0,colour,subd);
 }
 
-void DrawTool::drawLine(const Vector3 &p1, const Vector3 &p2, const Vec4f& colour) const {
+void DrawTool::drawLine(const Vector3 &p1, const Vector3 &p2, const Vec4f& colour) {
     setMaterial(colour);
     glBegin(GL_LINES);
     glVertex3dv(p1.data());
@@ -191,7 +191,7 @@ void DrawTool::drawLine(const Vector3 &p1, const Vector3 &p2, const Vec4f& colou
 }
 
 
-void DrawTool::draw3DText(const Vector3 &position, float scale, const Vec4f &color, const char* text) const {
+void DrawTool::draw3DText(const Vector3 &position, float scale, const Vec4f &color, const char* text) {
     glColor4fv(color.data());
 
     core::Mat<4, 4, GLfloat> modelviewM;

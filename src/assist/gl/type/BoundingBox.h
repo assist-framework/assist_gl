@@ -11,13 +11,7 @@ class BoundingBox {
 public:
 
     BoundingBox() {
-        m_data[0] = std::numeric_limits<double>::max();
-        m_data[1] = std::numeric_limits<double>::max();
-        m_data[2] = std::numeric_limits<double>::max();
-
-        m_data[3] = -std::numeric_limits<double>::max();
-        m_data[4] = -std::numeric_limits<double>::max();
-        m_data[5] = -std::numeric_limits<double>::max();
+        clear();
     }
 
     BoundingBox(Vector3 min, Vector3 max) {
@@ -28,6 +22,16 @@ public:
         m_data[3] = max[0];
         m_data[4] = max[0];
         m_data[5] = max[0];
+    }
+
+    inline void clear() {
+        m_data[0] = std::numeric_limits<double>::max();
+        m_data[1] = std::numeric_limits<double>::max();
+        m_data[2] = std::numeric_limits<double>::max();
+
+        m_data[3] = -std::numeric_limits<double>::max();
+        m_data[4] = -std::numeric_limits<double>::max();
+        m_data[5] = -std::numeric_limits<double>::max();
     }
 
     bool contains(double x, double y, double z) const {

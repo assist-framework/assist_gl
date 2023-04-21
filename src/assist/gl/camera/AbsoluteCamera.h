@@ -6,9 +6,7 @@
 #include <assist/core/type/RigidTypes.h>
 #include <assist/gl/camera/BaseCamera.h>
 
-
-namespace assist::gl
-{
+namespace assist::gl {
 
 class AbsoluteCamera : public BaseCamera
 {
@@ -69,23 +67,26 @@ public:
 
 		m_orientation = m_clicked_orientation * qx * qy;
 		Vector3 newZ = m_orientation.rotate(Vector3(0, 0, 1));
-		m_position = m_clicked_position - Z*m_simulation_size*0.5 + newZ*m_simulation_size*0.5;
+
+        double simulation_size = m_simulation_bbox.norm();
+        m_position = m_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5;
 	}
 
-	virtual void translateCamera(int dx, int dy) override
-	{
-		Vector3 X = m_orientation.rotate(Vector3(1, 0, 0)) * 0.001 * m_simulation_size;
-		Vector3 Y = m_orientation.rotate(Vector3(0, 1, 0)) * 0.001 * m_simulation_size;
+    virtual void translateCamera(int dx, int dy) override {
+        double simulation_size = m_simulation_bbox.norm();
+
+        Vector3 X = m_orientation.rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
+        Vector3 Y = m_orientation.rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
 
         m_position = m_clicked_position - X * dx + Y * dy;
 	}
 
-	virtual void zoomCamera(int dy) override
-	{
+    virtual void zoomCamera(int dy) override {
+        double simulation_size = m_simulation_bbox.norm();
 
         Vector3 Z = m_orientation.rotate(Vector3(0, 0, -1));
 
-        m_position = m_position + Z*dy*m_simulation_size*0.0002;
+        m_position = m_position + Z*dy*simulation_size*0.0002;
 	}
 
 
@@ -93,8 +94,8 @@ public:
 
 private:
 	int m_camera_mode;
-		Vector3 m_clicked_position;
-		Quat    m_clicked_orientation;
+    Vector3 m_clicked_position;
+    Quat    m_clicked_orientation;
 
 };
 

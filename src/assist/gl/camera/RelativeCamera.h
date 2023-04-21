@@ -17,16 +17,13 @@ public:
 
 	virtual ~RelativeCamera() = default;
 
-	virtual void resetCamera(BoundingBox &sceneBBox)
-	{
-		m_simulation_size = sceneBBox.norm();
+    virtual void resetCamera() {
+        m_position = Vector3(m_simulation_bbox.minBBoxPtr()[0] + m_simulation_bbox.maxBBoxPtr()[0],
+                             m_simulation_bbox.minBBoxPtr()[1] + m_simulation_bbox.maxBBoxPtr()[1],
+                             m_simulation_bbox.minBBoxPtr()[2] + m_simulation_bbox.maxBBoxPtr()[2]) * 0.5f  ;
+        m_position[2] = m_simulation_bbox.maxBBoxPtr()[2];
 
-		m_position = Vector3(sceneBBox.minBBoxPtr()[0] + sceneBBox.maxBBoxPtr()[0],
-							 sceneBBox.minBBoxPtr()[1] + sceneBBox.maxBBoxPtr()[1],
-							 sceneBBox.minBBoxPtr()[2] + sceneBBox.maxBBoxPtr()[2]) * 0.5f  ;
-		m_position[2] = sceneBBox.maxBBoxPtr()[2];
-
-		m_distance = m_simulation_size * 0.5;
+        m_distance = m_simulation_bbox.norm() * 0.5;
 		m_distanceSet = true;
 
 
@@ -34,16 +31,14 @@ public:
 		m_lookAt = computeLookAt();
 	}
 
-	virtual void setBBox(BoundingBox &sceneBBox)
-	{
-		m_simulation_size = sceneBBox.norm();
-		if(!m_distanceSet)
-		{
-			m_distance = m_simulation_size * 0.5;
+    void draw() override {
+        if(!m_distanceSet) {
+            m_distance = m_simulation_bbox.norm() * 0.5;
 			m_distanceSet = true;
 			m_lookAt = computeLookAt();
-
 		}
+
+        BaseCamera::draw();
 	}
 
 
@@ -115,19 +110,17 @@ public:
 //		std::cout<<m_distance<<std::endl;
 	}
 
-	void translateCamera(int dx, int dy)
-	{
-		Vector3 X = m_orientation.rotate(Vector3(1, 0, 0)) * 0.001 * m_simulation_size;
-		Vector3 Y = m_orientation.rotate(Vector3(0, 1, 0)) * 0.001 * m_simulation_size;
-
+    void translateCamera(int dx, int dy) {
+        double simulation_size = m_simulation_bbox.norm();
+        Vector3 X = m_orientation.rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
+        Vector3 Y = m_orientation.rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
 
 		m_lookAt = m_saved_lookAt- X * dx + Y * dy;
 		m_position = computeCameraPose(m_lookAt);
 
 	}
 
-	void zoomCamera(int dy)
-	{
+    void zoomCamera(int dy) {
 		m_distance = m_distance * pow(0.99, dy * 0.1);
 		m_position = computeCameraPose(m_lookAt);
 	}
