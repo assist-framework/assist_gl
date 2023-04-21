@@ -28,7 +28,7 @@ public:
 
     virtual void computeBBox(BaseCamera * c) { computeBBox(getThis(),c); }
 
-    virtual void draw(OBJECT * ,BaseCamera * c) {}
+    virtual void draw(OBJECT * ,BaseCamera * ) {}
 
     virtual void computeBBox(OBJECT * , BaseCamera * ) {}
 
