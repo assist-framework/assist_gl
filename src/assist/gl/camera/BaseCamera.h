@@ -92,7 +92,7 @@ public:
 
     virtual void setPosition(Vector3 _position) { m_position = _position; }
 
-    virtual void setViewPort(Vec2i _viewPort) { m_viewPort = _viewPort; }
+    virtual void setViewPort(unsigned x,unsigned y) { m_viewPort = Vec2i(x,y); }
 
     virtual void setFovy(double _fovy) { m_fovy = fmin(_fovy,100.0); }
 
@@ -100,50 +100,21 @@ public:
         m_simulation_bbox.clear();
     }
 
-    void zoomFovy(int dw) {	setFovy(m_fovy*pow(1.1,-dw)); }
-
-
-    friend std::istream& operator>>(std::istream& in ,BaseCamera& cam)
-    {
-        in >> cam.m_position;
-        in >> cam.m_orientation;
-        in >> cam.m_fovy;
-        in >> cam.m_simulation_bbox;
-        in >> cam.m_saved_position;
-        in >> cam.m_saved_orientation;
-        in >> cam.m_saved_fovy;
-//		in >> cam.m_viewPort;
-        return in;
+    void zoomFovy(int dw) {
+        setFovy(m_fovy*pow(1.1,-dw));
     }
 
-    friend std::ostream & operator<<(std::ostream& out ,const BaseCamera& cam)
-    {
+    inline void set(const BaseCamera * cam) {
+        if (cam == NULL) return;
 
-        out << cam.m_position <<' ';
-        out << cam.m_orientation <<' ';
-        out << cam.m_fovy <<' ';
-        out << cam.m_simulation_bbox <<' ';
-        out << cam.m_saved_position <<' ';
-        out << cam.m_saved_orientation <<' ';
-        out << cam.m_saved_fovy/* <<' '*/;
-//		out << cam.m_viewPort;
-
-        return out;
-    }
-
-    BaseCamera& operator=(const BaseCamera& cam)
-    {
-
-        m_position = cam.m_position;
-        m_orientation = cam.m_orientation ;
-        m_fovy = cam.m_fovy ;
-        m_simulation_bbox = cam.m_simulation_bbox ;
-        m_saved_position = cam.m_saved_position ;
-        m_saved_orientation = cam.m_saved_orientation ;
-        m_saved_fovy = cam.m_saved_fovy;
-        m_viewPort = cam.m_viewPort;
-
-        return (*this);
+        m_position = cam->m_position;
+        m_orientation = cam->m_orientation ;
+        m_fovy = cam->m_fovy ;
+        m_simulation_bbox = cam->m_simulation_bbox ;
+        m_saved_position = cam->m_saved_position ;
+        m_saved_orientation = cam->m_saved_orientation ;
+        m_saved_fovy = cam->m_saved_fovy;
+        m_viewPort = cam->m_viewPort;
     }
 
     virtual void resetCamera() {

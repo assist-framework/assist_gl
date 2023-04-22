@@ -101,13 +101,77 @@ public:
 		glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
 	}
 
-    inline void draw(BaseCamera * camera, assist::core::Context * ctx) {
-        if (!camera) return;
+    inline void draw(assist::core::Context * ctx) {
+        if (!m_camera)
+            return;
 
         auto models = collectVisualModelFromContext(ctx);
-        computeBBox(camera,models);
-        renderObjects(camera,models);
+        computeBBox(models);
+
+        renderObjects(models);
 	}
+
+    BaseCamera::SPtr getCamera() {
+        return m_camera;
+    }
+
+    void setCamera(BaseCamera::SPtr c) {
+        c->set(m_camera.get());//store previous position
+        m_camera = c;
+    }
+
+    inline void mouseLeftPressed(int x, int y) {
+        if (m_camera)
+            m_camera->mouseLeftPressed(x,y);
+    }
+
+    void mouseRightPressed(int x, int y) {
+        if (m_camera)
+            m_camera->mouseRightPressed(x,y);
+    }
+
+    void mouseReleased() {
+        if (m_camera)
+            m_camera->mouseReleased();
+    }
+
+    void mouseMoveEvent(int x, int y) {
+        if (m_camera)
+            m_camera->mouseMoveEvent(x,y);
+    }
+
+    void wheelEvent(double delta,bool ctrlPressed) {
+        if (m_camera)
+            m_camera->wheelEvent(delta,ctrlPressed);
+    }
+
+    void rotateCamera(int dx, int dy) {
+        if (m_camera)
+            m_camera->rotateCamera(dx,dy);
+    }
+
+    void translateCamera(int dx, int dy) {
+        if (m_camera)
+            m_camera->translateCamera(dx,dy);
+    }
+
+    void zoomCamera(int dy) {
+        if (m_camera)
+            m_camera->zoomCamera(dy);
+    }
+
+    void setViewPort(unsigned x,unsigned y) {
+        if (m_camera)
+            m_camera->setViewPort(x,y);
+    }
+
+    inline Vec3d getCameraPos() { return m_camera->getPosition(); }
+
+    inline Quat getCameraOri() { return m_camera->getOrientation(); }
+
+    inline void setCameraPos(const Vec3d & p) { m_camera->setPosition(p); }
+
+    inline void setCameraOri(const Quat & q) { m_camera->setOrientation(q); }
 
 private:
 
@@ -143,18 +207,23 @@ private:
         return res;
     }
 
-    inline void renderObjects(BaseCamera * camera, const std::vector<BaseVisualModel*> & models) {
+    inline void renderObjects(const std::vector<BaseVisualModel*> & models) {
         for(auto it = models.cbegin(); it!=models.cend(); ++it) {
-            (*it)->draw(camera);
+            (*it)->draw(m_camera.get());
         }
     }
 
-    inline void computeBBox(BaseCamera * camera, const std::vector<BaseVisualModel*> & models) {
-        camera->clearBBox();
+    inline void computeBBox(const std::vector<BaseVisualModel*> & models) {
+        m_camera->clearBBox();
         for(auto it = models.cbegin(); it!=models.cend(); ++it) {
-            (*it)->computeBBox(camera);
+            (*it)->computeBBox(m_camera.get());
         }
     }
+
+
+
+private:
+    BaseCamera::SPtr m_camera;
 
 };
 
