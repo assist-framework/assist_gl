@@ -54,30 +54,31 @@ public:
 		return  _lookAt - Z * m_distance;
 	}
 
-    void mouseLeftPressed(int /*x*/, int /*y*/)
-	{
+    void mouseLeftPressed() {
 		m_saved_lookAt =  computeLookAt();
 		m_clicked_orientation = m_orientation;
 
 		m_camera_mode = 1;
 	}
 
-    void mouseRightPressed(int /*x*/, int /*y*/)
-	{
+    void mouseRightPressed() override {
 		m_saved_lookAt =  computeLookAt();
 		m_clicked_orientation = m_orientation;
 
 		m_camera_mode = 2;
 	}
 
-	void mouseReleased()
-	{
-		m_camera_mode = 0;
-		m_lookAt = computeLookAt();
-	}
+    void mouseLeftReleased() override {
+        m_camera_mode = 0;
+        m_lookAt = computeLookAt();
+    }
 
-	virtual void wheelEvent(double delta,bool ctrlPressed) override
-	{
+    void mouseRightReleased() override {
+        m_camera_mode = 0;
+        m_lookAt = computeLookAt();
+    }
+
+    void wheelEvent(double delta,bool ctrlPressed) override {
 		m_camera_mode = 0;
 		if(!ctrlPressed)
 		{

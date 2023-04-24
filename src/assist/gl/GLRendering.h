@@ -122,19 +122,24 @@ public:
         m_camera = c;
     }
 
-    inline void mouseLeftPressed(int x, int y) {
+    inline void mouseLeftPressed() {
         if (m_camera)
-            m_camera->mouseLeftPressed(x,y);
+            m_camera->mouseLeftPressed();
     }
 
-    void mouseRightPressed(int x, int y) {
+    void mouseRightPressed() {
         if (m_camera)
-            m_camera->mouseRightPressed(x,y);
+            m_camera->mouseRightPressed();
     }
 
-    void mouseReleased() {
+    void mouseLeftReleased() {
         if (m_camera)
-            m_camera->mouseReleased();
+            m_camera->mouseLeftReleased();
+    }
+
+    void mouseRightReleased() {
+        if (m_camera)
+            m_camera->mouseRightReleased();
     }
 
     void mouseMoveEvent(int x, int y) {
@@ -215,6 +220,8 @@ private:
     }
 
     inline void renderObjects(const std::vector<BaseVisualModel*> & models) {
+        m_camera->draw();
+
         for(auto it = models.cbegin(); it!=models.cend(); ++it) {
             (*it)->draw(m_camera.get());
         }

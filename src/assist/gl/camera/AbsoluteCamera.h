@@ -16,29 +16,29 @@ public:
 	virtual ~AbsoluteCamera() = default;
 
 
-    virtual void mouseLeftPressed(int /*x*/, int /*y*/) override
-	{
+    void mouseLeftPressed() override {
 		m_clicked_position = m_position;
 		m_clicked_orientation = m_orientation;
 
 		m_camera_mode = 1;
 	}
 
-    virtual void mouseRightPressed(int /*x*/, int /*y*/) override
-	{
+    void mouseRightPressed() override {
         m_clicked_position = m_position;
 		m_clicked_orientation = m_orientation;
 
 		m_camera_mode = 2;
 	}
 
-	virtual void mouseReleased() override
-	{
-		m_camera_mode = 0;
-	}
+    void mouseLeftReleased() override {
+        m_camera_mode = 0;
+    }
 
-	virtual void wheelEvent(double delta,bool ctrlPressed) override
-	{
+    void mouseRightReleased() override {
+        m_camera_mode = 0;
+    }
+
+    void wheelEvent(double delta,bool ctrlPressed) override {
 		m_camera_mode = 0;
 		if(!ctrlPressed)
         {

@@ -44,17 +44,15 @@ public:
                   camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
                   Y[0], Y[1], Y[2]);
 
-        GLint viewport[4];
-        glGetIntegerv(GL_VIEWPORT, viewport);
-        unsigned width = viewPort[0];
-        unsigned height = viewPort[1];
+//        GLint viewport[4];
+//        glGetIntegerv(GL_VIEWPORT, viewport);
+//        unsigned width = viewPort[0];
+//        unsigned height = viewPort[1];
 
-
-
-        glViewport(0, 0, width,height);
+        glViewport(0, 0, viewPort[0],viewPort[1]);
         glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
         glLoadIdentity();                // Reset The Projection Matrix
-        gluPerspective(getFovy(), (GLdouble) width / (GLdouble) height,0.001 * getSimulationSize(),
+        gluPerspective(getFovy(), (GLdouble) viewPort[0] / (GLdouble) viewPort[1],0.001 * getSimulationSize(),
                        100.0 * getSimulationSize());
     }
 
@@ -71,21 +69,21 @@ public:
     }
 
 
-    void saveView()
-    {
-        m_saved_position = m_position;
-        m_saved_orientation = m_orientation;
-        m_saved_fovy = m_fovy;
-    }
+//    void saveView()
+//    {
+//        m_saved_position = m_position;
+//        m_saved_orientation = m_orientation;
+//        m_saved_fovy = m_fovy;
+//    }
 
 
-    void loadView()
-    {
-        m_position = m_saved_position;
-        m_orientation = m_saved_orientation;
-        m_fovy = m_saved_fovy;
+//    void loadView()
+//    {
+//        m_position = m_saved_position;
+//        m_orientation = m_saved_orientation;
+//        m_fovy = m_saved_fovy;
 
-    }
+//    }
 
 
     virtual void setOrientation( Quat _orientation) { m_orientation = _orientation; }
@@ -111,9 +109,9 @@ public:
         m_orientation = cam->m_orientation ;
         m_fovy = cam->m_fovy ;
         m_simulation_bbox = cam->m_simulation_bbox ;
-        m_saved_position = cam->m_saved_position ;
-        m_saved_orientation = cam->m_saved_orientation ;
-        m_saved_fovy = cam->m_saved_fovy;
+//        m_saved_position = cam->m_saved_position ;
+//        m_saved_orientation = cam->m_saved_orientation ;
+//        m_saved_fovy = cam->m_saved_fovy;
         m_viewPort = cam->m_viewPort;
     }
 
@@ -126,11 +124,13 @@ public:
         m_orientation = Quat::identity();
     }
 
-    virtual void mouseLeftPressed(int /*x*/, int /*y*/) {}
+    virtual void mouseLeftPressed() {}
 
-    virtual void mouseRightPressed(int /*x*/, int /*y*/) {}
+    virtual void mouseRightPressed() {}
 
-    virtual void mouseReleased() {}
+    virtual void mouseLeftReleased() {}
+
+    virtual void mouseRightReleased() {}
 
     virtual void mouseMoveEvent(int /*x*/, int /*y*/) {}
 
@@ -151,9 +151,9 @@ protected:
     assist::gl::BoundingBox m_simulation_bbox;
     double m_fovy;
 
-    Quat   m_saved_orientation;
-    Vec3d  m_saved_position;
-    double m_saved_fovy;
+//    Quat   m_saved_orientation;
+//    Vec3d  m_saved_position;
+//    double m_saved_fovy;
 
     Vec2i m_viewPort;
 
