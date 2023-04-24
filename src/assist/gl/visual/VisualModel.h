@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assist/core/model/DataNode.h>
-#include <assist/gl/camera/BaseCamera.h>
+//#include <assist/gl/camera/BaseCamera.h>
 
 namespace assist::gl {
 
