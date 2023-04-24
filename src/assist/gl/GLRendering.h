@@ -102,8 +102,10 @@ public:
 	}
 
     inline void draw(assist::core::Context * ctx) {
-        if (!m_camera)
+        if (! m_camera) {
+            std::cerr << "No camera in the opengl render ==> nothing to do ... " << std::endl;
             return;
+        }
 
         auto models = collectVisualModelFromContext(ctx);
         computeBBox(models);
@@ -172,6 +174,11 @@ public:
     inline void setCameraPos(const Vec3d & p) { m_camera->setPosition(p); }
 
     inline void setCameraOri(const Quat & q) { m_camera->setOrientation(q); }
+
+    inline void resetView() {
+        if (m_camera)
+            m_camera->resetCamera();
+    }
 
 private:
 
