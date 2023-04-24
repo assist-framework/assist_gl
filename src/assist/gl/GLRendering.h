@@ -8,11 +8,16 @@
 #include <assist/gl/visual/VisualFactory.h>
 #include <assist/core/Context.h>
 #include <assist/gl/camera/BaseCamera.h>
+#include <assist/gl/camera/CameraFactory.h>
 
 namespace assist::gl {
 
 class GLRendering {
 public:
+
+    GLRendering() {
+        m_camera = CameraFactory::createCamera(CameraFactory::getRegisteredKeys()[0]);
+    }
 
     void initVisual() {
 		static	 GLfloat	specref[4];
@@ -112,10 +117,6 @@ public:
 
         renderObjects(models);
 	}
-
-    BaseCamera::SPtr getCamera() {
-        return m_camera;
-    }
 
     void setCamera(BaseCamera::SPtr c) {
         c->set(m_camera.get());//store previous position

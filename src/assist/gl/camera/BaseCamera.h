@@ -21,13 +21,16 @@ public:
     typedef std::shared_ptr<BaseCamera> SPtr;
 
     BaseCamera()
-    : m_fovy(40.0) {}
+    : m_fovy(40.0)
+    , m_initialized(false) {}
 
     virtual ~BaseCamera() = default;
 
     virtual std::string getName() const final { return core::helper::NameDecoder::decodeClassName(typeid(*this));	}
 
     virtual void draw() {
+        if (!m_initialized) resetCamera();
+
         Quat ori = getOrientation();
         Vector3 pos = getPosition();
         Vec2i viewPort = getViewPort();
@@ -122,6 +125,8 @@ public:
         m_position[2] = m_simulation_bbox.maxBBoxPtr()[2];
 
         m_orientation = Quat::identity();
+
+        m_initialized = true;
     }
 
     virtual void mouseLeftPressed() {}
@@ -154,6 +159,8 @@ protected:
 //    Quat   m_saved_orientation;
 //    Vec3d  m_saved_position;
 //    double m_saved_fovy;
+
+    bool m_initialized;
 
     Vec2i m_viewPort;
 
