@@ -31,15 +31,15 @@ public:
 		m_lookAt = computeLookAt();
 	}
 
-    void draw() override {
-        if(!m_distanceSet) {
-            m_distance = m_simulation_bbox.norm() * 0.5;
-			m_distanceSet = true;
-			m_lookAt = computeLookAt();
-		}
+//    void draw() override {
+////        if(!m_distanceSet) {
+////            m_distance = m_simulation_bbox.norm() * 0.5;
+////			m_distanceSet = true;
+////			m_lookAt = computeLookAt();
+////		}
 
-        BaseCamera::draw();
-	}
+//        BaseCamera::draw();
+//	}
 
 
 	Vector3 computeLookAt()
