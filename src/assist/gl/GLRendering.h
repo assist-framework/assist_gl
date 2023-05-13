@@ -201,11 +201,11 @@ private:
 
         for(auto it_task = ctx->getTasks().begin(); it_task!=ctx->getTasks().end(); ++it_task) {
             //Shouldn't we try to draw tasks as well ?
-//            if(BaseVisualModel* visuModelCont = (*it_task)->internalData().get<BaseVisualModel>()) {
-//                res.push_back(visuModelCont);
-//            } else if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
-//                res.push_back(visuModel);
-//            }
+            if(BaseVisualModel* visuModelCont = (*it_task)->internalData().get<BaseVisualModel>()) {
+                res.push_back(visuModelCont);
+            } else if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it_task)) {
+                res.push_back(visuModel);
+            }
 
             for (auto it=(*it_task)->getOutputData().cbegin();it!=(*it_task)->getOutputData().cend();it++) {
                 if(BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>()) {

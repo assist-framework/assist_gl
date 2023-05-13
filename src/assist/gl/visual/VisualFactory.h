@@ -12,8 +12,8 @@ public:
     class Creator {
     public:
 
-        typedef std::function<bool(core::BaseDataContainer * )> CAST_FUNCT;
-        typedef std::function<BaseVisualModel *(core::BaseDataContainer * )> CREATE_FUNCT;
+        typedef std::function<bool(core::InternalDataOwner * )> CAST_FUNCT;
+        typedef std::function<BaseVisualModel *(core::InternalDataOwner * )> CREATE_FUNCT;
 
         Creator(CAST_FUNCT ca,CREATE_FUNCT cr)
         : cast(ca)
@@ -28,12 +28,12 @@ public:
     class RegisterClass {
     public:
         template<class OBJECT>
-        static bool canCreate(core::BaseDataContainer * obj) {
-            return core::utils::canCast<OBJECT>(obj->getTypeInfo());
+        static bool canCreate(core::InternalDataOwner * obj) {
+            return typeid(OBJECT) == obj->getTypeInfo();
         }
 
         template<class VISUAL_OBJECT>
-        static BaseVisualModel* create(core::BaseDataContainer * obj) {
+        static BaseVisualModel* create(core::InternalDataOwner * obj) {
             return new VISUAL_OBJECT(obj);
         }
 
@@ -47,8 +47,9 @@ public:
         operator int() { return 0; }
     };
 
-    static BaseVisualModel * create(core::BaseDataContainer * obj) {
-        if (core::utils::canCast<BaseVisualModel*>(obj->getTypeInfo())) return new VisualModelContainer(reinterpret_cast<BaseVisualModel*>(obj->getValueVoid()));
+    static BaseVisualModel * create(core::InternalDataOwner * obj) {
+        if (dynamic_cast<BaseVisualModel*>(obj)) //if the obect is already a visual model
+            return new VisualModelContainer(dynamic_cast<BaseVisualModel*>(obj));
 
         for (unsigned i=0;i<getFactory()->m_creators.size();i++) {
             if (getFactory()->m_creators[i].cast(obj))

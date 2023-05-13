@@ -21,8 +21,8 @@ template<class OBJECT>
 class VisualModel : public BaseVisualModel {
 public:
 
-	VisualModel(core::BaseDataContainer * obj)
-	: m_object(reinterpret_cast<OBJECT*>(obj->getValueVoid())) {}
+    VisualModel(core::InternalDataOwner * obj)
+    : m_object(dynamic_cast<OBJECT*>(obj)) {}
 
     virtual void draw(BaseCamera * c) { draw(getThis(),c); }
 
