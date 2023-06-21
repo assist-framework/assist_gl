@@ -116,7 +116,8 @@ public:
         GLContext * gl_ctx = ctx->internalData().get_or_create<GLContext>(ctx);
         gl_ctx->update();
 
-        auto & models = gl_ctx->getVisualModelFromContext();
+        std::set<BaseVisualModel*> models;
+        gl_ctx->getVisualModelFromContext(models);
         computeBBox(models);
         renderObjects(models);
 	}

@@ -19,35 +19,49 @@ public:
     : m_context(m_context) {}
 
 
-    const std::set<BaseVisualModel*> & getVisualModelFromContext() {
-        return m_models;
-    }
-
-    void update() {
-        m_models.clear();
+    void getVisualModelFromContext(std::set<BaseVisualModel*> & models) {
         for(auto it = m_context->getData().begin(); it!=m_context->getData().end(); ++it) {
             if(BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>()) {
-                m_models.insert(visuModelCont);
-            } else if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
-                (*it)->internalData().set<BaseVisualModel>(visuModel);
-                m_models.insert(visuModel);
+                models.insert(visuModelCont);
             }
         }
 
         for(auto it_task = m_context->getTasks().begin(); it_task!=m_context->getTasks().end(); ++it_task) {
             //Shouldn't we try to draw tasks as well ?
             if(BaseVisualModel* visuModelCont = (*it_task)->internalData().get<BaseVisualModel>()) {
-                m_models.insert(visuModelCont);
-            } else if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it_task)) {
-                m_models.insert(visuModel);
+                models.insert(visuModelCont);
             }
 
             for (auto it=(*it_task)->getOutputData().cbegin();it!=(*it_task)->getOutputData().cend();it++) {
                 if(BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>()) {
-                    m_models.insert(visuModelCont);
-                } else if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
+                    models.insert(visuModelCont);
+                }
+            }
+        }
+    }
+
+    void update() {
+        for(auto it = m_context->getData().begin(); it!=m_context->getData().end(); ++it) {
+            if (! (*it)->internalData().get<BaseVisualModel>()) {
+                if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
                     (*it)->internalData().set<BaseVisualModel>(visuModel);
-                    m_models.insert(visuModel);
+                }
+            }
+        }
+
+        for(auto it_task = m_context->getTasks().begin(); it_task!=m_context->getTasks().end(); ++it_task) {
+            //Shouldn't we try to draw tasks as well ?
+            if (! ((*it_task)->internalData().get<BaseVisualModel>())) {
+                if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it_task)) {
+                    (*it_task)->internalData().set<BaseVisualModel>(visuModel);
+                }
+            }
+
+            for (auto it=(*it_task)->getOutputData().cbegin();it!=(*it_task)->getOutputData().cend();it++) {
+                if(! (*it)->internalData().get<BaseVisualModel>()) {
+                    if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
+                        (*it)->internalData().set<BaseVisualModel>(visuModel);
+                    }
                 }
             }
         }
@@ -55,7 +69,7 @@ public:
 
 private:
     assist::core::Context * m_context;
-    std::set<BaseVisualModel*> m_models;
+
 };
 
 }
