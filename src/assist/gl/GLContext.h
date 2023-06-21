@@ -20,7 +20,7 @@ public:
 
 
     void getVisualModelFromContext(std::set<BaseVisualModel*> & models) {
-        for(auto it = m_context->getData().begin(); it!=m_context->getData().end(); ++it) {
+        for(auto it = m_context->getDatas().begin(); it!=m_context->getDatas().end(); ++it) {
             if(BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>()) {
                 models.insert(visuModelCont);
             }
@@ -41,7 +41,7 @@ public:
     }
 
     void update() {
-        for(auto it = m_context->getData().begin(); it!=m_context->getData().end(); ++it) {
+        for(auto it = m_context->getDatas().begin(); it!=m_context->getDatas().end(); ++it) {
             if (! (*it)->internalData().get<BaseVisualModel>()) {
                 if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
                     (*it)->internalData().set<BaseVisualModel>(visuModel);
