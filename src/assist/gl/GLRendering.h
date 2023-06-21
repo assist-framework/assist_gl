@@ -9,6 +9,7 @@
 #include <assist/core/Context.h>
 #include <assist/gl/camera/BaseCamera.h>
 #include <assist/gl/camera/CameraFactory.h>
+#include <assist/gl/GLContext.h>
 
 namespace assist::gl {
 
@@ -112,11 +113,18 @@ public:
             return;
         }
 
-        auto models = collectVisualModelFromContext(ctx);
-        computeBBox(models);
+        GLContext * gl_ctx = ctx->internalData().get_or_create<GLContext>(ctx);
+        gl_ctx->update();
 
+        auto & models = gl_ctx->getVisualModelFromContext();
+        computeBBox(models);
         renderObjects(models);
 	}
+
+    void resetCamera() {
+        if (m_camera)
+            m_camera->resetCamera();
+    }
 
     void setCamera(BaseCamera::SPtr c) {
         c->set(m_camera.get());//store previous position
@@ -188,39 +196,7 @@ public:
 
 private:
 
-    inline std::vector<BaseVisualModel*> collectVisualModelFromContext(assist::core::Context * ctx) {
-        std::vector<BaseVisualModel*> res;
-        for(auto it = ctx->getData().begin(); it!=ctx->getData().end(); ++it) {
-            if(BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>()) {
-                res.push_back(visuModelCont);
-            } else if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
-                (*it)->internalData().set<BaseVisualModel>(visuModel);
-                res.push_back(visuModel);
-            }
-        }
-
-        for(auto it_task = ctx->getTasks().begin(); it_task!=ctx->getTasks().end(); ++it_task) {
-            //Shouldn't we try to draw tasks as well ?
-            if(BaseVisualModel* visuModelCont = (*it_task)->internalData().get<BaseVisualModel>()) {
-                res.push_back(visuModelCont);
-            } else if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it_task)) {
-                res.push_back(visuModel);
-            }
-
-            for (auto it=(*it_task)->getOutputData().cbegin();it!=(*it_task)->getOutputData().cend();it++) {
-                if(BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>()) {
-                    res.push_back(visuModelCont);
-                } else if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
-                    (*it)->internalData().set<BaseVisualModel>(visuModel);
-                    res.push_back(visuModel);
-                }
-            }
-        }
-
-        return res;
-    }
-
-    inline void renderObjects(const std::vector<BaseVisualModel*> & models) {
+    inline void renderObjects(const std::set<BaseVisualModel*> & models) {
         m_camera->draw();
 
         for(auto it = models.cbegin(); it!=models.cend(); ++it) {
@@ -228,7 +204,7 @@ private:
         }
     }
 
-    inline void computeBBox(const std::vector<BaseVisualModel*> & models) {
+    inline void computeBBox(const std::set<BaseVisualModel*> & models) {
         m_camera->clearBBox();
         for(auto it = models.cbegin(); it!=models.cend(); ++it) {
             (*it)->computeBBox(m_camera.get());
