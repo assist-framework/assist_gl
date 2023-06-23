@@ -107,14 +107,11 @@ public:
 		glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
 	}
 
-    inline void draw(assist::core::Context * ctx) {
+    inline void draw(GLContext * gl_ctx) {
         if (! m_camera) {
             std::cerr << "No camera in the opengl render ==> nothing to do ... " << std::endl;
             return;
         }
-
-        GLContext * gl_ctx = ctx->internalData().get_or_create<GLContext>(ctx);
-        gl_ctx->update();
 
         std::set<BaseVisualModel*> models;
         gl_ctx->getVisualModelFromContext(models);

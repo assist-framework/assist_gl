@@ -12,11 +12,11 @@
 
 namespace assist::gl {
 
-class GLContext : public core::InternalDataContainer::InternalData {
+class GLContext {
 public:
 
-    GLContext(assist::core::Context * m_context)
-    : m_context(m_context) {}
+    GLContext(assist::core::Context * ctx)
+    : m_context(ctx) {}
 
 
     void getVisualModelFromContext(std::set<BaseVisualModel*> & models) {
