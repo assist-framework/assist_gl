@@ -40,11 +40,11 @@ private:
 
 class VisualModelContainer  : public BaseVisualModel {
 public:
-	typedef std::shared_ptr<VisualModelContainer> SPtr;
+    typedef std::shared_ptr<VisualModelContainer> SPtr;
 
-	VisualModelContainer(BaseVisualModel * obj) : m_object(obj) {}
+    VisualModelContainer(BaseVisualModel * obj) : m_object(obj) {}
 
-	virtual BaseVisualModel * getVisualModel() { return m_object; }
+    virtual BaseVisualModel * getVisualModel() { return m_object; }
 
     void computeBBox(assist::gl::BoundingBox & c) final { m_object->computeBBox(c); }
 
@@ -52,7 +52,7 @@ public:
 
 
 private:
-	BaseVisualModel * m_object;
+    BaseVisualModel * m_object;
 };
 
 }
