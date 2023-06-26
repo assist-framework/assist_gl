@@ -48,8 +48,8 @@ public:
     };
 
     static BaseVisualModel * create(core::InternalDataOwner * obj) {
-        if (dynamic_cast<BaseVisualModel*>(obj)) //if the obect is already a visual model
-            return new VisualModelContainer(dynamic_cast<BaseVisualModel*>(obj));
+        if (BaseVisualModel* visu = dynamic_cast<BaseVisualModel*>(obj)) //if the obect is already a visual model
+            return new VisualModelContainer(visu);
 
         for (unsigned i=0;i<getFactory()->m_creators.size();i++) {
             if (getFactory()->m_creators[i].cast(obj))

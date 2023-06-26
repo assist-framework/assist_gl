@@ -2,6 +2,7 @@
 
 #include <assist/core/model/DataNode.h>
 //#include <assist/gl/camera/BaseCamera.h>
+#include <assist/gl/type/BoundingBox.h>
 
 namespace assist::gl {
 
@@ -10,8 +11,7 @@ class BaseCamera;
 class BaseVisualModel : public assist::core::InternalDataContainer::InternalDataWithParams {
 public:
 
-
-    virtual void computeBBox(BaseCamera * c) = 0;
+    virtual void computeBBox(assist::gl::BoundingBox &) = 0;
 
     virtual void draw(BaseCamera * c) = 0;
 
@@ -46,7 +46,7 @@ public:
 
 	virtual BaseVisualModel * getVisualModel() { return m_object; }
 
-    void computeBBox(BaseCamera * c) final { m_object->computeBBox(c); }
+    void computeBBox(assist::gl::BoundingBox & c) final { m_object->computeBBox(c); }
 
     void draw(BaseCamera * c) final { m_object->draw(c); }
 

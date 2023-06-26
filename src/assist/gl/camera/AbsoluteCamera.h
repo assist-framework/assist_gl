@@ -11,10 +11,11 @@ namespace assist::gl {
 class AbsoluteCamera : public BaseCamera
 {
 public:
-	AbsoluteCamera() = default;
+    AbsoluteCamera() {
+        initName();
+    }
 
 	virtual ~AbsoluteCamera() = default;
-
 
     void mouseLeftPressed() override {
 		m_clicked_position = m_position;

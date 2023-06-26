@@ -13,7 +13,9 @@ namespace assist::gl
 class RelativeCamera : public BaseCamera
 {
 public:
-	RelativeCamera() = default;
+    RelativeCamera() {
+        initName();
+    }
 
 	virtual ~RelativeCamera() = default;
 

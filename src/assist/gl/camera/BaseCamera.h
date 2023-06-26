@@ -14,8 +14,7 @@
 namespace assist::gl
 {
 
-class BaseCamera
-{
+class BaseCamera : public BaseVisualModel {
 public:
 
     typedef std::shared_ptr<BaseCamera> SPtr;
@@ -26,9 +25,11 @@ public:
 
     virtual ~BaseCamera() = default;
 
-    virtual std::string getName() const final { return core::helper::NameDecoder::decodeClassName(typeid(*this));	}
+    void computeBBox(assist::gl::BoundingBox &) override {}
 
-    virtual void draw() {
+    void draw(BaseCamera *) override {}
+
+    virtual void draw_camera() {
         if (!m_initialized) resetCamera();
 
         Quat ori = getOrientation();
@@ -164,6 +165,12 @@ protected:
 
     Vec2i m_viewPort;
 
+};
+
+class CameraContainer {
+public:
+
+    virtual BaseCamera::SPtr getCamera() = 0;
 
 };
 

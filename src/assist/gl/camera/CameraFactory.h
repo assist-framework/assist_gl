@@ -11,7 +11,7 @@ class CameraFactory
 {
 public:
 
-	class BaseCreator
+    class BaseCreator
 	{
 	public:
 		typedef std::shared_ptr <BaseCreator> SPtr;
@@ -27,10 +27,9 @@ public:
 		Creator()
 		{}
 
-		virtual BaseCamera::SPtr createCamera() override
-		{
-			return BaseCamera::SPtr(new CAMERA());
-		}
+        virtual BaseCamera::SPtr createCamera() override {
+            return BaseCamera::SPtr(new CAMERA());
+        }
 	};
 
 
@@ -42,15 +41,15 @@ public:
 		static RegisterClass add(std::string typeName)
 		{
 			getFactory()->m_creators[typeName] = BaseCreator::SPtr(new Creator<CAMERA>());
-			getFactory()->m_keys.push_back(typeName);
-			return RegisterClass();
+            getFactory()->m_keys.push_back(typeName);
+            return RegisterClass();
 		}
 
 		operator int()
 		{ return 0; }
-	};
+    };
 
-	static BaseCamera::SPtr createCamera(std::string cam_type)
+    static BaseCamera::SPtr createCamera(std::string cam_type)
 	{
 		auto it = getFactory()->m_creators.find(cam_type);
 		if (it == getFactory()->m_creators.end())
@@ -59,19 +58,19 @@ public:
 					  << std::endl;
 			return NULL;
 		}
-		return it->second->createCamera();
-	}
+        return it->second->createCamera();
+    }
 
-	static const std::vector <std::string> &getRegisteredKeys()
-	{
-		return getFactory()->m_keys;
+    static const std::vector <std::string> &getRegisteredKeys()
+    {
+        return getFactory()->m_keys;
 	}
 
 private:
 	static CameraFactory *getFactory();
 
-	std::map <std::string, std::shared_ptr<BaseCreator> > m_creators;
-	std::vector <std::string> m_keys;
+    std::map <std::string, std::shared_ptr<BaseCreator> > m_creators;
+    std::vector <std::string> m_keys;
 };
 
 }
