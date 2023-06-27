@@ -197,11 +197,13 @@ public:
     void draw() {
         if (! m_camera) return;
 
-        m_camera->draw_camera();
+        m_camera->preDrawScene();
 
         for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
             (*it)->draw(m_camera.get());
         }
+
+        m_camera->postDrawScene();
     }
 
     void wheelEvent(double delta,bool ctrlPressed) {

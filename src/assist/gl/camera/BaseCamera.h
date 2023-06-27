@@ -29,7 +29,7 @@ public:
 
     void draw(BaseCamera *) override {}
 
-    virtual void draw_camera() {
+    virtual void preDrawScene() {
         if (!m_initialized) resetCamera();
 
         Quat ori = getOrientation();
@@ -59,6 +59,8 @@ public:
         gluPerspective(getFovy(), (GLdouble) viewPort[0] / (GLdouble) viewPort[1],0.001 * getSimulationSize(),
                        100.0 * getSimulationSize());
     }
+
+    virtual void postDrawScene() {}
 
     virtual Quat getOrientation() const {return m_orientation;}
 
