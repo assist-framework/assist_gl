@@ -21,7 +21,11 @@ public:
 
 	virtual ~AbsoluteCamera() = default;
 
-    void mouseLeftPressed() override {
+
+	void setCameraName(const std::string & n) { m_name = n; }
+
+
+	void mouseLeftPressed() override {
 		m_clicked_position = m_position;
 		m_clicked_orientation = m_orientation;
 
