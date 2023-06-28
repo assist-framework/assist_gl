@@ -34,7 +34,7 @@ public:
 
 	inline OBJECT * getThis() {  return m_object; }
 
-private:
+protected:
     OBJECT* m_object;
 };
 
