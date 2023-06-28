@@ -28,7 +28,9 @@ public:
 		{}
 
         virtual BaseCamera::SPtr createCamera() override {
-            return BaseCamera::SPtr(new CAMERA());
+            auto res = new CAMERA();
+            res->initName();
+            return BaseCamera::SPtr(res);
         }
 	};
 
@@ -41,7 +43,6 @@ public:
 		static RegisterClass add(std::string typeName)
 		{
 			getFactory()->m_creators[typeName] = BaseCreator::SPtr(new Creator<CAMERA>());
-            getFactory()->m_keys.push_back(typeName);
             return RegisterClass();
 		}
 
@@ -58,21 +59,17 @@ public:
 					  << std::endl;
 			return NULL;
 		}
-        auto res = it->second->createCamera();
-        res->initName();
-        return res;
+        return it->second->createCamera();
     }
 
-    static const std::vector <std::string> &getRegisteredKeys()
-    {
-        return getFactory()->m_keys;
-	}
+    static const std::map <std::string, std::shared_ptr<BaseCreator> > & getMap() {
+        return getFactory()->m_creators;
+    }
 
 private:
 	static CameraFactory *getFactory();
 
     std::map <std::string, std::shared_ptr<BaseCreator> > m_creators;
-    std::vector <std::string> m_keys;
 };
 
 }

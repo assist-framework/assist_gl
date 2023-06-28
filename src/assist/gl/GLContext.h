@@ -114,27 +114,29 @@ public:
     }
 
     BaseCamera::SPtr createCamera(unsigned id) {
-        if (id < CameraFactory::getRegisteredKeys().size())
-            return CameraFactory::createCamera(CameraFactory::getRegisteredKeys()[id]);
+//        if (id < CameraFactory::getRegisteredKeys().size())
+//            return CameraFactory::createCamera(CameraFactory::getRegisteredKeys()[id]);
+//        auto it = m_avail_camera.begin();
+//        id -= CameraFactory::getRegisteredKeys().size();
+//        while (id>0) it++;
+//        return *it;
 
-        auto it = m_avail_camera.begin();
-        id -= CameraFactory::getRegisteredKeys().size();
-        while (id>0) it++;
-        return *it;
+        if (id<m_camera_creator.size())
+            return m_camera_creator[id]();
+        return NULL;
     }
 
-    std::vector<std::string> getCameraAvalaible() {
-        std::vector<std::string> res = CameraFactory::getRegisteredKeys();
-        for (auto it=m_avail_camera.cbegin();it!=m_avail_camera.cend();it++) {
-            res.push_back((*it)->getName());
-        }
+//    std::vector<std::string> getCameraAvalaible() {
+//        std::vector<std::string> res = CameraFactory::getRegisteredKeys();
+//        for (auto it=m_avail_camera.cbegin();it!=m_avail_camera.cend();it++) {
+//            res.push_back((*it)->getName());
+//        }
 
-        return res;
-    }
+//        return res;
+//    }
 
     void update() {
         m_models.clear();
-        m_avail_camera.clear();
 
         if (m_camera)
             m_models.insert(m_camera.get());
@@ -170,9 +172,18 @@ public:
             }
         }
 
+        m_camera_key.clear();
+        m_camera_creator.clear();
+        for (auto it=CameraFactory::getMap().cbegin();it!=CameraFactory::getMap().cend();it++) {
+            m_camera_key.push_back(it->first);
+            CameraFactory::BaseCreator * c = it->second.get();
+            m_camera_creator.push_back([c](){ return c->createCamera(); });
+        }
+
         for(auto it_task = m_context->getTasks().begin(); it_task!=m_context->getTasks().end(); ++it_task) {
             if (CameraContainer * c = dynamic_cast<CameraContainer*>(*it_task)) {
-                m_avail_camera.insert(c->getCamera());
+                m_camera_key.push_back(c->getCamera()->getName());
+                m_camera_creator.push_back([c]{ return c->getCamera(); });
             }
         }
 
@@ -281,11 +292,17 @@ public:
             m_camera->mouseMoveEvent(x,y);
     }
 
+    const std::vector<std::string> & getCameraKeys(){
+        return m_camera_key;
+    }
+
 private:
     BaseCamera::SPtr m_camera;
     assist::core::Context * m_context;
     std::set<BaseVisualModel*> m_models;
-    std::set<BaseCamera::SPtr> m_avail_camera;
+//    std::set<BaseCamera::SPtr> m_avail_camera;
+    std::vector<std::string> m_camera_key;
+    std::vector<std::function<BaseCamera::SPtr()>> m_camera_creator;
 
     inline void computeBBox() {
         if (m_camera == NULL) return;
