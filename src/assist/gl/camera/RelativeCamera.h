@@ -73,11 +73,11 @@ public:
 		m_camera_mode = 0;
 		if(!ctrlPressed)
 		{
-            zoomFovy(delta);
+            zoomCamera(delta * 50);
 		}
 		else
 		{
-            zoomCamera(delta * 50);
+            zoomFovy(delta);
 		}
 	}
 
@@ -111,6 +111,7 @@ public:
 	}
 
     void zoomCamera(int dy) override {
+        std::cout << "ZOOM" << std::endl;
 		m_distance = m_distance * pow(0.99, dy * 0.1);
 		m_position = computeCameraPose(m_lookAt);
 	}
@@ -169,6 +170,8 @@ public:
         m_position[2] = m_simulation_bbox.maxBBoxPtr()[2];
 
         m_orientation = Quat::identity();
+
+        m_distance = m_simulation_bbox.norm() * 0.5;
 
         m_initialized = true;
     }
