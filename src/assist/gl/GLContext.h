@@ -226,6 +226,11 @@ public:
             m_camera->zoomCamera(dy);
     }
 
+    void setScreenSize(unsigned x,unsigned y) {
+        if (m_camera)
+            m_camera->setScreenSize(x,y);
+    }
+
     void setViewPort(unsigned x,unsigned y) {
         if (m_camera)
             m_camera->setViewPort(x,y);

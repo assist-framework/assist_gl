@@ -42,10 +42,9 @@ public:
 
     virtual void resetCamera() = 0;
 
-
-
-
     virtual Vec2i getViewPort() const {return m_viewPort;}
+
+    virtual Vec2i getScreenSize() const {return m_screenSize;}
 
     virtual double getSimulationSize() const {
         return m_simulation_bbox.norm();
@@ -53,10 +52,11 @@ public:
 
     virtual void setViewPort(unsigned x,unsigned y) { m_viewPort = Vec2i(x,y); }
 
+    virtual void setScreenSize(unsigned x,unsigned y) { m_screenSize = Vec2i(x,y); }
+
     virtual void clearBBox() {
         m_simulation_bbox.clear();
     }
-
 
     inline void set(const BaseCamera * cam) {
         if (cam == NULL) return;
@@ -91,11 +91,8 @@ public:
 protected:
 
     assist::gl::BoundingBox m_simulation_bbox;
-
-
-
     Vec2i m_viewPort;
-
+    Vec2i m_screenSize;
 };
 
 class CameraContainer {
