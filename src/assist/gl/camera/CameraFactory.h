@@ -58,7 +58,9 @@ public:
 					  << std::endl;
 			return NULL;
 		}
-        return it->second->createCamera();
+        auto res = it->second->createCamera();
+        res->initName();
+        return res;
     }
 
     static const std::vector <std::string> &getRegisteredKeys()

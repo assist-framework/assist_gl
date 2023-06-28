@@ -20,8 +20,7 @@ public:
     typedef std::shared_ptr<BaseCamera> SPtr;
 
     BaseCamera()
-    : m_fovy(40.0)
-    , m_initialized(false) {}
+    {}
 
     virtual ~BaseCamera() = default;
 
@@ -29,108 +28,45 @@ public:
 
     void draw(BaseCamera *) override {}
 
-    virtual void preDrawScene() {
-        if (!m_initialized) resetCamera();
+    virtual void preDrawScene() = 0;
 
-        Quat ori = getOrientation();
-        Vector3 pos = getPosition();
-        Vec2i viewPort = getViewPort();
+    virtual void postDrawScene() = 0;
+
+    virtual Quat getOrientation() const = 0;
+
+    virtual Vector3 getPosition() const = 0;
+
+    virtual void setOrientation(const Quat & _orientation) = 0;
+
+    virtual void setPosition(const Vector3 & _position) = 0;
+
+    virtual void resetCamera() = 0;
 
 
-        Vector3 Y = ori.rotate(Vector3(0, 1, 0));
-        Vector3 Z = ori.rotate(Vector3(0, 0, -1));
 
-        Vector3 camera_lookAt = pos + Z;
-
-        glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
-        glLoadIdentity();               // Reset The Model View Matrix
-        gluLookAt(pos[0], pos[1], pos[2],
-                  camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
-                  Y[0], Y[1], Y[2]);
-
-//        GLint viewport[4];
-//        glGetIntegerv(GL_VIEWPORT, viewport);
-//        unsigned width = viewPort[0];
-//        unsigned height = viewPort[1];
-
-        glViewport(0, 0, viewPort[0],viewPort[1]);
-        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
-        glLoadIdentity();                // Reset The Projection Matrix
-        gluPerspective(getFovy(), (GLdouble) viewPort[0] / (GLdouble) viewPort[1],0.001 * getSimulationSize(),
-                       100.0 * getSimulationSize());
-    }
-
-    virtual void postDrawScene() {}
-
-    virtual Quat getOrientation() const {return m_orientation;}
-
-    virtual Vector3 getPosition() const {return m_position;}
 
     virtual Vec2i getViewPort() const {return m_viewPort;}
-
-    virtual double getFovy() const { return m_fovy; }
 
     virtual double getSimulationSize() const {
         return m_simulation_bbox.norm();
     }
 
-
-//    void saveView()
-//    {
-//        m_saved_position = m_position;
-//        m_saved_orientation = m_orientation;
-//        m_saved_fovy = m_fovy;
-//    }
-
-
-//    void loadView()
-//    {
-//        m_position = m_saved_position;
-//        m_orientation = m_saved_orientation;
-//        m_fovy = m_saved_fovy;
-
-//    }
-
-
-    virtual void setOrientation( Quat _orientation) { m_orientation = _orientation; }
-
-    virtual void setPosition(Vector3 _position) { m_position = _position; }
-
     virtual void setViewPort(unsigned x,unsigned y) { m_viewPort = Vec2i(x,y); }
-
-    virtual void setFovy(double _fovy) { m_fovy = fmin(_fovy,100.0); }
 
     virtual void clearBBox() {
         m_simulation_bbox.clear();
     }
 
-    void zoomFovy(int dw) {
-        setFovy(m_fovy*pow(1.1,-dw));
-    }
 
     inline void set(const BaseCamera * cam) {
         if (cam == NULL) return;
-
-        m_position = cam->m_position;
-        m_orientation = cam->m_orientation ;
-        m_fovy = cam->m_fovy ;
+        setPosition(cam->getPosition());
+        setOrientation(cam->getOrientation());
         m_simulation_bbox = cam->m_simulation_bbox ;
-//        m_saved_position = cam->m_saved_position ;
-//        m_saved_orientation = cam->m_saved_orientation ;
-//        m_saved_fovy = cam->m_saved_fovy;
         m_viewPort = cam->m_viewPort;
     }
 
-    virtual void resetCamera() {
-        m_position = Vector3(m_simulation_bbox.minBBoxPtr()[0] + m_simulation_bbox.maxBBoxPtr()[0],
-                             m_simulation_bbox.minBBoxPtr()[1] + m_simulation_bbox.maxBBoxPtr()[1],
-                             m_simulation_bbox.minBBoxPtr()[2] + m_simulation_bbox.maxBBoxPtr()[2]) * 0.5f  ;
-        m_position[2] = m_simulation_bbox.maxBBoxPtr()[2];
 
-        m_orientation = Quat::identity();
-
-        m_initialized = true;
-    }
 
     virtual void mouseLeftPressed() {}
 
@@ -154,16 +90,9 @@ public:
 
 protected:
 
-    Quat m_orientation;
-    Vec3d m_position;
     assist::gl::BoundingBox m_simulation_bbox;
-    double m_fovy;
 
-//    Quat   m_saved_orientation;
-//    Vec3d  m_saved_position;
-//    double m_saved_fovy;
 
-    bool m_initialized;
 
     Vec2i m_viewPort;
 
