@@ -5,6 +5,7 @@
 #include <assist/core/type/Quat.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/gl/camera/BaseCamera.h>
+#include <assist/gl/GLContext.h>
 
 namespace assist::gl {
 
@@ -80,7 +81,7 @@ public:
 		Vector3 newZ = d_orientation.getValue().rotate(Vector3(0, 0, 1));
 
         double simulation_size = getContext()->getSimulationSize();
-        m_position = m_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5;
+        d_position.setValue(m_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5);
 	}
 
     virtual void translateCamera(int dx, int dy) {
@@ -136,13 +137,15 @@ public:
     virtual void resetCamera() override {
         auto bbox = getContext()->getBBox();
 
-        m_position = Vector3(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],
-                             bbox.minBBoxPtr()[1] + bbox.maxBBoxPtr()[1],
-                             bbox.minBBoxPtr()[2] + bbox.maxBBoxPtr()[2]) * 0.5f  ;
+        auto & pos = d_position.beginEdit();
+        pos = Vector3(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],
+                      bbox.minBBoxPtr()[1] + bbox.maxBBoxPtr()[1],
+                      bbox.minBBoxPtr()[2] + bbox.maxBBoxPtr()[2]) * 0.5f  ;
 
-        m_position[2] = bbox.maxBBoxPtr()[2];
+        pos[2] = bbox.maxBBoxPtr()[2];
+        pos.end();
 
-        m_orientation = Quat::identity();
+        d_orientation.setValue(Quat::identity());
     }
 
     virtual void setOrientation(const Quat & _orientation) { d_orientation.setValue(_orientation); }
