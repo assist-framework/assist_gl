@@ -1,0 +1,72 @@
+#pragma once
+
+#include <assist/gl/interaction/BaseInteraction.h>
+#include <map>
+
+namespace assist::gl {
+
+class InteractionFactory {
+public:
+
+    class BaseCreator
+	{
+	public:
+		typedef std::shared_ptr <BaseCreator> SPtr;
+
+        virtual BaseInteraction::SPtr create() = 0;
+	};
+
+    template<class INTERACTION>
+    class Creator : public BaseCreator {
+	public:
+        Creator() {}
+
+        virtual BaseInteraction::SPtr create() override {
+            return BaseInteraction::SPtr(new INTERACTION());
+        }
+	};
+
+
+	class RegisterClass
+	{
+	public:
+
+        template<class INTERACTION>
+        static RegisterClass add(std::string typeName)
+		{
+            getFactory()->m_creators[typeName] = BaseCreator::SPtr(new Creator<INTERACTION>());
+            getFactory()->m_registered_keys.push_back(typeName);
+            return RegisterClass();
+		}
+
+		operator int()
+		{ return 0; }
+    };
+
+    static BaseInteraction::SPtr create(std::string cam_type) {
+		auto it = getFactory()->m_creators.find(cam_type);
+		if (it == getFactory()->m_creators.end())
+		{
+            std::cerr << "Cannot create interaction of type " << cam_type << " is not registered in the interaction factory !!! "
+					  << std::endl;
+			return NULL;
+		}
+        return it->second->create();
+    }
+
+    static const std::map <std::string, std::shared_ptr<BaseCreator> > & getMap() {
+        return getFactory()->m_creators;
+    }
+
+    static const std::vector<std::string> & getRegisteredKeys() {
+        return getFactory()->m_registered_keys;
+    }
+
+private:
+    static InteractionFactory *getFactory();
+
+    std::map <std::string, std::shared_ptr<BaseCreator> > m_creators;
+    std::vector<std::string> m_registered_keys;
+};
+
+}
