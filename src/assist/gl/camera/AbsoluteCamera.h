@@ -13,10 +13,13 @@ class AbsoluteCamera : public BaseCamera
 public:
 
     Params<double> d_fovy;
+    Params<Vec3d> d_position;
+    Params<Quatd> d_orientation;
 
     AbsoluteCamera()
     : d_fovy(initParams(&d_fovy,40.00, "fovy", "fovy of camera"))
-    , m_initialized(false)
+    , d_position(initParams(&d_position, "position", "fovy of camera"))
+    , d_orientation(initParams(&d_orientation, "orientation", "fovy of camera"))
     {}
 
 	virtual ~AbsoluteCamera() = default;
@@ -26,15 +29,15 @@ public:
 
 
 	void mouseLeftPressed() override {
-		m_clicked_position = m_position;
-		m_clicked_orientation = m_orientation;
+		m_clicked_position = d_position.getValue();
+		m_clicked_orientation = d_orientation.getValue();
 
 		m_camera_mode = 1;
 	}
 
     void mouseRightPressed() override {
-        m_clicked_position = m_position;
-		m_clicked_orientation = m_orientation;
+        m_clicked_position = d_position.getValue();
+		m_clicked_orientation = d_orientation.getValue();
 
 		m_camera_mode = 2;
 	}
@@ -74,32 +77,31 @@ public:
         Quat qx = Quat(Vector3(0, 1, 0), dx * -0.002);
 		Quat qy = Quat(Vector3(1, 0, 0), dy * -0.002);
 
-		m_orientation = m_clicked_orientation * qx * qy;
-		Vector3 newZ = m_orientation.rotate(Vector3(0, 0, 1));
+		d_orientation.setValue(m_clicked_orientation * qx * qy);
+		Vector3 newZ = d_orientation.getValue().rotate(Vector3(0, 0, 1));
 
         double simulation_size = m_simulation_bbox.norm();
-        m_position = m_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5;
+        d_position.setValue(m_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5);
 	}
 
     virtual void translateCamera(int dx, int dy) override {
         double simulation_size = m_simulation_bbox.norm();
 
-        Vector3 X = m_orientation.rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
-        Vector3 Y = m_orientation.rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
+        Vector3 X = d_orientation.getValue().rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
+        Vector3 Y = d_orientation.getValue().rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
 
-        m_position = m_clicked_position - X * dx + Y * dy;
+		d_position.setValue(m_clicked_position - X * dx + Y * dy);
 	}
 
     virtual void zoomCamera(int dy) override {
         double simulation_size = m_simulation_bbox.norm();
 
-        Vector3 Z = m_orientation.rotate(Vector3(0, 0, -1));
+        Vector3 Z = d_orientation.getValue().rotate(Vector3(0, 0, -1));
 
-        m_position = m_position + Z*dy*simulation_size*0.0002;
+		d_position.setValue(d_position.getValue() + Z*dy*simulation_size*0.0002);
 	}
 
     virtual void preDrawScene() {
-        if (!m_initialized) resetCamera();
 
         Quat ori = getOrientation();
         Vector3 pos = getPosition();
@@ -133,23 +135,21 @@ public:
     virtual void postDrawScene() override {}
 
     virtual void resetCamera() override {
-        m_position = Vector3(m_simulation_bbox.minBBoxPtr()[0] + m_simulation_bbox.maxBBoxPtr()[0],
+		d_position.beginEdit() = Vector3(m_simulation_bbox.minBBoxPtr()[0] + m_simulation_bbox.maxBBoxPtr()[0],
                              m_simulation_bbox.minBBoxPtr()[1] + m_simulation_bbox.maxBBoxPtr()[1],
-                             m_simulation_bbox.minBBoxPtr()[2] + m_simulation_bbox.maxBBoxPtr()[2]) * 0.5f  ;
-        m_position[2] = m_simulation_bbox.maxBBoxPtr()[2];
+                             m_simulation_bbox.minBBoxPtr()[2] + m_simulation_bbox.maxBBoxPtr()[2]) * 0.5f;
+		d_position.beginEdit()[2] = m_simulation_bbox.maxBBoxPtr()[2];
+		d_position.endEdit();
+        d_orientation.setValue(Quat::identity());
+	}
 
-        m_orientation = Quat::identity();
+    virtual void setOrientation(const Quat & _orientation) { d_orientation.setValue(_orientation); }
 
-        m_initialized = true;
-    }
+    virtual void setPosition(const Vector3 & _position) { d_position.setValue(_position); }
 
-    virtual void setOrientation(const Quat & _orientation) { m_orientation = _orientation; }
+    virtual Vector3 getPosition() const {return d_position.getValue();}
 
-    virtual void setPosition(const Vector3 & _position) { m_position = _position; }
-
-    virtual Vector3 getPosition() const {return m_position;}
-
-    virtual Quat getOrientation() const {return m_orientation;}
+    virtual Quat getOrientation() const {return d_orientation.getValue();}
 
     virtual Vec2i getViewPort() const {return m_viewPort;}
 
@@ -165,12 +165,10 @@ public:
 
 
 private:
-    bool m_initialized;
 	int m_camera_mode;
     Vector3 m_clicked_position;
     Quat    m_clicked_orientation;
-    Quat m_orientation;
-    Vec3d m_position;
+
 };
 
 
