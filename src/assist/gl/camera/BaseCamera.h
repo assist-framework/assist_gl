@@ -1,20 +1,16 @@
 #pragma once
 
-#include <assist/gl/type/BoundingBox.h>
 #include <assist/core/type/Vec.h>
 #include <assist/core/type/Quat.h>
-#include <assist/core/type/RigidTypes.h>
 #include <assist/core/type/Vec.h>
 #include <assist/gl/visual/VisualFactory.h>
-#include <assist/core/helper/NameDecoder.h>
-#include <GL/glu.h>
-#include <memory>
 
+namespace assist::gl {
 
-namespace assist::gl
-{
+class GLContext;
 
 class BaseCamera : public BaseVisualModel {
+friend class GLContext;
 public:
 
     typedef std::shared_ptr<BaseCamera> SPtr;
@@ -42,31 +38,11 @@ public:
 
     virtual void resetCamera() = 0;
 
-    virtual Vec2i getViewPort() const {return m_viewPort;}
-
-    virtual Vec2i getScreenSize() const {return m_screenSize;}
-
-    virtual double getSimulationSize() const {
-        return m_simulation_bbox.norm();
-    }
-
-    virtual void setViewPort(unsigned x,unsigned y) { m_viewPort = Vec2i(x,y); }
-
-    virtual void setScreenSize(unsigned x,unsigned y) { m_screenSize = Vec2i(x,y); }
-
-    virtual void clearBBox() {
-        m_simulation_bbox.clear();
-    }
-
     inline void set(const BaseCamera * cam) {
         if (cam == NULL) return;
         setPosition(cam->getPosition());
         setOrientation(cam->getOrientation());
-        m_simulation_bbox = cam->m_simulation_bbox ;
-        m_viewPort = cam->m_viewPort;
     }
-
-
 
     virtual void mouseLeftPressed() {}
 
@@ -80,19 +56,12 @@ public:
 
     virtual void wheelEvent(double /*delta*/,bool /*ctrlPressed*/) {}
 
-    virtual void rotateCamera(int /*dx*/, int /*dy*/) {}
+    void setContext(GLContext * c) { m_context = c; }
 
-    virtual void translateCamera(int /*dx*/, int /*dy*/) {}
+    GLContext * getContext() { return m_context; }
 
-    virtual void zoomCamera(int /*dy*/) {}
-
-    inline assist::gl::BoundingBox & getBBox() { return m_simulation_bbox; }
-
-protected:
-
-    assist::gl::BoundingBox m_simulation_bbox;
-    Vec2i m_viewPort;
-    Vec2i m_screenSize;
+private:
+    GLContext * m_context;
 };
 
 class CameraContainer {

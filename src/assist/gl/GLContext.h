@@ -9,6 +9,9 @@
 #include <assist/core/Context.h>
 #include <assist/gl/camera/BaseCamera.h>
 #include <assist/gl/camera/CameraFactory.h>
+#include <assist/gl/interaction/BaseInteraction.h>
+#include <assist/gl/interaction/InteractionFactory.h>
+
 
 namespace assist::gl {
 
@@ -17,7 +20,14 @@ public:
 
     GLContext(assist::core::Context * ctx)
     : m_camera(NULL)
-    , m_context(ctx) {}
+    , m_interaction(NULL)
+    , m_context(ctx) {
+        if (! CameraFactory::getMap().empty())
+            setCamera(CameraFactory::getMap().cbegin()->second->create());
+
+        if (! InteractionFactory::getMap().empty())
+            setInteraction(InteractionFactory::getMap().cbegin()->second->create());
+    }
 
     const std::set<BaseVisualModel*> & getVisualModelFromContext() { return m_models; }
 
@@ -93,7 +103,9 @@ public:
         glDepthFunc(GL_LEQUAL);
     }
 
-    BaseCamera::SPtr getCamera() { return m_camera; }
+    BaseCamera::SPtr getCamera() {
+        return m_camera;
+    }
 
     void resetCamera() {
         if (m_camera)
@@ -101,16 +113,52 @@ public:
     }
 
     void setCamera(BaseCamera::SPtr c) {
-        if (m_camera)
+        if (c==NULL) return;
+
+        if (m_camera) {
             c->set(m_camera.get());//store previous position
+        }
 
         m_camera = c;
-        update();
+        m_camera->setContext(this);
+//        update();
+    }
+
+    void setInteraction(BaseInteraction::SPtr c) {
+        if (c==NULL) return;
+
+        m_interaction = c;
+        c->setContext(this);
     }
 
     inline void mouseLeftPressed() {
         if (m_camera)
             m_camera->mouseLeftPressed();
+    }
+
+    void wheelEvent(double delta,bool ctrlPressed) {
+        if (m_interaction)
+            m_interaction->wheelEvent(delta,ctrlPressed);
+    }
+
+    void mouseRightPressed() {
+        if (m_interaction)
+            m_interaction->mouseRightPressed();
+    }
+
+    void mouseLeftReleased() {
+        if (m_interaction)
+            m_interaction->mouseLeftReleased();
+    }
+
+    void mouseRightReleased() {
+        if (m_interaction)
+            m_interaction->mouseRightReleased();
+    }
+
+    void mouseMoveEvent(int x, int y) {
+        if (m_interaction)
+            m_interaction->mouseMoveEvent(x,y);
     }
 
     BaseCamera::SPtr createCamera(unsigned id) {
@@ -177,7 +225,7 @@ public:
         for (auto it=CameraFactory::getMap().cbegin();it!=CameraFactory::getMap().cend();it++) {
             m_camera_key.push_back(it->first);
             CameraFactory::BaseCreator * c = it->second.get();
-            m_camera_creator.push_back([c](){ return c->createCamera(); });
+            m_camera_creator.push_back([c](){ return c->create(); });
         }
 
         for(auto it_task = m_context->getTasks().begin(); it_task!=m_context->getTasks().end(); ++it_task) {
@@ -217,99 +265,43 @@ public:
         m_camera->postDrawScene();
     }
 
-    void wheelEvent(double delta,bool ctrlPressed) {
-        if (m_camera)
-            m_camera->wheelEvent(delta,ctrlPressed);
-    }
-
-    void rotateCamera(int dx, int dy) {
-        if (m_camera)
-            m_camera->rotateCamera(dx,dy);
-    }
-
-    void translateCamera(int dx, int dy) {
-        if (m_camera)
-            m_camera->translateCamera(dx,dy);
-    }
-
-    void zoomCamera(int dy) {
-        if (m_camera)
-            m_camera->zoomCamera(dy);
-    }
-
-    void setScreenSize(unsigned x,unsigned y) {
-        if (m_camera)
-            m_camera->setScreenSize(x,y);
-    }
-
-    void setViewPort(unsigned x,unsigned y) {
-        if (m_camera)
-            m_camera->setViewPort(x,y);
-    }
-
-    inline Vec3d getCameraPos() {
-        if (!m_camera) return Vec3d(0,0,0);
-        return m_camera->getPosition();
-    }
-
-    inline Quat getCameraOri() {
-        if (!m_camera) return Quat();
-        return m_camera->getOrientation();
-    }
-
-    inline void setCameraPos(const Vec3d & p) {
-        if (m_camera)
-            m_camera->setPosition(p);
-    }
-
-    inline void setCameraOri(const Quat & q) {
-        if (m_camera)
-            m_camera->setOrientation(q);
-    }
-
-    inline void resetView() {
-        if (m_camera)
-            m_camera->resetCamera();
-    }
-
-    void mouseRightPressed() {
-        if (m_camera)
-            m_camera->mouseRightPressed();
-    }
-
-    void mouseLeftReleased() {
-        if (m_camera)
-            m_camera->mouseLeftReleased();
-    }
-
-    void mouseRightReleased() {
-        if (m_camera)
-            m_camera->mouseRightReleased();
-    }
-
-    void mouseMoveEvent(int x, int y) {
-        if (m_camera)
-            m_camera->mouseMoveEvent(x,y);
-    }
-
     const std::vector<std::string> & getCameraKeys(){
         return m_camera_key;
     }
 
+    double getSimulationSize() const { return m_simulation_bbox.norm(); }
+
+    void clearBBox() { m_simulation_bbox.clear(); }
+
+    inline assist::gl::BoundingBox & getBBox() { return m_simulation_bbox; }
+
+    virtual Vec2i getViewPort() const {return m_viewPort;}
+
+    virtual void setViewPort(unsigned x,unsigned y) { m_viewPort = Vec2i(x,y); }
+
+    virtual Vec2i getScreenSize() const {return m_screenSize;}
+
+    virtual void setScreenSize(unsigned x,unsigned y) { m_screenSize = Vec2i(x,y); }
+
 private:
     BaseCamera::SPtr m_camera;
+    BaseInteraction::SPtr m_interaction;
     assist::core::Context * m_context;
+
     std::set<BaseVisualModel*> m_models;
-//    std::set<BaseCamera::SPtr> m_avail_camera;
-    std::vector<std::string> m_camera_key;
+
+    std::vector<std::string> m_camera_key;    
     std::vector<std::function<BaseCamera::SPtr()>> m_camera_creator;
+
+    assist::gl::BoundingBox m_simulation_bbox;
+    Vec2i m_viewPort,m_screenSize;
 
     inline void computeBBox() {
         if (m_camera == NULL) return;
 
-        m_camera->getBBox().clear();
+        m_simulation_bbox.clear();
         for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
-            (*it)->computeBBox(m_camera->getBBox());
+            (*it)->computeBBox(m_simulation_bbox);
         }
     }
 

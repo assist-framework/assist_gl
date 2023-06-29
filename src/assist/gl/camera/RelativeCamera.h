@@ -5,13 +5,11 @@
 #include <assist/core/type/Quat.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/gl/camera/BaseCamera.h>
+#include <assist/gl/GLContext.h>
 
+namespace assist::gl {
 
-namespace assist::gl
-{
-
-class RelativeCamera : public BaseCamera
-{
+class RelativeCamera : public BaseCamera {
 public:
 
     Params<double> d_fovy;
@@ -21,17 +19,6 @@ public:
     , m_initialized(false){}
 
 	virtual ~RelativeCamera() = default;
-
-//    void draw() override {
-////        if(!m_distanceSet) {
-////            m_distance = m_simulation_bbox.norm() * 0.5;
-////			m_distanceSet = true;
-////			m_lookAt = computeLookAt();
-////		}
-
-//        BaseCamera::draw();
-//	}
-
 
 	Vector3 computeLookAt()
 	{
@@ -90,7 +77,7 @@ public:
 		else if (m_camera_mode == 3) zoomCamera(dy);
 	}
 
-    void rotateCamera(int dx, int dy) override {
+    void rotateCamera(int dx, int dy) {
 		Quat qx = Quat(Vector3(0, 1, 0), dx * -0.005);
 		Quat qy = Quat(Vector3(1, 0, 0), dy * -0.005);
 
@@ -100,8 +87,8 @@ public:
 //		std::cout<<m_distance<<std::endl;
 	}
 
-    void translateCamera(int dx, int dy) override {
-        double simulation_size = m_simulation_bbox.norm();
+    void translateCamera(int dx, int dy) {
+        double simulation_size = getContext()->getSimulationSize();
         Vector3 X = m_orientation.rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
         Vector3 Y = m_orientation.rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
 
@@ -110,8 +97,7 @@ public:
 
 	}
 
-    void zoomCamera(int dy) override {
-        std::cout << "ZOOM" << std::endl;
+    void zoomCamera(int dy) {
 		m_distance = m_distance * pow(0.99, dy * 0.1);
 		m_position = computeCameraPose(m_lookAt);
 	}
@@ -121,7 +107,7 @@ public:
 
         Quat ori = getOrientation();
         Vector3 pos = getPosition();
-        Vec2i viewPort = getViewPort();
+        Vec2i viewPort = getContext()->getViewPort();
 
 
         Vector3 Y = ori.rotate(Vector3(0, 1, 0));
@@ -143,8 +129,8 @@ public:
         glViewport(0, 0, viewPort[0],viewPort[1]);
         glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
         glLoadIdentity();                // Reset The Projection Matrix
-        gluPerspective(getFovy(), (GLdouble) viewPort[0] / (GLdouble) viewPort[1],0.001 * getSimulationSize(),
-                       100.0 * getSimulationSize());
+        gluPerspective(getFovy(), (GLdouble) viewPort[0] / (GLdouble) viewPort[1],0.001 * getContext()->getSimulationSize(),
+                       100.0 * getContext()->getSimulationSize());
     }
 
     void postDrawScene() {}
@@ -164,14 +150,16 @@ public:
 //	}
 
     virtual void resetCamera() override {
-        m_position = Vector3(m_simulation_bbox.minBBoxPtr()[0] + m_simulation_bbox.maxBBoxPtr()[0],
-                             m_simulation_bbox.minBBoxPtr()[1] + m_simulation_bbox.maxBBoxPtr()[1],
-                             m_simulation_bbox.minBBoxPtr()[2] + m_simulation_bbox.maxBBoxPtr()[2]) * 0.5f  ;
-        m_position[2] = m_simulation_bbox.maxBBoxPtr()[2];
+        auto bbox = getContext()->getBBox();
+
+        m_position = Vector3(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],
+                             bbox.minBBoxPtr()[1] + bbox.maxBBoxPtr()[1],
+                             bbox.minBBoxPtr()[2] + bbox.maxBBoxPtr()[2]) * 0.5f  ;
+        m_position[2] = bbox.maxBBoxPtr()[2];
 
         m_orientation = Quat::identity();
 
-        m_distance = m_simulation_bbox.norm() * 0.5;
+        m_distance = getContext()->getSimulationSize() * 0.5;
 
         m_initialized = true;
     }
@@ -183,8 +171,6 @@ public:
     virtual Vector3 getPosition() const {return m_position;}
 
     virtual Quat getOrientation() const {return m_orientation;}
-
-    virtual Vec2i getViewPort() const {return m_viewPort;}
 
     virtual double getFovy() const { return d_fovy.getValue(); }
 

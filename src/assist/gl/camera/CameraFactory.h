@@ -4,8 +4,7 @@
 #include <assist/gl/camera/BaseCamera.h>
 #include <map>
 
-namespace assist::gl
-{
+namespace assist::gl {
 
 class CameraFactory
 {
@@ -16,7 +15,7 @@ public:
 	public:
 		typedef std::shared_ptr <BaseCreator> SPtr;
 
-		virtual BaseCamera::SPtr createCamera() = 0;
+        virtual BaseCamera::SPtr create() = 0;
 	};
 
 	template<class CAMERA>
@@ -27,7 +26,7 @@ public:
 		Creator()
 		{}
 
-        virtual BaseCamera::SPtr createCamera() override {
+        virtual BaseCamera::SPtr create() override {
             auto res = new CAMERA();
             res->initName();
             return BaseCamera::SPtr(res);
@@ -50,7 +49,7 @@ public:
 		{ return 0; }
     };
 
-    static BaseCamera::SPtr createCamera(std::string cam_type)
+    static BaseCamera::SPtr create(std::string cam_type)
 	{
 		auto it = getFactory()->m_creators.find(cam_type);
 		if (it == getFactory()->m_creators.end())
@@ -59,7 +58,7 @@ public:
 					  << std::endl;
 			return NULL;
 		}
-        return it->second->createCamera();
+        return it->second->create();
     }
 
     static const std::map <std::string, std::shared_ptr<BaseCreator> > & getMap() {

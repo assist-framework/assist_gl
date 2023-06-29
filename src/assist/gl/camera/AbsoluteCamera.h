@@ -71,8 +71,7 @@ public:
 		else if (m_camera_mode == 3) zoomCamera(dy);
 	}
 
-	virtual void rotateCamera(int dx, int dy) override
-	{
+    virtual void rotateCamera(int dx, int dy) {
         Vector3 Z = m_clicked_orientation.rotate(Vector3(0, 0, 1));
         Quat qx = Quat(Vector3(0, 1, 0), dx * -0.002);
 		Quat qy = Quat(Vector3(1, 0, 0), dy * -0.002);
@@ -80,12 +79,12 @@ public:
 		d_orientation.setValue(m_clicked_orientation * qx * qy);
 		Vector3 newZ = d_orientation.getValue().rotate(Vector3(0, 0, 1));
 
-        double simulation_size = m_simulation_bbox.norm();
-        d_position.setValue(m_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5);
+        double simulation_size = getContext()->getSimulationSize();
+        m_position = m_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5;
 	}
 
-    virtual void translateCamera(int dx, int dy) override {
-        double simulation_size = m_simulation_bbox.norm();
+    virtual void translateCamera(int dx, int dy) {
+        double simulation_size = getContext()->getSimulationSize();
 
         Vector3 X = d_orientation.getValue().rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
         Vector3 Y = d_orientation.getValue().rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
@@ -93,8 +92,8 @@ public:
 		d_position.setValue(m_clicked_position - X * dx + Y * dy);
 	}
 
-    virtual void zoomCamera(int dy) override {
-        double simulation_size = m_simulation_bbox.norm();
+    virtual void zoomCamera(int dy) {
+        double simulation_size = getContext()->getSimulationSize();
 
         Vector3 Z = d_orientation.getValue().rotate(Vector3(0, 0, -1));
 
@@ -105,7 +104,7 @@ public:
 
         Quat ori = getOrientation();
         Vector3 pos = getPosition();
-        Vec2i viewPort = getViewPort();
+        Vec2i viewPort = getContext()->getViewPort();
 
 
         Vector3 Y = ori.rotate(Vector3(0, 1, 0));
@@ -127,21 +126,24 @@ public:
         glViewport(0, 0, viewPort[0],viewPort[1]);
         glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
         glLoadIdentity();                // Reset The Projection Matrix
-        gluPerspective(getFovy(), (GLdouble) viewPort[0] / (GLdouble) viewPort[1],0.001 * getSimulationSize(),
-                       100.0 * getSimulationSize());
+        gluPerspective(getFovy(), (GLdouble) viewPort[0] / (GLdouble) viewPort[1],0.001 * getContext()->getSimulationSize(),
+                       100.0 * getContext()->getSimulationSize());
     }
 
 
     virtual void postDrawScene() override {}
 
     virtual void resetCamera() override {
-		d_position.beginEdit() = Vector3(m_simulation_bbox.minBBoxPtr()[0] + m_simulation_bbox.maxBBoxPtr()[0],
-                             m_simulation_bbox.minBBoxPtr()[1] + m_simulation_bbox.maxBBoxPtr()[1],
-                             m_simulation_bbox.minBBoxPtr()[2] + m_simulation_bbox.maxBBoxPtr()[2]) * 0.5f;
-		d_position.beginEdit()[2] = m_simulation_bbox.maxBBoxPtr()[2];
-		d_position.endEdit();
-        d_orientation.setValue(Quat::identity());
-	}
+        auto bbox = getContext()->getBBox();
+
+        m_position = Vector3(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],
+                             bbox.minBBoxPtr()[1] + bbox.maxBBoxPtr()[1],
+                             bbox.minBBoxPtr()[2] + bbox.maxBBoxPtr()[2]) * 0.5f  ;
+
+        m_position[2] = bbox.maxBBoxPtr()[2];
+
+        m_orientation = Quat::identity();
+    }
 
     virtual void setOrientation(const Quat & _orientation) { d_orientation.setValue(_orientation); }
 
@@ -150,8 +152,6 @@ public:
     virtual Vector3 getPosition() const {return d_position.getValue();}
 
     virtual Quat getOrientation() const {return d_orientation.getValue();}
-
-    virtual Vec2i getViewPort() const {return m_viewPort;}
 
     virtual double getFovy() const { return d_fovy.getValue(); }
 
@@ -165,10 +165,9 @@ public:
 
 
 private:
-	int m_camera_mode;
+    int m_camera_mode;
     Vector3 m_clicked_position;
     Quat    m_clicked_orientation;
-
 };
 
 
