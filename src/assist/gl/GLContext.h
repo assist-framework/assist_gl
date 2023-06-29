@@ -121,7 +121,7 @@ public:
 
         m_camera = c;
         m_camera->setContext(this);
-//        update();
+        update();
     }
 
     void setInteraction(BaseInteraction::SPtr c) {
