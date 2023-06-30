@@ -29,7 +29,7 @@ public:
 
         BaseVisualModel* create(core::BaseNode * d) override {
             VISUAL_OBJECT * res = new VISUAL_OBJECT();
-            res->m_object = dynamic_cast<OBJECT *>(d);
+            res->setObject(dynamic_cast<OBJECT *>(d));
             return res;
         }
     };

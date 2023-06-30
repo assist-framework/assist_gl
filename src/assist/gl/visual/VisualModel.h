@@ -22,6 +22,7 @@ class VisualModel : public BaseVisualModel {
     friend class VisualFactory;
 public:
 
+
     virtual void draw(BaseCamera * c) { draw(getThis(),c); }
 
     virtual void computeBBox(BaseCamera * c) { computeBBox(getThis(),c); }
@@ -33,6 +34,10 @@ public:
 	inline OBJECT * getThis() {  return m_object; }
 
 protected:
+	inline void setObject(OBJECT * obj) { m_object = obj; }
+
+private:
+
     OBJECT* m_object;
 };
 
