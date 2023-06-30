@@ -209,15 +209,15 @@ public:
                 }
             } else m_models.insert(visuModelCont);
 
-            for (auto it=(*it_task)->getOutputData().cbegin();it!=(*it_task)->getOutputData().cend();it++) {
-                BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>();
-                if(! visuModelCont) {
-                    if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
-                        (*it)->internalData().set<BaseVisualModel>(visuModel);
-                        m_models.insert(visuModel);
-                    }
-                } else m_models.insert(visuModelCont);
-            }
+//            for (auto it=(*it_task)->getOutputData().cbegin();it!=(*it_task)->getOutputData().cend();it++) {
+//                BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>();
+//                if(! visuModelCont) {
+//                    if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
+//                        (*it)->internalData().set<BaseVisualModel>(visuModel);
+//                        m_models.insert(visuModel);
+//                    }
+//                } else m_models.insert(visuModelCont);
+//            }
         }
 
         m_camera_key.clear();

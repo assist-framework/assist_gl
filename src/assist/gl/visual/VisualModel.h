@@ -19,10 +19,8 @@ public:
 
 template<class OBJECT>
 class VisualModel : public BaseVisualModel {
+    friend class VisualFactory;
 public:
-
-    VisualModel(core::InternalDataOwner * obj)
-    : m_object(dynamic_cast<OBJECT*>(obj)) {}
 
     virtual void draw(BaseCamera * c) { draw(getThis(),c); }
 
@@ -38,22 +36,22 @@ protected:
     OBJECT* m_object;
 };
 
-class VisualModelContainer  : public BaseVisualModel {
-public:
-    typedef std::shared_ptr<VisualModelContainer> SPtr;
+//class VisualModelContainer  : public BaseVisualModel {
+//public:
+//    typedef std::shared_ptr<VisualModelContainer> SPtr;
 
-    VisualModelContainer(BaseVisualModel * obj) : m_object(obj) {}
+//    VisualModelContainer(BaseVisualModel * obj) : m_object(obj) {}
 
-    virtual BaseVisualModel * getVisualModel() { return m_object; }
+//    virtual BaseVisualModel * getVisualModel() { return m_object; }
 
-    void computeBBox(assist::gl::BoundingBox & c) final { m_object->computeBBox(c); }
+//    void computeBBox(assist::gl::BoundingBox & c) final { m_object->computeBBox(c); }
 
-    void draw(BaseCamera * c) final { m_object->draw(c); }
+//    void draw(BaseCamera * c) final { m_object->draw(c); }
 
 
-private:
-    BaseVisualModel * m_object;
-};
+//private:
+//    BaseVisualModel * m_object;
+//};
 
 }
 

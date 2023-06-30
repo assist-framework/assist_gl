@@ -22,7 +22,8 @@ public:
         Creator() {}
 
         virtual BaseInteraction::SPtr create() override {
-            return BaseInteraction::SPtr(new INTERACTION());
+            BaseInteraction::SPtr res(new INTERACTION());
+            return res;
         }
 	};
 
@@ -32,8 +33,9 @@ public:
 	public:
 
         template<class INTERACTION>
-        static RegisterClass add(std::string typeName)
-		{
+        static RegisterClass add()
+        {
+            std::string typeName = core::helper::NameDecoder::decodeClassName(typeid(INTERACTION));
             getFactory()->m_creators[typeName] = BaseCreator::SPtr(new Creator<INTERACTION>());
             getFactory()->m_registered_keys.push_back(typeName);
             return RegisterClass();

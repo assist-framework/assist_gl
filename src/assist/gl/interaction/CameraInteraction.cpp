@@ -4,6 +4,6 @@
 namespace assist::gl {
 
 int CameraInteractionClass = InteractionFactory::RegisterClass()
-.add<CameraInteraction>("CameraInteraction");
+.add<CameraInteraction>();
 
 }
