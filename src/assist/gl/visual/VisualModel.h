@@ -15,6 +15,8 @@ public:
 
     virtual void draw(BaseCamera * c) = 0;
 
+	virtual void setName(std::string name) { m_name = name;}
+
 };
 
 template<class OBJECT>

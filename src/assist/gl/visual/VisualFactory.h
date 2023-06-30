@@ -13,23 +13,24 @@ public:
     public:
         typedef std::shared_ptr<BaseCreator> SPtr;
 
-        virtual bool canCreate(core::BaseNode *) = 0;
+        virtual bool canCreate(core::TaskNode *) = 0;
 
-        virtual BaseVisualModel * create(core::BaseNode * ) = 0;
+        virtual BaseVisualModel * create(core::TaskNode * ) = 0;
     };
 
     template<class OBJECT,class VISUAL_OBJECT>
     class Creator : public BaseCreator {
     public:
 
-        bool canCreate(core::BaseNode * d) override {
+        bool canCreate(core::TaskNode * d) override {
             core::CanCast::UPtr cast = core::CanCast::create(d->getTypeInfo());
             return cast->canCast(typeid(OBJECT));
         }
 
-        BaseVisualModel* create(core::BaseNode * d) override {
+        BaseVisualModel* create(core::TaskNode * d) override {
             VISUAL_OBJECT * res = new VISUAL_OBJECT();
             res->setObject(dynamic_cast<OBJECT *>(d));
+            res->setName(d->getName());
             return res;
         }
     };
@@ -49,7 +50,7 @@ public:
         operator int() { return 0; }
     };
 
-    static BaseVisualModel * create(core::BaseNode * d) {
+    static BaseVisualModel * create(core::TaskNode * d) {
         for (unsigned i=0;i<getFactory()->m_creators.size();i++) {
             if (getFactory()->m_creators[i]->canCreate(d))
                 return getFactory()->m_creators[i]->create(d);

@@ -189,15 +189,15 @@ public:
         if (m_camera)
             m_models.insert(m_camera.get());
 
-        for(auto it = m_context->getDatas().begin(); it!=m_context->getDatas().end(); ++it) {
-            BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>();
-            if (! visuModelCont) {
-                if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
-                    (*it)->internalData().set<BaseVisualModel>(visuModel);
-                    m_models.insert(visuModel);
-                }
-            } else m_models.insert(visuModelCont);
-        }
+//        for(auto it = m_context->getDatas().begin(); it!=m_context->getDatas().end(); ++it) {
+//            BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>();
+//            if (! visuModelCont) {
+//                if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it) ) {
+//                    (*it)->internalData().set<BaseVisualModel>(visuModel);
+//                    m_models.insert(visuModel);
+//                }
+//            } else m_models.insert(visuModelCont);
+//        }
 
         for(auto it_task = m_context->getTasks().begin(); it_task!=m_context->getTasks().end(); ++it_task) {
             //Shouldn't we try to draw tasks as well ?
