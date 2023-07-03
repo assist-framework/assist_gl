@@ -203,7 +203,7 @@ public:
             //Shouldn't we try to draw tasks as well ?
             BaseVisualModel* visuModelCont = (*it_task)->internalData().get<BaseVisualModel>();
             if (! visuModelCont) {
-                if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create(*it_task)) {
+                if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create((*it_task).get())) {
                     (*it_task)->internalData().set<BaseVisualModel>(visuModel);
                     m_models.insert(visuModel);
                 }
@@ -229,7 +229,7 @@ public:
         }
 
         for(auto it_task = m_context->getTasks().begin(); it_task!=m_context->getTasks().end(); ++it_task) {
-            if (CameraContainer * c = dynamic_cast<CameraContainer*>(*it_task)) {
+            if (std::shared_ptr<CameraContainer> c = std::dynamic_pointer_cast<CameraContainer>(*it_task)) {
                 m_camera_key.push_back(c->getCamera()->getName());
                 m_camera_creator.push_back([c]{ return c->getCamera(); });
             }
