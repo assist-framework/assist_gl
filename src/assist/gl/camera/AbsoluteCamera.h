@@ -132,7 +132,31 @@ public:
     }
 
 
-    virtual void postDrawScene() override {}
+    virtual void postDrawScene() override
+	{
+
+		Quat ori = getOrientation();
+		Vector3 pos = getPosition();
+		Vec2i viewPort = getContext()->getViewPort();
+
+
+		Vector3 Y = ori.rotate(Vector3(0, 1, 0));
+		Vector3 Z = ori.rotate(Vector3(0, 0, -1));
+		Vector3 camera_lookAt = pos + Z;
+
+
+		glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
+		glLoadIdentity();               // Reset The Model View Matrix
+		gluLookAt(pos[0], pos[1], pos[2],
+				  camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
+				  Y[0], Y[1], Y[2]);
+
+		glEnable(GL_LIGHT1);
+		glEnable(GL_LIGHTING);
+		GLfloat	lightPosition[4] = {10.0,10.0,10.0,1.0};
+		glLightfv(GL_LIGHT1, GL_POSITION, lightPosition);
+
+	}
 
     virtual void resetCamera() override {
         auto bbox = getContext()->getBBox();

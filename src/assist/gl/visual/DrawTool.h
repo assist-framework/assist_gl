@@ -12,6 +12,8 @@ public :
 
     static void setMaterial(const Vec4f &colour);
 
+	static void setMaterial(const Vec4f &colour,const Vec4f &_emissive,const Vec4f &_specular, const float shininess);
+
     static void resetMaterial(const Vec4f &colour);
 
     static void resetMaterial();

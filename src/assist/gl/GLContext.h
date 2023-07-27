@@ -31,7 +31,7 @@ public:
 
     const std::set<BaseVisualModel*> & getVisualModelFromContext() { return m_models; }
 
-    void initVisual() {
+    static void initVisual() {
         static	 GLfloat	specref[4];
         static	 GLfloat	ambientLight[4];
         static	 GLfloat	diffuseLight[4];
@@ -79,7 +79,7 @@ public:
         glLightfv(GL_LIGHT1, GL_DIFFUSE, diffuseLight);
         glLightfv(GL_LIGHT1, GL_SPECULAR, specular);
         ///TODO: when using sofa, if GL_LIGHT0 is used, reinit brake the ogl models colors
-        glLightfv(GL_LIGHT1, GL_POSITION, lightPosition);
+//        glLightfv(GL_LIGHT1, GL_POSITION, lightPosition);
 
 
         // Enable color tracking
@@ -94,8 +94,7 @@ public:
 
         glEnableClientState(GL_VERTEX_ARRAY);
 
-        glEnable(GL_LIGHT1);
-        glEnable(GL_LIGHTING);
+
         glEnable(GL_NORMALIZE);
         glEnable(GL_BLEND);
         glEnable(GL_DEPTH_TEST);

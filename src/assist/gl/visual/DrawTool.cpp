@@ -32,6 +32,29 @@ void DrawTool::setMaterial(const Vec4f &colour) {
     }
 }
 
+void DrawTool::setMaterial(const Vec4f &colour,const Vec4f &_emissive,const Vec4f &_specular, const float shininess) {
+    glColor4f(colour[0],colour[1],colour[2],colour[3]);
+    float c[4] = { (float) colour[0], (float) colour[1], (float) colour[2], (float) colour[3]};
+
+    glMaterialfv (GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, c);
+    static const float emissive[4] = { (float) _emissive[0], (float) _emissive[1], (float) _emissive[2], (float) _emissive[3]};
+    static const float specular[4] = { (float) _specular[0], (float) _specular[1], (float) _specular[2], (float) _specular[3]};
+    glMaterialfv (GL_FRONT_AND_BACK, GL_EMISSION, emissive);
+    glMaterialfv (GL_FRONT_AND_BACK, GL_SPECULAR, specular);
+    glMaterialf  (GL_FRONT_AND_BACK, GL_SHININESS, shininess);
+    if (colour[3] < 1)
+    {
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glDepthMask(0);
+    }
+    else
+    {
+        glDisable(GL_BLEND);
+        glDepthMask(1);
+    }
+}
+
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 void DrawTool::resetMaterial(const Vec4f &colour) {
