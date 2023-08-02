@@ -137,7 +137,7 @@ public:
 
 		Quat ori = getOrientation();
 		Vector3 pos = getPosition();
-		Vec2i viewPort = getContext()->getViewPort();
+//		Vec2i viewPort = getContext()->getViewPort();
 
 
 		Vector3 Y = ori.rotate(Vector3(0, 1, 0));
