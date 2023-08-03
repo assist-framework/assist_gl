@@ -36,16 +36,16 @@ public:
         static	 GLfloat	ambientLight[4];
         static	 GLfloat	diffuseLight[4];
         static	 GLfloat	specular[4];
-        static	 GLfloat	lightPosition[4];
+//        static	 GLfloat	lightPosition[4];
 //        , lightPosition2[4];
         static	 GLfloat	lmodel_ambient[]	= {0.0f, 0.0f, 0.0f, 0.0f};
         static	 GLfloat	lmodel_twoside[]	= {GL_FALSE};
         static	 GLfloat	lmodel_local[]		= {GL_FALSE};
 
-        lightPosition[0] = -0.7f;
-        lightPosition[1] = 0.3f;
-        lightPosition[2] = 0.0f;
-        lightPosition[3] = 1.0f;
+//        lightPosition[0] = -0.7f;
+//        lightPosition[1] = 0.3f;
+//        lightPosition[2] = 0.0f;
+//        lightPosition[3] = 1.0f;
 
         ambientLight[0] = 0.5f;
         ambientLight[1] = 0.5f;
