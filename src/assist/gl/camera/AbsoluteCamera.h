@@ -190,6 +190,8 @@ public:
         setFovy(d_fovy.getValue()*pow(1.1,-dw));
     }
 
+    //no node associated to this camera
+    inline core::BaseNode::WPtr getNode() override { return core::BaseNode::WPtr();}
 
 private:
     int m_camera_mode;

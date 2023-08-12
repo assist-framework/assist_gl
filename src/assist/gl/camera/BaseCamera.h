@@ -67,6 +67,8 @@ private:
 class CameraContainer {
 public:
 
+    virtual void setCameraNode(core::BaseNode::WPtr ) = 0;
+
     virtual BaseCamera::SPtr getCamera() = 0;
 
 };

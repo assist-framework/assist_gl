@@ -202,7 +202,7 @@ public:
             //Shouldn't we try to draw tasks as well ?
             BaseVisualModel* visuModelCont = (*it_task)->internalData().get<BaseVisualModel>();
             if (! visuModelCont) {
-                if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create((*it_task).get())) {
+                if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create((*it_task))) {
                     (*it_task)->internalData().set<BaseVisualModel>(visuModel);
                     m_models.insert(visuModel);
                 }
@@ -229,6 +229,7 @@ public:
 
         for(auto it_task = m_context->getTasks().begin(); it_task!=m_context->getTasks().end(); ++it_task) {
             if (std::shared_ptr<CameraContainer> c = std::dynamic_pointer_cast<CameraContainer>(*it_task)) {
+                c->setCameraNode(*it_task);
                 m_camera_key.push_back(c->getCamera()->getName());
                 m_camera_creator.push_back([c]{ return c->getCamera(); });
             }
@@ -258,7 +259,8 @@ public:
         m_camera->preDrawScene();
 
         for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
-            (*it)->draw(m_camera.get());
+            if ((*it)->d_show.getValue())
+                (*it)->draw(m_camera.get());
         }
 
         m_camera->postDrawScene();
@@ -300,7 +302,8 @@ private:
 
         m_simulation_bbox.clear();
         for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
-            (*it)->computeBBox(m_simulation_bbox);
+            if ((*it)->d_show.getValue())
+                (*it)->computeBBox(m_simulation_bbox);
         }
     }
 

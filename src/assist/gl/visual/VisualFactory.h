@@ -14,24 +14,33 @@ public:
     public:
         typedef std::shared_ptr<BaseCreator> SPtr;
 
-        virtual bool canCreate(core::TaskNode *) = 0;
+        virtual bool canCreate(core::TaskNode::WPtr ) = 0;
 
-        virtual BaseVisualModel * create(core::TaskNode * ) = 0;
+        virtual BaseVisualModel * create(core::BaseNode::WPtr ) = 0;
     };
 
     template<class OBJECT,class VISUAL_OBJECT>
     class Creator : public BaseCreator {
     public:
 
-        bool canCreate(core::TaskNode * d) override {
-            core::CanCast::UPtr cast = core::CanCast::create(d->getTypeInfo());
+        bool canCreate(core::TaskNode::WPtr d) override {
+            auto task = d.lock();
+            if (!task) return false;
+            core::helper::CanCast::UPtr cast = core::helper::CanCast::create(task->getTypeInfo());
             return cast->canCast(typeid(OBJECT));
         }
 
-        BaseVisualModel* create(core::TaskNode * d) override {
+        BaseVisualModel* create(core::BaseNode::WPtr t) override {
+            auto task = t.lock();
+            if (!task) return NULL;
+
+            OBJECT * obj;
+            core::helper::CanCast::UPtr cast = core::helper::CanCast::create(task->getTypeInfo());
+            cast->doCast(task->getTypeInfo(),(void**) &obj,task.get());
+            if (!obj) return NULL;
+
             VISUAL_OBJECT * res = new VISUAL_OBJECT();
-            res->setObject(dynamic_cast<OBJECT *>(d));
-            res->setName(d->getName());
+            res->initObject(t,obj);
             return res;
         }
     };
@@ -51,7 +60,7 @@ public:
         operator int() { return 0; }
     };
 
-    static BaseVisualModel * create(core::TaskNode * d) {
+    static BaseVisualModel * create(core::TaskNode::WPtr d) {
         for (unsigned i=0;i<getFactory()->m_creators.size();i++) {
             if (getFactory()->m_creators[i]->canCreate(d))
                 return getFactory()->m_creators[i]->create(d);

@@ -11,11 +11,19 @@ class BaseCamera;
 class BaseVisualModel : public assist::core::InternalDataContainer::InternalDataWithParams {
 public:
 
+    Params<bool> d_show;
+
+    BaseVisualModel()
+    : d_show(initParams(&d_show,"show","Show the object"))
+    {}
+
     virtual void computeBBox(assist::gl::BoundingBox &) = 0;
 
     virtual void draw(BaseCamera * c) = 0;
 
 	virtual void setName(std::string name) { m_name = name;}
+
+    virtual core::BaseNode::WPtr getNode() = 0;
 
 };
 
@@ -24,6 +32,8 @@ class VisualModel : public BaseVisualModel {
     friend class VisualFactory;
 public:
 
+    VisualModel()
+    : m_node(core::BaseNode::WPtr()) {}
 
     virtual void draw(BaseCamera * c) { draw(getThis(),c); }
 
@@ -33,14 +43,20 @@ public:
 
     virtual void computeBBox(OBJECT * , BaseCamera * ) {}
 
-	inline OBJECT * getThis() {  return m_object; }
+    inline OBJECT * getThis() {  return m_object; }
+
+    core::BaseNode::WPtr getNode() override { return m_node; }
 
 protected:
-	inline void setObject(OBJECT * obj) { m_object = obj; }
+    inline void initObject(core::BaseNode::WPtr node, OBJECT * obj) {
+        m_node = node;
+        m_object = obj;
+        setName(obj->getName());
+    }
 
 private:
-
-    OBJECT* m_object;
+    core::BaseNode::WPtr m_node;
+    OBJECT * m_object;
 };
 
 //class VisualModelContainer  : public BaseVisualModel {
