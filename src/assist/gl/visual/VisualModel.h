@@ -22,7 +22,7 @@ public:
 
     virtual void draw(BaseCamera * c) = 0;
 
-	virtual void setName(std::string name) { m_name = name;}
+//	virtual void setName(std::string name) { m_name = name;}
 
     virtual core::BaseNode::WPtr getNode() = 0;
 
@@ -35,7 +35,8 @@ class VisualModel : public BaseVisualModel {
 public:
 
     VisualModel()
-    : m_node(core::BaseNode::WPtr()) {}
+    : m_node(core::BaseNode::WPtr())
+    , m_object(NULL) {}
 
     virtual void draw(BaseCamera * c) { draw(getThis(),c); }
 
@@ -49,13 +50,16 @@ public:
 
     core::BaseNode::WPtr getNode() override { return m_node; }
 
-    const std::string getClassName() override { return m_object->getClassName(); }
+    const std::string getClassName() override {
+        if (m_object==NULL) return std::string("Unspecified name");
+        return m_object->getClassName();
+    }
 
 protected:
     inline void initObject(core::BaseNode::WPtr node, OBJECT * obj) {
         m_node = node;
         m_object = obj;
-        setName(obj->getName());
+//        setName(obj->getName());
     }
 
 private:
