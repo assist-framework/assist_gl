@@ -68,6 +68,7 @@ public:
 		}
 	}
 
+    const std::string getClassName() override { return "RelativeCamera"; }
 
     void mouseMoveEvent(int x, int y) override {
 		int dx = x ;

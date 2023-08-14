@@ -9,6 +9,7 @@ namespace assist::gl {
 class BaseCamera;
 
 class BaseVisualModel : public assist::core::InternalDataContainer::InternalDataWithParams {
+    friend class VisulFactory;
 public:
 
     Params<bool> d_show;
@@ -25,6 +26,7 @@ public:
 
     virtual core::BaseNode::WPtr getNode() = 0;
 
+    virtual const std::string getClassName() = 0;
 };
 
 template<class OBJECT>
@@ -46,6 +48,8 @@ public:
     inline OBJECT * getThis() {  return m_object; }
 
     core::BaseNode::WPtr getNode() override { return m_node; }
+
+    const std::string getClassName() override { return m_object->getClassName(); }
 
 protected:
     inline void initObject(core::BaseNode::WPtr node, OBJECT * obj) {

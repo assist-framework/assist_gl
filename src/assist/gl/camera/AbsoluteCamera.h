@@ -36,6 +36,8 @@ public:
 		m_camera_mode = 1;
 	}
 
+    const std::string getClassName() override { return "AbsoluteCamera"; }
+
     void mouseRightPressed() override {
         m_clicked_position = d_position.getValue();
 		m_clicked_orientation = d_orientation.getValue();
