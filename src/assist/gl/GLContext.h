@@ -284,6 +284,16 @@ public:
 
     virtual void setScreenSize(unsigned x,unsigned y) { m_screenSize = Vec2i(x,y); }
 
+    inline void computeBBox() {
+        if (m_camera == NULL) return;
+
+        m_simulation_bbox.clear();
+        for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
+            if ((*it)->d_show.getValue())
+                (*it)->computeBBox(m_simulation_bbox);
+        }
+    }
+
 private:
     BaseCamera::SPtr m_camera;
     BaseInteraction::SPtr m_interaction;
@@ -296,18 +306,6 @@ private:
 
     assist::gl::BoundingBox m_simulation_bbox;
     Vec2i m_viewPort,m_screenSize;
-
-    inline void computeBBox() {
-        if (m_camera == NULL) return;
-
-        m_simulation_bbox.clear();
-        for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
-            if ((*it)->d_show.getValue())
-                (*it)->computeBBox(m_simulation_bbox);
-        }
-    }
-
-
 };
 
 }
