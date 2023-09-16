@@ -38,10 +38,16 @@ public:
 	{
 	public:
 
+        template<class CAMERA>
+        static BaseCamera::SPtr create() {
+            return BaseCamera::SPtr(new CAMERA());
+        }
+
 		template<class CAMERA>
 		static RegisterClass add(std::string typeName)
 		{
-			getFactory()->m_creators[typeName] = BaseCreator::SPtr(new Creator<CAMERA>());
+            getFactory()->m_camera_key.push_back(typeName);
+            getFactory()->m_camera_creator.push_back(&RegisterClass::create<CAMERA>);
             return RegisterClass();
 		}
 
@@ -50,25 +56,50 @@ public:
     };
 
     static BaseCamera::SPtr create(std::string cam_type)
-	{
-		auto it = getFactory()->m_creators.find(cam_type);
-		if (it == getFactory()->m_creators.end())
-		{
-			std::cerr << "Cannot create camera of type " << cam_type << " is not registered in the camera factory !!! "
-					  << std::endl;
-			return NULL;
-		}
-        return it->second->create();
+    {
+//        auto it = getFactory()->m_creators.find(cam_type);
+//        if (it == getFactory()->m_creators.end())
+//        {
+//            std::cerr << "Cannot create camera of type " << cam_type << " is not registered in the camera factory !!! "
+//                      << std::endl;
+//            return NULL;
+//        }
+//        return it->second->create();
+        for (unsigned i=0;i<getFactory()->m_camera_key.size();i++) {
+            if (getFactory()->m_camera_key[i] == cam_type)
+                return getFactory()->m_camera_creator[i]();
+        }
     }
 
-    static const std::map <std::string, std::shared_ptr<BaseCreator> > & getMap() {
-        return getFactory()->m_creators;
+//    static const std::map <std::string, std::shared_ptr<BaseCreator> > & getMap() {
+//        return getFactory()->m_creators;
+//    }
+
+    static BaseCamera::SPtr createCamera(unsigned id) {
+//        if (id < CameraFactory::getRegisteredKeys().size())
+//            return CameraFactory::createCamera(CameraFactory::getRegisteredKeys()[id]);
+//        auto it = m_avail_camera.begin();
+//        id -= CameraFactory::getRegisteredKeys().size();
+//        while (id>0) it++;
+//        return *it;
+
+        if (id<getFactory()->m_camera_creator.size())
+            return getFactory()->m_camera_creator[id]();
+        return NULL;
+    }
+
+
+    static const std::vector<std::string> & getCameraKeys(){
+        return getFactory()->m_camera_key;
     }
 
 private:
-	static CameraFactory *getFactory();
+    static CameraFactory * getFactory();
 
-    std::map <std::string, std::shared_ptr<BaseCreator> > m_creators;
+//    std::map <std::string, std::shared_ptr<BaseCreator> > m_creators;
+
+    std::vector<std::string> m_camera_key;
+    std::vector<std::function<BaseCamera::SPtr()>> m_camera_creator;
 };
 
 }
