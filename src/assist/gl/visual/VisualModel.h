@@ -15,7 +15,7 @@ public:
     Params<bool> d_show;
 
     BaseVisualModel()
-    : d_show(initParams(&d_show,"show","Show the object"))
+    : d_show(initParams(&d_show, true, "show","Show the object"))
     {}
 
     virtual void computeBBox(assist::gl::BoundingBox &) = 0;

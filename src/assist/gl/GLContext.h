@@ -197,16 +197,15 @@ public:
 //            } else m_models.insert(visuModelCont);
 //        }
 
-        std::vector<BaseVisualModel*> visuals;
         for(auto it_task = m_context->getTasks().begin(); it_task!=m_context->getTasks().end(); ++it_task) {
             //Shouldn't we try to draw tasks as well ?
             BaseVisualModel* visuModelCont = (*it_task)->internalData().get<BaseVisualModel>();
             if (! visuModelCont) {
                 if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create((*it_task))) {
                     (*it_task)->internalData().set<BaseVisualModel>(visuModel);
-                    visuals.push_back(visuModel);
+                    m_models.insert(visuModel);
                 }
-            } else visuals.push_back(visuModelCont);
+            } else m_models.insert(visuModelCont);
 
 //            for (auto it=(*it_task)->getOutputData().cbegin();it!=(*it_task)->getOutputData().cend();it++) {
 //                BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>();
@@ -219,7 +218,7 @@ public:
 //            }
         }
 
-        computeBBox(visuals);
+        computeBBox();
     }
 
     void clear() {
@@ -267,24 +266,6 @@ public:
     virtual Vec2i getScreenSize() const {return m_screenSize;}
 
     virtual void setScreenSize(unsigned x,unsigned y) { m_screenSize = Vec2i(x,y); }
-
-    inline void computeBBox(const std::vector<BaseVisualModel*> & visuals) {
-        if (m_camera == NULL) return;
-
-        m_simulation_bbox.clear();
-        for(auto it = visuals.cbegin(); it!=visuals.cend(); ++it) {
-            if ((*it)->d_show.getValue()) {
-                assist::gl::BoundingBox bbox;
-                (*it)->computeBBox(bbox);
-
-                if (bbox.isValid()) {
-                    m_simulation_bbox.include(bbox.minBBox());
-                    m_simulation_bbox.include(bbox.maxBBox());
-                    m_models.insert(*it);
-                }
-            }
-        }
-    }
 
     inline void computeBBox() {
         if (m_camera == NULL) return;
