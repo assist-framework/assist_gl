@@ -15,6 +15,70 @@
 
 namespace assist::gl {
 
+class SceneLights {
+public:
+
+    struct LighParams {
+        LighParams(GLenum e)
+        : lightnum(e)
+        , use(false)
+        , draw(false) {
+            lightPosition[0] = -0.7f;
+            lightPosition[1] = 0.3f;
+            lightPosition[2] = 0.0f;
+            lightPosition[3] = 1.0f;
+
+            ambientLight[0] = 0.5f;
+            ambientLight[1] = 0.5f;
+            ambientLight[2] = 0.5f;
+            ambientLight[3] = 1.0f;
+
+            diffuseLight[0] = 0.9f;
+            diffuseLight[1] = 0.9f;
+            diffuseLight[2] = 0.9f;
+            diffuseLight[3] = 1.0f;
+
+            specular[0] = 1.0f;
+            specular[1] = 1.0f;
+            specular[2] = 1.0f;
+            specular[3] = 1.0f;
+        }
+
+        GLfloat	ambientLight[4];
+        GLfloat	diffuseLight[4];
+        GLfloat	specular[4];
+        GLfloat	lightPosition[4];
+        GLenum lightnum;
+        bool use;
+        bool draw;
+    };
+
+    SceneLights()
+    : m_lights{LighParams(GL_LIGHT0),
+               LighParams(GL_LIGHT1),
+               LighParams(GL_LIGHT2),
+               LighParams(GL_LIGHT3),
+               LighParams(GL_LIGHT4),
+               LighParams(GL_LIGHT5),
+               LighParams(GL_LIGHT6),
+               LighParams(GL_LIGHT7)} {}
+
+    LighParams & getLights(unsigned i) { return m_lights[i]; }
+
+    void add_light() {
+        for (unsigned i=0;i<8;i++) {
+            if (! m_lights[i].use) {
+                m_lights[i].use = true;
+                return;
+            }
+        }
+    }
+private:
+    LighParams m_lights[8];
+};
+
+
+
 class GLContext {
 public:
 
@@ -26,73 +90,78 @@ public:
 
         if (! InteractionFactory::getMap().empty())
             setInteraction(InteractionFactory::getMap().cbegin()->second->create());
+
+        m_lmodel_ambient[0] = 0.0f;
+        m_lmodel_ambient[1] = 0.0f;
+        m_lmodel_ambient[2] = 0.0f;
+        m_lmodel_ambient[3] = 1.0f;
+
+        m_lmodel_twoside[0] = GL_FALSE;
+        m_lmodel_local[0] = GL_FALSE;
+
+        m_specref[0] = 1.0f;
+        m_specref[1] = 1.0f;
+        m_specref[2] = 1.0f;
+        m_specref[3] = 1.0f;
     }
 
     const std::set<BaseVisualModel*> & getVisualModelFromContext() { return m_models; }
 
-    static void initVisual() {
-        static	 GLfloat	specref[4];
-        static	 GLfloat	ambientLight[4];
-        static	 GLfloat	diffuseLight[4];
-        static	 GLfloat	specular[4];
-//        static	 GLfloat	lightPosition[4];
-//        , lightPosition2[4];
-        static	 GLfloat	lmodel_ambient[]	= {0.0f, 0.0f, 0.0f, 0.0f};
-        static	 GLfloat	lmodel_twoside[]	= {GL_FALSE};
-        static	 GLfloat	lmodel_local[]		= {GL_FALSE};
+    void drawLights() {
+        for (unsigned i=0;i<8;i++) {
+            if (! m_lights.getLights(i).use) continue;
 
-//        lightPosition[0] = -0.7f;
-//        lightPosition[1] = 0.3f;
-//        lightPosition[2] = 0.0f;
-//        lightPosition[3] = 1.0f;
+            auto light = m_lights.getLights(i).lightnum;
+            auto & specular = m_lights.getLights(i).specular;
+            auto & ambientLight = m_lights.getLights(i).ambientLight;
+            auto & diffuseLight = m_lights.getLights(i).diffuseLight;
+            auto & lightPosition = m_lights.getLights(i).lightPosition;
+            auto & draw = m_lights.getLights(i).draw;
 
-        ambientLight[0] = 0.5f;
-        ambientLight[1] = 0.5f;
-        ambientLight[2] = 0.5f;
-        ambientLight[3] = 1.0f;
+            glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
 
-        diffuseLight[0] = 0.9f;
-        diffuseLight[1] = 0.9f;
-        diffuseLight[2] = 0.9f;
-        diffuseLight[3] = 1.0f;
+            // Set light model
+            glLightModelfv(GL_LIGHT_MODEL_LOCAL_VIEWER, m_lmodel_local);
+            glLightModelfv(GL_LIGHT_MODEL_TWO_SIDE, m_lmodel_twoside);
+            glLightModelfv(GL_LIGHT_MODEL_AMBIENT, m_lmodel_ambient);
 
-        specular[0] = 1.0f;
-        specular[1] = 1.0f;
-        specular[2] = 1.0f;
-        specular[3] = 1.0f;
+    //         Setup 'light 0'
+            glLightfv(light, GL_AMBIENT, ambientLight);
+            glLightfv(light, GL_DIFFUSE, diffuseLight);
+            glLightfv(light, GL_SPECULAR, specular);
+            glLightfv(light, GL_POSITION, lightPosition);
 
-        specref[0] = 1.0f;
-        specref[1] = 1.0f;
-        specref[2] = 1.0f;
-        specref[3] = 1.0f;
+            if (draw) {
+                GLUquadric*  qGL = gluNewQuadric();
+                double scale = 1.0;
+                glPushMatrix();
+                glTranslated(lightPosition[0], lightPosition[1], lightPosition[2]);
+                gluSphere(qGL, 1.0f*scale, 16, 16);
+                glPopMatrix();
 
-        glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
+//                glPointSize(10);
+//                glBegin(GL_POINTS);
+//                glVertex3fv(lightPosition);
+//                glEnd();
+//                glPointSize(1);
 
-        // Set light model
-        glLightModelfv(GL_LIGHT_MODEL_LOCAL_VIEWER, lmodel_local);
-        glLightModelfv(GL_LIGHT_MODEL_TWO_SIDE, lmodel_twoside);
-        glLightModelfv(GL_LIGHT_MODEL_AMBIENT, lmodel_ambient);
-
-//         Setup 'light 0'
-        glLightfv(GL_LIGHT1, GL_AMBIENT, ambientLight);
-        glLightfv(GL_LIGHT1, GL_DIFFUSE, diffuseLight);
-        glLightfv(GL_LIGHT1, GL_SPECULAR, specular);
-        ///TODO: when using sofa, if GL_LIGHT0 is used, reinit brake the ogl models colors
-//        glLightfv(GL_LIGHT1, GL_POSITION, lightPosition);
+                gluDeleteQuadric(qGL);
+            }
+        }
 
 
         // Enable color tracking
         glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
 
         // All materials hereafter have full specular reflectivity with a high shine
-        glMaterialfv(GL_FRONT, GL_SPECULAR, specref);
+
+
+        glMaterialfv(GL_FRONT, GL_SPECULAR, m_specref);
         glMateriali(GL_FRONT, GL_SHININESS, 128);
 
         glShadeModel(GL_SMOOTH);
 
-
         glEnableClientState(GL_VERTEX_ARRAY);
-
 
         glEnable(GL_NORMALIZE);
         glEnable(GL_BLEND);
@@ -239,6 +308,8 @@ public:
     void draw() {
         if (! m_camera) return;
 
+        drawLights();
+
         m_camera->preDrawScene();
 
         for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
@@ -278,6 +349,8 @@ public:
         }
     }
 
+    SceneLights & getLights() { return m_lights; }
+
 private:
     BaseCamera::SPtr m_camera;
     BaseInteraction::SPtr m_interaction;
@@ -290,6 +363,11 @@ private:
 
     assist::gl::BoundingBox m_simulation_bbox;
     Vec2i m_viewPort,m_screenSize;
+    SceneLights m_lights;
+    GLfloat	m_lmodel_ambient[4];
+    GLfloat	m_lmodel_twoside[1];
+    GLfloat	m_lmodel_local[1];
+    GLfloat	m_specref[4];
 };
 
 }
