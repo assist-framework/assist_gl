@@ -61,7 +61,20 @@ public:
                LighParams(GL_LIGHT4),
                LighParams(GL_LIGHT5),
                LighParams(GL_LIGHT6),
-               LighParams(GL_LIGHT7)} {}
+               LighParams(GL_LIGHT7)} {
+        m_lmodel_ambient[0] = 0.0f;
+        m_lmodel_ambient[1] = 0.0f;
+        m_lmodel_ambient[2] = 0.0f;
+        m_lmodel_ambient[3] = 1.0f;
+
+        m_lmodel_twoside[0] = GL_FALSE;
+        m_lmodel_local[0] = GL_FALSE;
+
+        m_specref[0] = 1.0f;
+        m_specref[1] = 1.0f;
+        m_specref[2] = 1.0f;
+        m_specref[3] = 1.0f;
+    }
 
     LighParams & getLights(unsigned i) { return m_lights[i]; }
 
@@ -73,8 +86,12 @@ public:
             }
         }
     }
-private:
+
     LighParams m_lights[8];
+    GLfloat	m_lmodel_ambient[4];
+    GLfloat	m_lmodel_twoside[1];
+    GLfloat	m_lmodel_local[1];
+    GLfloat	m_specref[4];
 };
 
 
@@ -91,39 +108,28 @@ public:
         if (! InteractionFactory::getMap().empty())
             setInteraction(InteractionFactory::getMap().cbegin()->second->create());
 
-        m_lmodel_ambient[0] = 0.0f;
-        m_lmodel_ambient[1] = 0.0f;
-        m_lmodel_ambient[2] = 0.0f;
-        m_lmodel_ambient[3] = 1.0f;
 
-        m_lmodel_twoside[0] = GL_FALSE;
-        m_lmodel_local[0] = GL_FALSE;
-
-        m_specref[0] = 1.0f;
-        m_specref[1] = 1.0f;
-        m_specref[2] = 1.0f;
-        m_specref[3] = 1.0f;
     }
 
     const std::set<BaseVisualModel*> & getVisualModelFromContext() { return m_models; }
 
     void drawLights() {
+        glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
+
+        // Set light model
+        glLightModelfv(GL_LIGHT_MODEL_LOCAL_VIEWER, m_scene_lights.m_lmodel_local);
+        glLightModelfv(GL_LIGHT_MODEL_TWO_SIDE, m_scene_lights.m_lmodel_twoside);
+        glLightModelfv(GL_LIGHT_MODEL_AMBIENT, m_scene_lights.m_lmodel_ambient);
+
         for (unsigned i=0;i<8;i++) {
-            if (! m_lights.getLights(i).use) continue;
+            if (! m_scene_lights.getLights(i).use) continue;
 
-            auto light = m_lights.getLights(i).lightnum;
-            auto & specular = m_lights.getLights(i).specular;
-            auto & ambientLight = m_lights.getLights(i).ambientLight;
-            auto & diffuseLight = m_lights.getLights(i).diffuseLight;
-            auto & lightPosition = m_lights.getLights(i).lightPosition;
-            auto & draw = m_lights.getLights(i).draw;
-
-            glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
-
-            // Set light model
-            glLightModelfv(GL_LIGHT_MODEL_LOCAL_VIEWER, m_lmodel_local);
-            glLightModelfv(GL_LIGHT_MODEL_TWO_SIDE, m_lmodel_twoside);
-            glLightModelfv(GL_LIGHT_MODEL_AMBIENT, m_lmodel_ambient);
+            auto light = m_scene_lights.getLights(i).lightnum;
+            auto & specular = m_scene_lights.getLights(i).specular;
+            auto & ambientLight = m_scene_lights.getLights(i).ambientLight;
+            auto & diffuseLight = m_scene_lights.getLights(i).diffuseLight;
+            auto & lightPosition = m_scene_lights.getLights(i).lightPosition;
+            auto & draw = m_scene_lights.getLights(i).draw;
 
     //         Setup 'light 0'
             glLightfv(light, GL_AMBIENT, ambientLight);
@@ -156,8 +162,8 @@ public:
         // All materials hereafter have full specular reflectivity with a high shine
 
 
-        glMaterialfv(GL_FRONT, GL_SPECULAR, m_specref);
-        glMateriali(GL_FRONT, GL_SHININESS, 128);
+//        glMaterialfv(GL_FRONT, GL_SPECULAR, m_specref);
+//        glMateriali(GL_FRONT, GL_SHININESS, 128);
 
         glShadeModel(GL_SMOOTH);
 
@@ -168,6 +174,10 @@ public:
         glEnable(GL_DEPTH_TEST);
         glDepthMask(GL_TRUE);
         glDepthFunc(GL_LEQUAL);
+
+        glEnable(GL_LIGHTING);
+        glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
+        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     }
 
     BaseCamera::SPtr getCamera() {
@@ -349,7 +359,7 @@ public:
         }
     }
 
-    SceneLights & getLights() { return m_lights; }
+    SceneLights & getSceneLights() { return m_scene_lights; }
 
 private:
     BaseCamera::SPtr m_camera;
@@ -363,11 +373,8 @@ private:
 
     assist::gl::BoundingBox m_simulation_bbox;
     Vec2i m_viewPort,m_screenSize;
-    SceneLights m_lights;
-    GLfloat	m_lmodel_ambient[4];
-    GLfloat	m_lmodel_twoside[1];
-    GLfloat	m_lmodel_local[1];
-    GLfloat	m_specref[4];
+    SceneLights m_scene_lights;
+
 };
 
 }
