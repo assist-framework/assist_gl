@@ -44,9 +44,9 @@ public:
         setOrientation(cam->getOrientation());
     }
 
-    virtual void mouseLeftPressed() {}
+    virtual void mouseLeftPressed(int /*x*/, int /*y*/) {}
 
-    virtual void mouseRightPressed() {}
+    virtual void mouseRightPressed(int /*x*/, int /*y*/) {}
 
     virtual void mouseLeftReleased() {}
 

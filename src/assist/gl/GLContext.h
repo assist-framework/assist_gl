@@ -208,9 +208,9 @@ public:
         c->setContext(this);
     }
 
-    inline void mouseLeftPressed() {
-        if (m_camera)
-            m_camera->mouseLeftPressed();
+    inline void mouseLeftPressed(int x, int y) {
+        if (m_interaction)
+            m_interaction->mouseLeftPressed(x,y);
     }
 
     void wheelEvent(double delta,bool ctrlPressed) {
@@ -218,9 +218,9 @@ public:
             m_interaction->wheelEvent(delta,ctrlPressed);
     }
 
-    void mouseRightPressed() {
+    void mouseRightPressed(int x, int y) {
         if (m_interaction)
-            m_interaction->mouseRightPressed();
+            m_interaction->mouseRightPressed(x,y);
     }
 
     void mouseLeftReleased() {

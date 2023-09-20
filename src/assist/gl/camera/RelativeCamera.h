@@ -32,14 +32,14 @@ public:
 		return  _lookAt - Z * m_distance;
 	}
 
-    void mouseLeftPressed() override {
+    void mouseLeftPressed(int /*x*/, int /*y*/) override {
 		m_saved_lookAt =  computeLookAt();
 		m_clicked_orientation = m_orientation;
 
 		m_camera_mode = 1;
 	}
 
-    void mouseRightPressed() override {
+    void mouseRightPressed(int /*x*/, int /*y*/) override {
 		m_saved_lookAt =  computeLookAt();
 		m_clicked_orientation = m_orientation;
 

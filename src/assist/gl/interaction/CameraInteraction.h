@@ -13,32 +13,32 @@ public:
     virtual ~CameraInteraction()
     {}
 
-    void mouseLeftPressed() {
+    void mouseLeftPressed(int x, int y) override {
         if (getContext()->getCamera())
-            getContext()->getCamera()->mouseLeftPressed();
+            getContext()->getCamera()->mouseLeftPressed(x,y);
     }
 
-    void mouseRightPressed() {
+    void mouseRightPressed(int x, int y) override {
         if (getContext()->getCamera())
-            getContext()->getCamera()->mouseRightPressed();
+            getContext()->getCamera()->mouseRightPressed(x,y);
     }
 
-    void mouseLeftReleased() {
+    void mouseLeftReleased() override {
         if (getContext()->getCamera())
             getContext()->getCamera()->mouseLeftReleased();
     }
 
-    void mouseRightReleased() {
+    void mouseRightReleased() override {
         if (getContext()->getCamera())
             getContext()->getCamera()->mouseRightReleased();
     }
 
-    void mouseMoveEvent(int x, int y) {
+    void mouseMoveEvent(int x, int y) override {
         if (getContext()->getCamera())
             getContext()->getCamera()->mouseMoveEvent(x,y);
     }
 
-    void wheelEvent(double delta,bool ctrlPressed) {
+    void wheelEvent(double delta,bool ctrlPressed) override {
         if (getContext()->getCamera())
             getContext()->getCamera()->wheelEvent(delta,ctrlPressed);
     }
