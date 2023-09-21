@@ -34,6 +34,7 @@ public:
     }
 
     void mouseMoveEvent(int x, int y) override {
+
         if (getContext()->getCamera())
             getContext()->getCamera()->mouseMoveEvent(x,y);
     }

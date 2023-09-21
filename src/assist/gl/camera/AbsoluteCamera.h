@@ -29,7 +29,10 @@ public:
 	void setCameraName(const std::string & n) { m_name = n; }
 
 
-    void mouseLeftPressed(int /*x*/, int /*y*/) override {
+    void mouseLeftPressed(int x, int y) override {
+        m_x = x;
+        m_y = y;
+
 		m_clicked_position = d_position.getValue();
 		m_clicked_orientation = d_orientation.getValue();
 
@@ -38,7 +41,10 @@ public:
 
     const std::string getClassName() override { return "AbsoluteCamera"; }
 
-    void mouseRightPressed(int /*x*/, int /*y*/) override {
+    void mouseRightPressed(int x, int y) override {
+        m_x = x;
+        m_y = y;
+
         m_clicked_position = d_position.getValue();
 		m_clicked_orientation = d_orientation.getValue();
 
@@ -67,8 +73,9 @@ public:
 
 	virtual void mouseMoveEvent(int x, int y) override
 	{
-		int dx = x ;
-		int dy = y ;
+        int dx = x-m_x;
+        int dy = y-m_y;
+
 		if (m_camera_mode == 1) rotateCamera(dx, dy);
 		else if (m_camera_mode == 2) translateCamera(dx, dy);
 		else if (m_camera_mode == 3) zoomCamera(dy);
@@ -137,26 +144,26 @@ public:
     virtual void postDrawScene() override
 	{
 
-		Quat ori = getOrientation();
-		Vector3 pos = getPosition();
-//		Vec2i viewPort = getContext()->getViewPort();
+//		Quat ori = getOrientation();
+//		Vector3 pos = getPosition();
+////		Vec2i viewPort = getContext()->getViewPort();
 
 
-		Vector3 Y = ori.rotate(Vector3(0, 1, 0));
-		Vector3 Z = ori.rotate(Vector3(0, 0, -1));
-		Vector3 camera_lookAt = pos + Z;
+//		Vector3 Y = ori.rotate(Vector3(0, 1, 0));
+//		Vector3 Z = ori.rotate(Vector3(0, 0, -1));
+//		Vector3 camera_lookAt = pos + Z;
 
 
-		glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
-		glLoadIdentity();               // Reset The Model View Matrix
-		gluLookAt(pos[0], pos[1], pos[2],
-				  camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
-				  Y[0], Y[1], Y[2]);
+//		glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
+//		glLoadIdentity();               // Reset The Model View Matrix
+//		gluLookAt(pos[0], pos[1], pos[2],
+//				  camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
+//				  Y[0], Y[1], Y[2]);
 
-		glEnable(GL_LIGHT1);
-		glEnable(GL_LIGHTING);
-		GLfloat	lightPosition[4] = {10.0,10.0,10.0,1.0};
-		glLightfv(GL_LIGHT1, GL_POSITION, lightPosition);
+//		glEnable(GL_LIGHT1);
+//		glEnable(GL_LIGHTING);
+//		GLfloat	lightPosition[4] = {10.0,10.0,10.0,1.0};
+//		glLightfv(GL_LIGHT1, GL_POSITION, lightPosition);
 
 	}
 
@@ -199,6 +206,8 @@ private:
     int m_camera_mode;
     Vector3 m_clicked_position;
     Quat    m_clicked_orientation;
+
+    int m_x,m_y;
 };
 
 

@@ -32,14 +32,20 @@ public:
 		return  _lookAt - Z * m_distance;
 	}
 
-    void mouseLeftPressed(int /*x*/, int /*y*/) override {
+    void mouseLeftPressed(int x, int y) override {
+        m_x = x;
+        m_y = y;
+
 		m_saved_lookAt =  computeLookAt();
 		m_clicked_orientation = m_orientation;
 
 		m_camera_mode = 1;
 	}
 
-    void mouseRightPressed(int /*x*/, int /*y*/) override {
+    void mouseRightPressed(int x, int y) override {
+        m_x = x;
+        m_y = y;
+
 		m_saved_lookAt =  computeLookAt();
 		m_clicked_orientation = m_orientation;
 
@@ -71,8 +77,9 @@ public:
     const std::string getClassName() override { return "RelativeCamera"; }
 
     void mouseMoveEvent(int x, int y) override {
-		int dx = x ;
-		int dy = y ;
+        int dx = x-m_x;
+        int dy = y-m_y;
+
 		if (m_camera_mode == 1) rotateCamera(dx, dy);
 		else if (m_camera_mode == 2) translateCamera(dx, dy);
 		else if (m_camera_mode == 3) zoomCamera(dy);
@@ -198,6 +205,8 @@ private:
 
     Quat m_orientation;
     Vec3d m_position;
+
+    int m_x,m_y;
 };
 
 

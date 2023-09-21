@@ -318,16 +318,15 @@ public:
     void draw() {
         if (! m_camera) return;
 
-        drawLights();
-
         m_camera->preDrawScene();
 
+        drawLights();
         for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
             if ((*it)->d_show.getValue())
                 (*it)->draw(m_camera.get());
         }
 
-        m_camera->postDrawScene();
+//        m_camera->postDrawScene();
     }
 
 //    const std::vector<std::string> & getCameraKeys(){
