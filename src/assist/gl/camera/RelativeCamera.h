@@ -110,53 +110,6 @@ public:
 		m_position = computeCameraPose(m_lookAt);
 	}
 
-    virtual void preDrawScene() {
-        if (!m_initialized) resetCamera();
-
-        Quat ori = getOrientation();
-        Vector3 pos = getPosition();
-        Vec2i viewPort = getContext()->getViewPort();
-
-
-        Vector3 Y = ori.rotate(Vector3(0, 1, 0));
-        Vector3 Z = ori.rotate(Vector3(0, 0, -1));
-
-        Vector3 camera_lookAt = pos + Z;
-
-        glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
-        glLoadIdentity();               // Reset The Model View Matrix
-        gluLookAt(pos[0], pos[1], pos[2],
-                  camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
-                  Y[0], Y[1], Y[2]);
-
-//        GLint viewport[4];
-//        glGetIntegerv(GL_VIEWPORT, viewport);
-//        unsigned width = viewPort[0];
-//        unsigned height = viewPort[1];
-
-        glViewport(0, 0, viewPort[0],viewPort[1]);
-        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
-        glLoadIdentity();                // Reset The Projection Matrix
-        gluPerspective(getFovy(), (GLdouble) viewPort[0] / (GLdouble) viewPort[1],0.001 * getContext()->getSimulationSize(),
-                       100.0 * getContext()->getSimulationSize());
-    }
-
-    void postDrawScene() {}
-
-//    virtual void resetCamera() {
-//        m_position = Vector3(m_simulation_bbox.minBBoxPtr()[0] + m_simulation_bbox.maxBBoxPtr()[0],
-//                             m_simulation_bbox.minBBoxPtr()[1] + m_simulation_bbox.maxBBoxPtr()[1],
-//                             m_simulation_bbox.minBBoxPtr()[2] + m_simulation_bbox.maxBBoxPtr()[2]) * 0.5f  ;
-//        m_position[2] = m_simulation_bbox.maxBBoxPtr()[2];
-
-//        m_distance = m_simulation_bbox.norm() * 0.5;
-//		m_distanceSet = true;
-
-
-//		m_orientation = Quat::identity();
-//		m_lookAt = computeLookAt();
-//	}
-
     virtual void resetCamera() override {
         auto bbox = getContext()->getBBox();
 

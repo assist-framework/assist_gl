@@ -1,5 +1,8 @@
 #pragma once
 
+#include <GL/glew.h>
+#include <GL/gl.h>
+
 #include <assist/core/type/Vec.h>
 #include <assist/core/type/Quat.h>
 #include <assist/core/type/Vec.h>
@@ -20,13 +23,11 @@ public:
 
     virtual ~BaseCamera() = default;
 
-    void computeBBox(assist::gl::BoundingBox &) override {}
+    virtual void drawScene(const Vec2i & viewPort, double simu_size);
 
     void draw(BaseCamera *) override {}
 
-    virtual void preDrawScene() = 0;
-
-    virtual void postDrawScene() = 0;
+    void computeBBox(assist::gl::BoundingBox &) override {}
 
     virtual Quat getOrientation() const = 0;
 
@@ -60,8 +61,20 @@ public:
 
     GLContext * getContext() { return m_context; }
 
+    double * getModelViewMatrix() { return m_viewmatrix; }
+
+    double * getProjectionMatrix() { return m_projmatrix; }
+
+    GLint * getViewPort() { return m_viewport; }
+
+    virtual double getFovy() const = 0;
+
 private:
     GLContext * m_context;
+
+    double m_viewmatrix[16];
+    double m_projmatrix[16];
+    GLint m_viewport[4];
 };
 
 class CameraContainer {

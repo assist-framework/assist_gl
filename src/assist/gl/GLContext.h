@@ -102,83 +102,15 @@ public:
     GLContext(assist::core::Context * ctx)
     : m_camera(NULL)
     , m_interaction(NULL)
-    , m_context(ctx) {
+    , m_context(ctx)
+    , m_show_axis(false) {
         setCamera(CameraFactory::createCamera(0));
 
         if (! InteractionFactory::getMap().empty())
             setInteraction(InteractionFactory::getMap().cbegin()->second->create());
-
-
     }
 
     const std::set<BaseVisualModel*> & getVisualModelFromContext() { return m_models; }
-
-    void drawLights() {
-        glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
-
-        // Set light model
-        glLightModelfv(GL_LIGHT_MODEL_LOCAL_VIEWER, m_scene_lights.m_lmodel_local);
-        glLightModelfv(GL_LIGHT_MODEL_TWO_SIDE, m_scene_lights.m_lmodel_twoside);
-        glLightModelfv(GL_LIGHT_MODEL_AMBIENT, m_scene_lights.m_lmodel_ambient);
-
-        for (unsigned i=0;i<8;i++) {
-            if (! m_scene_lights.getLights(i).use) continue;
-
-            auto light = m_scene_lights.getLights(i).lightnum;
-            auto & specular = m_scene_lights.getLights(i).specular;
-            auto & ambientLight = m_scene_lights.getLights(i).ambientLight;
-            auto & diffuseLight = m_scene_lights.getLights(i).diffuseLight;
-            auto & lightPosition = m_scene_lights.getLights(i).lightPosition;
-            auto & draw = m_scene_lights.getLights(i).draw;
-
-    //         Setup 'light 0'
-            glLightfv(light, GL_AMBIENT, ambientLight);
-            glLightfv(light, GL_DIFFUSE, diffuseLight);
-            glLightfv(light, GL_SPECULAR, specular);
-            glLightfv(light, GL_POSITION, lightPosition);
-
-            if (draw) {
-                GLUquadric*  qGL = gluNewQuadric();
-                double scale = 1.0;
-                glPushMatrix();
-                glTranslated(lightPosition[0], lightPosition[1], lightPosition[2]);
-                gluSphere(qGL, 1.0f*scale, 16, 16);
-                glPopMatrix();
-
-//                glPointSize(10);
-//                glBegin(GL_POINTS);
-//                glVertex3fv(lightPosition);
-//                glEnd();
-//                glPointSize(1);
-
-                gluDeleteQuadric(qGL);
-            }
-        }
-
-
-        // Enable color tracking
-        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-
-        // All materials hereafter have full specular reflectivity with a high shine
-
-
-//        glMaterialfv(GL_FRONT, GL_SPECULAR, m_specref);
-//        glMateriali(GL_FRONT, GL_SHININESS, 128);
-
-        glShadeModel(GL_SMOOTH);
-
-        glEnableClientState(GL_VERTEX_ARRAY);
-
-        glEnable(GL_NORMALIZE);
-        glEnable(GL_BLEND);
-        glEnable(GL_DEPTH_TEST);
-        glDepthMask(GL_TRUE);
-        glDepthFunc(GL_LEQUAL);
-
-        glEnable(GL_LIGHTING);
-        glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
-        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-    }
 
     BaseCamera::SPtr getCamera() {
         return m_camera;
@@ -315,23 +247,101 @@ public:
         glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
     }
 
+    bool getShowAxis() { return m_show_axis; }
+
+    void setShowAxis(bool s) { m_show_axis = s; }
+
     void draw() {
         if (! m_camera) return;
 
-        m_camera->preDrawScene();
+        m_camera->drawScene(getViewPort(), m_simulation_bbox.norm());
 
+        drawDebug();
         drawLights();
         for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
             if ((*it)->d_show.getValue())
                 (*it)->draw(m_camera.get());
         }
-
-//        m_camera->postDrawScene();
     }
 
 //    const std::vector<std::string> & getCameraKeys(){
 //        return m_camera_key;
 //    }
+
+
+    void drawLights() {
+        glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
+
+        // Set light model
+        glLightModelfv(GL_LIGHT_MODEL_LOCAL_VIEWER, m_scene_lights.m_lmodel_local);
+        glLightModelfv(GL_LIGHT_MODEL_TWO_SIDE, m_scene_lights.m_lmodel_twoside);
+        glLightModelfv(GL_LIGHT_MODEL_AMBIENT, m_scene_lights.m_lmodel_ambient);
+
+        for (unsigned i=0;i<8;i++) {
+            if (! m_scene_lights.getLights(i).use) continue;
+
+            auto light = m_scene_lights.getLights(i).lightnum;
+            auto & specular = m_scene_lights.getLights(i).specular;
+            auto & ambientLight = m_scene_lights.getLights(i).ambientLight;
+            auto & diffuseLight = m_scene_lights.getLights(i).diffuseLight;
+            auto & lightPosition = m_scene_lights.getLights(i).lightPosition;
+    //         Setup 'light 0'
+            glLightfv(light, GL_AMBIENT, ambientLight);
+            glLightfv(light, GL_DIFFUSE, diffuseLight);
+            glLightfv(light, GL_SPECULAR, specular);
+            glLightfv(light, GL_POSITION, lightPosition);
+        }
+
+        // Enable color tracking
+        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+
+        // All materials hereafter have full specular reflectivity with a high shine
+
+        glShadeModel(GL_SMOOTH);
+
+        glEnableClientState(GL_VERTEX_ARRAY);
+
+        glEnable(GL_NORMALIZE);
+        glEnable(GL_BLEND);
+        glEnable(GL_DEPTH_TEST);
+        glDepthMask(GL_TRUE);
+        glDepthFunc(GL_LEQUAL);
+
+        glEnable(GL_LIGHTING);
+        glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
+        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+    }
+
+
+    void drawDebug() {
+        GLUquadric*  qGL = gluNewQuadric();
+
+        for (unsigned i=0;i<8;i++) {
+            auto & draw = m_scene_lights.getLights(i).draw;
+            if (draw) {
+                double scale = 1.0;
+
+                auto & lightPosition = m_scene_lights.getLights(i).lightPosition;
+
+                glPushMatrix();
+                glTranslated(lightPosition[0], lightPosition[1], lightPosition[2]);
+                gluSphere(qGL, 1.0f*scale, 16, 16);
+                glPopMatrix();
+            }
+        }
+
+        if (m_show_axis) {
+            glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
+            glPushMatrix();
+            glLoadIdentity();               // Reset The Model View Matrix
+
+            gluCylinder(qGL, 0, 1, 1, 16, 16);
+
+            glPopMatrix();
+        }
+
+        gluDeleteQuadric(qGL);
+    }
 
     double getSimulationSize() const { return m_simulation_bbox.norm(); }
 
@@ -373,6 +383,7 @@ private:
     assist::gl::BoundingBox m_simulation_bbox;
     Vec2i m_viewPort,m_screenSize;
     SceneLights m_scene_lights;
+    bool m_show_axis;
 
 };
 
