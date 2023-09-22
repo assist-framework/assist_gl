@@ -254,7 +254,7 @@ public:
     void draw() {
         if (! m_camera) return;
 
-        m_camera->drawScene(getViewPort(), m_simulation_bbox.norm());
+        m_camera->drawScene(getViewPort(), m_simulation_bbox);
 
         drawDebug();
         drawLights();

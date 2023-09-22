@@ -23,7 +23,7 @@ public:
 
     virtual ~BaseCamera() = default;
 
-    virtual void drawScene(const Vec2i & viewPort, double simu_size);
+    virtual void drawScene(const Vec2i & viewPort, const assist::gl::BoundingBox &simu_boox);
 
     void draw(BaseCamera *) override {}
 
@@ -38,6 +38,8 @@ public:
     virtual void setPosition(const Vector3 & _position) = 0;
 
     virtual void resetCamera() = 0;
+
+    virtual void update_gl_matrices(const Vec2i & viewPort, const BoundingBox &simu_boox) = 0;
 
     inline void set(const BaseCamera * cam) {
         if (cam == NULL) return;
@@ -67,9 +69,7 @@ public:
 
     GLint * getViewPort() { return m_viewport; }
 
-    virtual double getFovy() const = 0;
-
-private:
+protected:
     GLContext * m_context;
 
     double m_viewmatrix[16];
