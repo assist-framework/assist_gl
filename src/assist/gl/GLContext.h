@@ -99,10 +99,9 @@ public:
 class GLContext {
 public:
 
-    GLContext(assist::core::Context * ctx)
+    GLContext()
     : m_camera(NULL)
     , m_interaction(NULL)
-    , m_context(ctx)
     , m_show_axis(false) {
         setCamera(CameraFactory::createCamera(0));
 
@@ -208,7 +207,7 @@ public:
 //            } else m_models.insert(visuModelCont);
 //        }
 
-        for(auto it_task = m_context->getTasks().begin(); it_task!=m_context->getTasks().end(); ++it_task) {
+        for(auto it_task = core::Context::getRootContext()->getTasks().begin(); it_task!=core::Context::getRootContext()->getTasks().end(); ++it_task) {
             //Shouldn't we try to draw tasks as well ?
             BaseVisualModel* visuModelCont = (*it_task)->internalData().get<BaseVisualModel>();
             if (! visuModelCont) {
@@ -373,7 +372,6 @@ public:
 private:
     BaseCamera::SPtr m_camera;
     BaseInteraction::SPtr m_interaction;
-    assist::core::Context * m_context;
 
     std::set<BaseVisualModel*> m_models;
 

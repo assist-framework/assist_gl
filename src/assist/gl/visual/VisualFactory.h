@@ -23,11 +23,14 @@ public:
     class Creator : public BaseCreator {
     public:
 
+        Creator()
+        : m_cast(core::helper::CanCast::create(typeid(OBJECT))) {}
+
         bool canCreate(core::TaskNode::WPtr d) override {
             auto task = d.lock();
             if (!task) return false;
-            core::helper::CanCast::UPtr cast = core::helper::CanCast::create(task->getTypeInfo());
-            return cast->canCast(typeid(OBJECT));
+
+            return m_cast->canCast(task->getTypeInfo());
         }
 
         BaseVisualModel* create(core::BaseNode::WPtr t) override {
@@ -35,14 +38,16 @@ public:
             if (!task) return NULL;
 
             OBJECT * obj;
-            core::helper::CanCast::UPtr cast = core::helper::CanCast::create(task->getTypeInfo());
-            cast->doCast(task->getTypeInfo(),(void**) &obj,task.get());
+            m_cast->doCast(task->getTypeInfo(),(void**) &obj,task.get());
             if (!obj) return NULL;
 
             VISUAL_OBJECT * res = new VISUAL_OBJECT();
             res->initObject(t,obj);
             return res;
         }
+
+    private:
+        core::helper::CanCast::UPtr m_cast;
     };
 
     static VisualFactory * getFactory();
@@ -52,7 +57,6 @@ public:
 
         template<class OBJECT,class VISUAL_OBJECT>
         static RegisterClass add_gl() {
-
             getFactory()->m_creators.push_back(BaseCreator::SPtr(new Creator<OBJECT,VISUAL_OBJECT>()));
             return RegisterClass();
         }
