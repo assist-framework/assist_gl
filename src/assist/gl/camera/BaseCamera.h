@@ -77,7 +77,7 @@ protected:
     GLint m_viewport[4];
 };
 
-class CameraContainer {
+class CameraTaskNode : public core::TaskNode {
 public:
 
     virtual void setCameraNode(core::BaseNode::WPtr ) = 0;

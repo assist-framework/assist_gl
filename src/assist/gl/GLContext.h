@@ -107,9 +107,11 @@ public:
 
         if (! InteractionFactory::getMap().empty())
             setInteraction(InteractionFactory::getMap().cbegin()->second->create());
+
+        update();
     }
 
-    const std::set<BaseVisualModel*> & getVisualModelFromContext() { return m_models; }
+    const std::vector<BaseVisualModel*> & getVisualModelFromContext() { return m_models; }
 
     BaseCamera::SPtr getCamera() {
         return m_camera;
@@ -169,18 +171,20 @@ public:
             m_interaction->mouseMoveEvent(x,y);
     }
 
-//    BaseCamera::SPtr createCamera(unsigned id) {
-////        if (id < CameraFactory::getRegisteredKeys().size())
-////            return CameraFactory::createCamera(CameraFactory::getRegisteredKeys()[id]);
-////        auto it = m_avail_camera.begin();
-////        id -= CameraFactory::getRegisteredKeys().size();
-////        while (id>0) it++;
-////        return *it;
+    BaseCamera::SPtr createCamera(unsigned id) {
+//        if (id < CameraFactory::getRegisteredKeys().size())
+//            return CameraFactory::createCamera(CameraFactory::getRegisteredKeys()[id]);
+//        auto it = m_avail_camera.begin();
+//        id -= CameraFactory::getRegisteredKeys().size();
+//        while (id>0) it++;
+//        return *it;
 
-//        if (id<m_camera_creator.size())
-//            return m_camera_creator[id]();
-//        return NULL;
-//    }
+        if (id<m_camera_creator.size())
+            return m_camera_creator[id]();
+
+        return NULL;
+    }
+
 
 //    std::vector<std::string> getCameraAvalaible() {
 //        std::vector<std::string> res = CameraFactory::getRegisteredKeys();
@@ -194,8 +198,8 @@ public:
     void update() {
         m_models.clear();
 
-        if (m_camera)
-            m_models.insert(m_camera.get());
+//        if (m_camera)
+//            m_models.push_back(m_camera.get());
 
 //        for(auto it = m_context->getDatas().begin(); it!=m_context->getDatas().end(); ++it) {
 //            BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>();
@@ -213,9 +217,9 @@ public:
             if (! visuModelCont) {
                 if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create((*it_task))) {
                     (*it_task)->internalData().set<BaseVisualModel>(visuModel);
-                    m_models.insert(visuModel);
+                    m_models.push_back(visuModel);
                 }
-            } else m_models.insert(visuModelCont);
+            } else m_models.push_back(visuModelCont);
 
 //            for (auto it=(*it_task)->getOutputData().cbegin();it!=(*it_task)->getOutputData().cend();it++) {
 //                BaseVisualModel* visuModelCont = (*it)->internalData().get<BaseVisualModel>();
@@ -227,6 +231,21 @@ public:
 //                } else m_models.insert(visuModelCont);
 //            }
         }
+
+        m_camera_key.clear();
+        m_camera_creator.clear();
+        for (unsigned it=0;it<CameraFactory::getCameraKeys().size();it++) {
+            m_camera_key.push_back(CameraFactory::getCameraKeys()[it]);
+            m_camera_creator.push_back([it](){ return CameraFactory::createCamera(it); });
+        }
+
+        for(auto it_task = core::Context::getRootContext()->getTasks().cbegin(); it_task!=core::Context::getRootContext()->getTasks().cend(); ++it_task) {
+            if (auto task_camera = std::dynamic_pointer_cast<gl::CameraTaskNode>(*it_task)) {
+                m_camera_key.push_back(task_camera->getName());
+                m_camera_creator.push_back([task_camera]{ return task_camera->getCamera(); });
+            }
+        }
+
 
         computeBBox();
     }
@@ -263,10 +282,9 @@ public:
         }
     }
 
-//    const std::vector<std::string> & getCameraKeys(){
-//        return m_camera_key;
-//    }
-
+    const std::vector<std::string> & getCameraKeys(){
+        return m_camera_key;
+    }
 
     void drawLights() {
         glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
@@ -373,10 +391,10 @@ private:
     BaseCamera::SPtr m_camera;
     BaseInteraction::SPtr m_interaction;
 
-    std::set<BaseVisualModel*> m_models;
+    std::vector<BaseVisualModel*> m_models;
 
-//    std::vector<std::string> m_camera_key;
-//    std::vector<std::function<BaseCamera::SPtr()>> m_camera_creator;
+    std::vector<std::string> m_camera_key;
+    std::vector<std::function<BaseCamera::SPtr()>> m_camera_creator;
 
     assist::gl::BoundingBox m_simulation_bbox;
     Vec2i m_viewPort,m_screenSize;
