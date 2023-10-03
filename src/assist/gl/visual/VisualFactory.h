@@ -37,8 +37,8 @@ public:
             auto task = t.lock();
             if (!task) return NULL;
 
-            OBJECT * obj;
-            m_cast->doCast(task->getTypeInfo(),(void**) &obj,task.get());
+            OBJECT * obj = dynamic_cast<OBJECT*>(task.get());
+            //m_cast->doCast(task->getTypeInfo(),(void**) &obj,task.get());
             if (!obj) return NULL;
 
             VISUAL_OBJECT * res = new VISUAL_OBJECT();
