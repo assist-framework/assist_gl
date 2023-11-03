@@ -242,7 +242,7 @@ public:
         for(auto it_task = core::Context::getRootContext()->getTasks().cbegin(); it_task!=core::Context::getRootContext()->getTasks().cend(); ++it_task) {
             if (auto task_camera = std::dynamic_pointer_cast<gl::CameraTaskNode>(*it_task)) {
                 m_camera_key.push_back(task_camera->getName());
-                m_camera_creator.push_back([task_camera]{ return task_camera->getCamera(); });
+                m_camera_creator.push_back([task_camera]{ return task_camera->createCamera(); });
             }
         }
 

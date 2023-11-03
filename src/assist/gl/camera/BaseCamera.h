@@ -84,6 +84,8 @@ public:
 
     virtual BaseCamera::SPtr getCamera() = 0;
 
+    virtual BaseCamera::SPtr createCamera() = 0;
+
 };
 
 }
