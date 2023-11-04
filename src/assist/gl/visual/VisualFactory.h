@@ -66,8 +66,9 @@ public:
 
     static BaseVisualModel * create(core::TaskNode::WPtr d) {
         for (unsigned i=0;i<getFactory()->m_creators.size();i++) {
-            if (getFactory()->m_creators[i]->canCreate(d))
+            if (getFactory()->m_creators[i]->canCreate(d)) {
                 return getFactory()->m_creators[i]->create(d);
+            }
         }
 
         return NULL;
