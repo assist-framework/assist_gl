@@ -43,6 +43,7 @@ public:
 
             VISUAL_OBJECT * res = new VISUAL_OBJECT();
             res->initObject(t,obj);
+            res->init();
             return res;
         }
 
