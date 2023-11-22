@@ -142,6 +142,8 @@ public:
     }
 
     inline void mouseLeftPressed(int x, int y) {
+        m_selected_models.clear();
+
         if (m_interaction)
             m_interaction->mouseLeftPressed(x,y);
     }
@@ -387,11 +389,22 @@ public:
 
     SceneLights & getSceneLights() { return m_scene_lights; }
 
+    bool isSelected(BaseVisualModel* v) { return m_selected_models.find(v) != m_selected_models.cend(); }
+
+    void selectedModel(BaseVisualModel* v) { m_selected_models.insert(v); }
+
+    std::set<BaseVisualModel*> & getSelectedModel() { return m_selected_models; }
+
+    void fit_view_to_selection() {
+
+    }
+
 private:
     BaseCamera::SPtr m_camera;
     BaseInteraction::SPtr m_interaction;
 
     std::vector<BaseVisualModel*> m_models;
+    std::set<BaseVisualModel*> m_selected_models;
 
     std::vector<std::string> m_camera_key;
     std::vector<std::function<BaseCamera::SPtr()>> m_camera_creator;

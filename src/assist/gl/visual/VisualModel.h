@@ -28,6 +28,8 @@ public:
 
     virtual const std::string getClassName() = 0;
 
+    virtual const std::string getFullName() = 0;
+
     virtual void init() {}
 };
 
@@ -52,9 +54,16 @@ public:
 
     core::BaseNode::WPtr getNode() override { return m_node; }
 
+    const std::string getFullName() override { return getClassName() + ":" + getObjectName(); }
+
     const std::string getClassName() override {
-        if (m_object==NULL) return std::string("Unspecified name");
+        if (m_object==NULL) return std::string("Invalid");
         return m_object->getClassName();
+    }
+
+    const std::string getObjectName() {
+        if (m_object==NULL) return std::string("Invalid");
+        return m_object->getName();
     }
 
 protected:

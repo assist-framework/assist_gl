@@ -66,6 +66,8 @@ public:
 		m_camera_mode = 1;
 	}
 
+    const std::string getFullName() override { return getClassName() + ":" + getName(); }
+
     const std::string getClassName() override { return "AbsoluteCamera"; }
 
     void mouseRightPressed(int x, int y) override {
