@@ -85,8 +85,8 @@ void DrawTool::drawTriangleStrip(const std::vector<Vector3> &points, const std::
 
 void DrawTool::drawSphere( const Vec3d &center, float rad, const Vec4f & colour) {
     glPushMatrix();
-    const int subd1=32;
-    const int subd2=16;
+    const int subd1=8;
+    const int subd2=4;
     setMaterial(colour);
 
     gluQuadricDrawStyle(quadric, GLU_FILL);
