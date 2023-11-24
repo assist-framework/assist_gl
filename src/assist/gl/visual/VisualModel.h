@@ -44,11 +44,11 @@ public:
 
     virtual void draw(BaseCamera * c) { draw(getThis(),c); }
 
-    virtual void computeBBox(BaseCamera * c) { computeBBox(getThis(),c); }
-
     virtual void draw(OBJECT * ,BaseCamera * ) {}
 
-    virtual void computeBBox(OBJECT * , BaseCamera * ) {}
+    void computeBBox(assist::gl::BoundingBox & bbox) { computeBBox(getThis(),bbox); }
+
+    virtual void computeBBox(OBJECT * , assist::gl::BoundingBox & ) {}
 
     inline OBJECT * getThis() {  return m_object; }
 
