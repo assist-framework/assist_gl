@@ -277,10 +277,27 @@ public:
         m_camera->drawScene(getViewPort(), m_simulation_bbox);
 
         drawDebug();
+
         drawLights();
+
+        for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
+            if ((*it)->d_show.getValue())
+                (*it)->preDraw(m_camera.get());
+        }
+
         for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
             if ((*it)->d_show.getValue())
                 (*it)->draw(m_camera.get());
+        }
+
+        for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
+            if ((*it)->d_show.getValue())
+                (*it)->drawTransparent(m_camera.get());
+        }
+
+        for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
+            if ((*it)->d_show.getValue())
+                (*it)->posDraw(m_camera.get());
         }
     }
 
@@ -338,7 +355,7 @@ public:
         for (unsigned i=0;i<8;i++) {
             auto & draw = m_scene_lights.getLights(i).draw;
             if (draw) {
-                double scale = 1.0;
+                double scale = getSimulationSize()*0.1;
 
                 auto & lightPosition = m_scene_lights.getLights(i).lightPosition;
 

@@ -18,17 +18,21 @@ public:
     : d_show(initParams(&d_show, true, "show","Show the object"))
     {}
 
-    virtual void computeBBox(assist::gl::BoundingBox &) = 0;
-
-    virtual void draw(BaseCamera * c) = 0;
-
-//	virtual void setName(std::string name) { m_name = name;}
-
     virtual core::BaseNode::WPtr getNode() = 0;
 
     virtual const std::string getClassName() = 0;
 
     virtual const std::string getFullName() = 0;
+
+    virtual void computeBBox(assist::gl::BoundingBox &) {}
+
+    virtual void preDraw( gl::BaseCamera * /*cam*/) {}
+
+    virtual void draw(BaseCamera * /*c*/) {}
+
+    virtual void drawTransparent( gl::BaseCamera * /*cam*/) {}
+
+    virtual void posDraw( gl::BaseCamera * /*cam*/) {}
 
     virtual void init() {}
 };
@@ -41,14 +45,6 @@ public:
     VisualModel()
     : m_node(core::BaseNode::WPtr())
     , m_object(NULL) {}
-
-    virtual void draw(BaseCamera * c) { draw(getThis(),c); }
-
-    virtual void draw(OBJECT * ,BaseCamera * ) {}
-
-    void computeBBox(assist::gl::BoundingBox & bbox) { computeBBox(getThis(),bbox); }
-
-    virtual void computeBBox(OBJECT * , assist::gl::BoundingBox & ) {}
 
     inline OBJECT * getThis() {  return m_object; }
 
