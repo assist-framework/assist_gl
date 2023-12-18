@@ -111,7 +111,7 @@ public:
         update();
     }
 
-    const std::vector<BaseVisualModel*> & getVisualModelFromContext() { return m_models; }
+    const std::vector<BaseVisualModel::SPtr> & getVisualModelFromContext() { return m_models; }
 
     BaseCamera::SPtr getCamera() {
         return m_camera;
@@ -215,9 +215,9 @@ public:
 
         for(auto it_task = core::Context::getRootContext()->getTasks().begin(); it_task!=core::Context::getRootContext()->getTasks().end(); ++it_task) {
             //Shouldn't we try to draw tasks as well ?
-            BaseVisualModel* visuModelCont = (*it_task)->internalData().get<BaseVisualModel>();
+            BaseVisualModel::SPtr visuModelCont = (*it_task)->internalData().get<BaseVisualModel>().lock();
             if (! visuModelCont) {
-                if (BaseVisualModel* visuModel = assist::gl::VisualFactory::getFactory()->create((*it_task))) {
+                if (std::shared_ptr<BaseVisualModel> visuModel = assist::gl::VisualFactory::getFactory()->create((*it_task))) {
                     (*it_task)->internalData().set<BaseVisualModel>(visuModel);
                     m_models.push_back(visuModel);
                 }
@@ -406,11 +406,11 @@ public:
 
     SceneLights & getSceneLights() { return m_scene_lights; }
 
-    bool isSelected(BaseVisualModel* v) { return m_selected_models.find(v) != m_selected_models.cend(); }
+    bool isSelected(BaseVisualModel::SPtr v) { return m_selected_models.find(v) != m_selected_models.cend(); }
 
-    void selectedModel(BaseVisualModel* v) { m_selected_models.insert(v); }
+    void selectedModel(BaseVisualModel::SPtr v) { m_selected_models.insert(v); }
 
-    std::set<BaseVisualModel*> & getSelectedModel() { return m_selected_models; }
+    std::set<BaseVisualModel::SPtr> & getSelectedModel() { return m_selected_models; }
 
     void fit_view_to_selection() {
 
@@ -420,8 +420,8 @@ private:
     BaseCamera::SPtr m_camera;
     BaseInteraction::SPtr m_interaction;
 
-    std::vector<BaseVisualModel*> m_models;
-    std::set<BaseVisualModel*> m_selected_models;
+    std::vector<BaseVisualModel::SPtr> m_models;
+    std::set<BaseVisualModel::SPtr> m_selected_models;
 
     std::vector<std::string> m_camera_key;
     std::vector<std::function<BaseCamera::SPtr()>> m_camera_creator;

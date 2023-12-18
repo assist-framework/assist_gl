@@ -16,7 +16,7 @@ public:
 
         virtual bool canCreate(core::TaskNode::WPtr ) = 0;
 
-        virtual BaseVisualModel * create(core::BaseNode::WPtr ) = 0;
+        virtual BaseVisualModel::SPtr create(core::BaseNode::WPtr ) = 0;
     };
 
     template<class OBJECT,class VISUAL_OBJECT>
@@ -33,7 +33,7 @@ public:
             return m_cast->canCast(task->getTypeInfo());
         }
 
-        BaseVisualModel* create(core::BaseNode::WPtr t) override {
+        BaseVisualModel::SPtr create(core::BaseNode::WPtr t) override {
             auto task = t.lock();
             if (!task) return NULL;
 
@@ -44,7 +44,7 @@ public:
             VISUAL_OBJECT * res = new VISUAL_OBJECT();
             res->initObject(t,obj);
             res->init();
-            return res;
+            return BaseVisualModel::SPtr(res);
         }
 
     private:
@@ -65,7 +65,7 @@ public:
         operator int() { return 0; }
     };
 
-    static BaseVisualModel * create(core::TaskNode::WPtr d) {
+    static BaseVisualModel::SPtr create(core::TaskNode::WPtr d) {
         for (unsigned i=0;i<getFactory()->m_creators.size();i++) {
             if (getFactory()->m_creators[i]->canCreate(d)) {
                 return getFactory()->m_creators[i]->create(d);

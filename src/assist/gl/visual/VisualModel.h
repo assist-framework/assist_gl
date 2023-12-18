@@ -12,6 +12,8 @@ class BaseVisualModel : public assist::core::InternalDataContainer::InternalData
     friend class VisulFactory;
 public:
 
+    typedef std::shared_ptr<BaseVisualModel> SPtr;
+
     Params<bool> d_show;
 
     BaseVisualModel()
