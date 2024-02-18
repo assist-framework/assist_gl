@@ -319,20 +319,7 @@ public:
         glLightModelfv(GL_LIGHT_MODEL_AMBIENT, m_scene_lights.m_lmodel_ambient);
 //        glLightModelfv(GL_LIGHT_MODEL_SPECULAR_VECTOR_APPLE, m_scene_lights.m_specref);
 
-        for (unsigned i=0;i<8;i++) {
-            if (! m_scene_lights.getLights(i).use) continue;
 
-            auto light = m_scene_lights.getLights(i).lightnum;
-            auto & specular = m_scene_lights.getLights(i).specular;
-            auto & ambientLight = m_scene_lights.getLights(i).ambientLight;
-            auto & diffuseLight = m_scene_lights.getLights(i).diffuseLight;
-            auto & lightPosition = m_scene_lights.getLights(i).lightPosition;
-    //         Setup 'light 0'
-            glLightfv(light, GL_AMBIENT, ambientLight);
-            glLightfv(light, GL_DIFFUSE, diffuseLight);
-            glLightfv(light, GL_SPECULAR, specular);
-            glLightfv(light, GL_POSITION, lightPosition);
-        }
 
         // Enable color tracking
         glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
@@ -352,6 +339,22 @@ public:
         glEnable(GL_LIGHTING);
         glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+
+
+        for (unsigned i=0;i<8;i++) {
+            if (! m_scene_lights.getLights(i).use) continue;
+
+            auto light = m_scene_lights.getLights(i).lightnum;
+            auto & specular = m_scene_lights.getLights(i).specular;
+            auto & ambientLight = m_scene_lights.getLights(i).ambientLight;
+            auto & diffuseLight = m_scene_lights.getLights(i).diffuseLight;
+            auto & lightPosition = m_scene_lights.getLights(i).lightPosition;
+    //         Setup 'light 0'
+            glLightfv(light, GL_AMBIENT, ambientLight);
+            glLightfv(light, GL_DIFFUSE, diffuseLight);
+            glLightfv(light, GL_SPECULAR, specular);
+            glLightfv(light, GL_POSITION, lightPosition);
+        }
     }
 
 
