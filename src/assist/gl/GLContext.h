@@ -67,13 +67,13 @@ public:
         m_lmodel_ambient[2] = 0.0f;
         m_lmodel_ambient[3] = 1.0f;
 
-        m_lmodel_twoside[0] = GL_FALSE;
-        m_lmodel_local[0] = GL_FALSE;
+//        m_lmodel_twoside[0] = GL_FALSE;
+//        m_lmodel_local[0] = GL_FALSE;
 
-        m_specref[0] = 1.0f;
-        m_specref[1] = 1.0f;
-        m_specref[2] = 1.0f;
-        m_specref[3] = 1.0f;
+//        m_specref[0] = 1.0f;
+//        m_specref[1] = 1.0f;
+//        m_specref[2] = 1.0f;
+//        m_specref[3] = 1.0f;
     }
 
     LighParams & getLights(unsigned i) { return m_lights[i]; }
@@ -89,9 +89,9 @@ public:
 
     LighParams m_lights[8];
     GLfloat	m_lmodel_ambient[4];
-    GLfloat	m_lmodel_twoside[1];
-    GLfloat	m_lmodel_local[1];
-    GLfloat	m_specref[4];
+//    GLfloat	m_lmodel_twoside[1];
+//    GLfloat	m_lmodel_local[1];
+//    GLfloat	m_specref[4];
 };
 
 
@@ -102,7 +102,8 @@ public:
     GLContext()
     : m_camera(NULL)
     , m_interaction(NULL)
-    , m_show_axis(false) {
+    , m_show_axis(false)
+    , m_show_bbox(false) {
         setCamera(CameraFactory::createCamera(0));
 
         if (! InteractionFactory::getMap().empty())
@@ -271,6 +272,10 @@ public:
 
     void setShowAxis(bool s) { m_show_axis = s; }
 
+    bool getShowBBox() { return m_show_bbox; }
+
+    void setShowBBox(bool s) { m_show_bbox = s; }
+
     void draw() {
         if (! m_camera) return;
 
@@ -306,12 +311,13 @@ public:
     }
 
     void drawLights() {
-        glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
+//        glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
 
         // Set light model
-        glLightModelfv(GL_LIGHT_MODEL_LOCAL_VIEWER, m_scene_lights.m_lmodel_local);
-        glLightModelfv(GL_LIGHT_MODEL_TWO_SIDE, m_scene_lights.m_lmodel_twoside);
+//        glLightModelfv(GL_LIGHT_MODEL_LOCAL_VIEWER, m_scene_lights.m_lmodel_local);
+//        glLightModelfv(GL_LIGHT_MODEL_TWO_SIDE, m_scene_lights.m_lmodel_twoside);
         glLightModelfv(GL_LIGHT_MODEL_AMBIENT, m_scene_lights.m_lmodel_ambient);
+//        glLightModelfv(GL_LIGHT_MODEL_SPECULAR_VECTOR_APPLE, m_scene_lights.m_specref);
 
         for (unsigned i=0;i<8;i++) {
             if (! m_scene_lights.getLights(i).use) continue;
@@ -350,33 +356,95 @@ public:
 
 
     void drawDebug() {
-        GLUquadric*  qGL = gluNewQuadric();
 
+        glDisable(GL_LIGHTING);
         for (unsigned i=0;i<8;i++) {
-            auto & draw = m_scene_lights.getLights(i).draw;
-            if (draw) {
-                double scale = getSimulationSize()*0.1;
-
-                auto & lightPosition = m_scene_lights.getLights(i).lightPosition;
-
-                glPushMatrix();
-                glTranslated(lightPosition[0], lightPosition[1], lightPosition[2]);
-                gluSphere(qGL, 1.0f*scale, 16, 16);
-                glPopMatrix();
+            if (m_scene_lights.getLights(i).draw) {
+                glPointSize(10.0);
+                glColor4f(1.0f,0.0f,0.0f,1.0f);
+                glBegin(GL_POINTS);
+                glVertex3fv(m_scene_lights.getLights(i).lightPosition);
+                glEnd();
             }
         }
 
         if (m_show_axis) {
-            glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
-            glPushMatrix();
-            glLoadIdentity();               // Reset The Model View Matrix
+            Vector3 center(0,0,0);
+            Vector3 x(1,0,0);
+            Vector3 y(0,1,0);
+            Vector3 z(0,0,1);
 
-            gluCylinder(qGL, 0, 1, 1, 16, 16);
+            glLineWidth(4);
+            glBegin(GL_LINES);
 
-            glPopMatrix();
+            glColor4f(1.0f,0.0f,0.0f,1.0f);
+            glVertex3d(center[0],center[1],center[2]);
+            glVertex3d(x[0],x[1],x[2]);
+
+            glColor4f(0.0f,1.0f,0.0f,1.0f);
+            glVertex3d(center[0],center[1],center[2]);
+            glVertex3d(y[0],y[1],y[2]);
+
+            glColor4f(0.0f,0.0f,1.0f,1.0f);
+            glVertex3d(center[0],center[1],center[2]);
+            glVertex3d(z[0],z[1],z[2]);
+
+            glEnd();
         }
 
-        gluDeleteQuadric(qGL);
+
+        if (m_show_bbox) {
+            glColor4f(1.0f,1.0f,1.0f,1.0f);
+            glLineWidth(4);
+            glBegin(GL_LINES);
+
+            glColor4f(0.0f,0.0f,1.0f,1.0f);
+            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.minBBox()[2]);
+            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.maxBBox()[2]);
+
+            glColor4f(0.0f,1.0f,0.0f,1.0f);
+            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.minBBox()[2]);
+            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.minBBox()[2]);
+
+            glColor4f(1.0f,0.0f,0.0f,1.0f);
+            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.minBBox()[2]);
+            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.minBBox()[2]);
+
+
+            glColor4f(1.0f,1.0f,1.0f,1.0f);
+            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.maxBBox()[2]);
+            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.minBBox()[2]);
+
+            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.minBBox()[2]);
+            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.maxBBox()[2]);
+
+            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.maxBBox()[2]);
+            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.minBBox()[2]);
+
+
+            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.maxBBox()[2]);
+            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.maxBBox()[2]);
+
+
+            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.maxBBox()[2]);
+            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.maxBBox()[2]);
+
+            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.minBBox()[2]);
+            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.minBBox()[2]);
+
+
+            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.minBBox()[2]);
+            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.minBBox()[2]);
+
+            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.maxBBox()[2]);
+            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.maxBBox()[2]);
+
+            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.maxBBox()[2]);
+            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.maxBBox()[2]);
+
+
+            glEnd();
+        }
     }
 
     double getSimulationSize() const { return m_simulation_bbox.norm(); }
@@ -429,7 +497,7 @@ private:
     assist::gl::BoundingBox m_simulation_bbox;
     Vec2i m_viewPort,m_screenSize;
     SceneLights m_scene_lights;
-    bool m_show_axis;
+    bool m_show_axis,m_show_bbox;
 
 };
 
