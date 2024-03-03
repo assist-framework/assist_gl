@@ -216,7 +216,7 @@ public:
 
         for(auto it_task = core::Context::getRootContext()->getTasks().begin(); it_task!=core::Context::getRootContext()->getTasks().end(); ++it_task) {
             //Shouldn't we try to draw tasks as well ?
-            BaseVisualModel::SPtr visuModelCont = (*it_task)->internalData().get<BaseVisualModel>().lock();
+            BaseVisualModel::SPtr visuModelCont = (*it_task)->internalData().get<BaseVisualModel>();
             if (! visuModelCont) {
                 if (std::shared_ptr<BaseVisualModel> visuModel = assist::gl::VisualFactory::getFactory()->create((*it_task))) {
                     (*it_task)->internalData().set<BaseVisualModel>(visuModel);
