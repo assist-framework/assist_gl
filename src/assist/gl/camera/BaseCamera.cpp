@@ -3,6 +3,14 @@
 
 namespace assist::gl {
 
+BaseCamera::BaseCamera() {
+    GLContext::getGlContext()->registerCamera(this);
+}
+
+BaseCamera::~BaseCamera() {
+    GLContext::getGlContext()->unRegisterCamera(this);
+}
+
 void BaseCamera::drawScene(const Vec2i & viewPort, const BoundingBox &simu_boox) {
     update_gl_matrices(viewPort,simu_boox);
 

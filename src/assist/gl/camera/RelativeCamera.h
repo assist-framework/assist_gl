@@ -9,7 +9,7 @@
 
 namespace assist::gl {
 
-class RelativeCamera : public BaseCamera {
+class RelativeCamera : public BaseCamera, public core::ParametricObject {
 public:
 
     Params<double> d_fovy;
@@ -32,7 +32,7 @@ public:
 		return  _lookAt - Z * m_distance;
 	}
 
-    void mouseLeftPressed(int x, int y) override {
+    void mouseLeftPressed(int x, int y) {
         m_x = x;
         m_y = y;
 
@@ -42,7 +42,7 @@ public:
 		m_camera_mode = 1;
 	}
 
-    void mouseRightPressed(int x, int y) override {
+    void mouseRightPressed(int x, int y) {
         m_x = x;
         m_y = y;
 
@@ -52,17 +52,17 @@ public:
 		m_camera_mode = 2;
 	}
 
-    void mouseLeftReleased() override {
+    void mouseLeftReleased() {
         m_camera_mode = 0;
         m_lookAt = computeLookAt();
     }
 
-    void mouseRightReleased() override {
+    void mouseRightReleased() {
         m_camera_mode = 0;
         m_lookAt = computeLookAt();
     }
 
-    void wheelEvent(double delta,bool ctrlPressed) override {
+    void wheelEvent(double delta,bool ctrlPressed) {
 		m_camera_mode = 0;
 		if(!ctrlPressed)
 		{
@@ -74,11 +74,11 @@ public:
 		}
 	}
 
-    const std::string getFullName() override { return getClassName() + ":" + getName(); }
+//    const std::string getFullName() override { return getClassName() + ":" + getName(); }
 
-    const std::string getClassName() override { return "RelativeCamera"; }
+    const std::string getClassName() { return "RelativeCamera"; }
 
-    void mouseMoveEvent(int x, int y) override {
+    void mouseMoveEvent(int x, int y) {
         int dx = x-m_x;
         int dy = y-m_y;
 
@@ -98,7 +98,7 @@ public:
 	}
 
     void translateCamera(int dx, int dy) {
-        double simulation_size = getContext()->getSimulationSize();
+        double simulation_size = GLContext::getGlContext()->getSimulationSize();
         Vector3 X = m_orientation.rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
         Vector3 Y = m_orientation.rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
 
@@ -141,7 +141,7 @@ public:
     }
 
     virtual void resetCamera() override {
-        auto bbox = getContext()->getBBox();
+        const auto & bbox = GLContext::getGlContext()->getBBox();
 
         m_position = Vector3(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],
                              bbox.minBBoxPtr()[1] + bbox.maxBBoxPtr()[1],
@@ -150,7 +150,7 @@ public:
 
         m_orientation = Quat::identity();
 
-        m_distance = getContext()->getSimulationSize() * 0.5;
+        m_distance = GLContext::getGlContext()->getSimulationSize() * 0.5;
 
         m_initialized = true;
     }
@@ -174,7 +174,7 @@ public:
     }
 
     //no node associated to this camera
-    inline core::BaseNode::WPtr getNode() override { return core::BaseNode::WPtr();}
+//    inline core::BaseNode::WPtr getNode() override { return core::BaseNode::WPtr();}
 
 private:
     bool m_initialized;

@@ -9,8 +9,7 @@
 
 namespace assist::gl {
 
-class AbsoluteCamera : public BaseCamera
-{
+class AbsoluteCamera : public BaseCamera, public core::ParametricObject {
 public:
 
     Params<double> d_fovy;
@@ -26,7 +25,7 @@ public:
 	virtual ~AbsoluteCamera() = default;
 
 
-	void setCameraName(const std::string & n) { m_name = n; }
+//	void setCameraName(const std::string & n) { m_name = n; }
 
     void update_gl_matrices(const Vec2i & viewPort, const BoundingBox &simu_boox) override {
         const Quat & ori = getOrientation();
@@ -56,7 +55,7 @@ public:
         glGetIntegerv(GL_VIEWPORT,this->m_viewport);
     }
 
-    void mouseLeftPressed(int x, int y) override {
+    void mouseLeftPressed(int x, int y) {
         m_x = x;
         m_y = y;
 
@@ -66,11 +65,11 @@ public:
 		m_camera_mode = 1;
 	}
 
-    const std::string getFullName() override { return getClassName() + ":" + getName(); }
+//    const std::string getFullName() override { return getClassName() + ":" + getName(); }
 
-    const std::string getClassName() override { return "AbsoluteCamera"; }
+    const std::string getClassName() { return "AbsoluteCamera"; }
 
-    void mouseRightPressed(int x, int y) override {
+    void mouseRightPressed(int x, int y) {
         m_x = x;
         m_y = y;
 
@@ -80,15 +79,15 @@ public:
 		m_camera_mode = 2;
 	}
 
-    void mouseLeftReleased() override {
+    void mouseLeftReleased() {
         m_camera_mode = 0;
     }
 
-    void mouseRightReleased() override {
+    void mouseRightReleased() {
         m_camera_mode = 0;
     }
 
-    void wheelEvent(double delta,bool ctrlPressed) override {
+    void wheelEvent(double delta,bool ctrlPressed) {
 		m_camera_mode = 0;
 		if(!ctrlPressed)
         {
@@ -100,8 +99,7 @@ public:
         }
 	}
 
-	virtual void mouseMoveEvent(int x, int y) override
-	{
+    virtual void mouseMoveEvent(int x, int y) {
         int dx = x-m_x;
         int dy = y-m_y;
 
@@ -118,12 +116,12 @@ public:
 		d_orientation.setValue(m_clicked_orientation * qx * qy);
 		Vector3 newZ = d_orientation.getValue().rotate(Vector3(0, 0, 1));
 
-        double simulation_size = getContext()->getSimulationSize();
+        double simulation_size = GLContext::getGlContext()->getSimulationSize();
         d_position.setValue(m_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5);
 	}
 
     virtual void translateCamera(int dx, int dy) {
-        double simulation_size = getContext()->getSimulationSize();
+        double simulation_size = GLContext::getGlContext()->getSimulationSize();
 
         Vector3 X = d_orientation.getValue().rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
         Vector3 Y = d_orientation.getValue().rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
@@ -132,7 +130,7 @@ public:
 	}
 
     virtual void zoomCamera(int dy) {
-        double simulation_size = getContext()->getSimulationSize();
+        double simulation_size = GLContext::getGlContext()->getSimulationSize();
 
         Vector3 Z = d_orientation.getValue().rotate(Vector3(0, 0, -1));
 
@@ -140,7 +138,7 @@ public:
 	}
 
     virtual void resetCamera() override {
-        auto bbox = getContext()->getBBox();
+        auto bbox = GLContext::getGlContext()->getBBox();
 
         auto & pos = d_position.beginEdit();
         pos = Vector3(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],
@@ -172,7 +170,7 @@ public:
     }
 
     //no node associated to this camera
-    inline core::BaseNode::WPtr getNode() override { return core::BaseNode::WPtr();}
+//    inline core::BaseNode::WPtr getNode() override { return core::BaseNode::WPtr();}
 
 private:
     int m_camera_mode;

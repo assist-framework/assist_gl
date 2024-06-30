@@ -12,22 +12,17 @@ namespace assist::gl {
 
 class GLContext;
 
-class BaseCamera : public BaseVisualModel {
+class BaseCamera {
 friend class GLContext;
 public:
 
     typedef std::shared_ptr<BaseCamera> SPtr;
 
-    BaseCamera()
-    {}
+    BaseCamera();
 
-    virtual ~BaseCamera() = default;
+    virtual ~BaseCamera();
 
     virtual void drawScene(const Vec2i & viewPort, const assist::gl::BoundingBox &simu_boox);
-
-    void draw(BaseCamera *) override {}
-
-    void computeBBox(assist::gl::BoundingBox &) override {}
 
     virtual Quat getOrientation() const = 0;
 
@@ -47,45 +42,45 @@ public:
         setOrientation(cam->getOrientation());
     }
 
-    virtual void mouseLeftPressed(int /*x*/, int /*y*/) {}
+//    virtual void mouseLeftPressed(int /*x*/, int /*y*/) {}
 
-    virtual void mouseRightPressed(int /*x*/, int /*y*/) {}
+//    virtual void mouseRightPressed(int /*x*/, int /*y*/) {}
 
-    virtual void mouseLeftReleased() {}
+//    virtual void mouseLeftReleased() {}
 
-    virtual void mouseRightReleased() {}
+//    virtual void mouseRightReleased() {}
 
-    virtual void mouseMoveEvent(int /*x*/, int /*y*/) {}
+//    virtual void mouseMoveEvent(int /*x*/, int /*y*/) {}
 
-    virtual void wheelEvent(double /*delta*/,bool /*ctrlPressed*/) {}
+//    virtual void wheelEvent(double /*delta*/,bool /*ctrlPressed*/) {}
 
-    void setContext(GLContext * c) { m_context = c; }
+//    void setContext(GLContext * c) { m_context = c; }
 
-    GLContext * getContext() { return m_context; }
+//    GLContext * getContext() { return m_context; }
 
     double * getModelViewMatrix() { return m_viewmatrix; }
 
     double * getProjectionMatrix() { return m_projmatrix; }
 
-    GLint * getViewPort() { return m_viewport; }
+//    GLint * getViewPort() { return m_viewport; }
 
 protected:
-    GLContext * m_context;
+//    GLContext * m_context;
 
     double m_viewmatrix[16];
     double m_projmatrix[16];
     GLint m_viewport[4];
 };
 
-class CameraTaskNode : public core::TaskNode {
-public:
+//class CameraTaskNode : public core::TaskNode {
+//public:
 
-    virtual void setCameraNode(core::BaseNode::WPtr ) = 0;
+//    virtual void setCameraNode(core::BaseNode::WPtr ) = 0;
 
-    virtual BaseCamera::SPtr getCamera() = 0;
+//    virtual BaseCamera::SPtr getCamera() = 0;
 
-    virtual BaseCamera::SPtr createCamera() = 0;
+//    virtual BaseCamera::SPtr createCamera() = 0;
 
-};
+//};
 
 }

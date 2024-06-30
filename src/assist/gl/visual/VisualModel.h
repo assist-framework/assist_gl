@@ -6,13 +6,19 @@
 
 namespace assist::gl {
 
-class BaseCamera;
+//class BaseCamera;
+
+class DisplayFlag : public core::InternalDataContainer::InternalData {
+public:
+
+};
 
 class BaseVisualModel : public assist::core::InternalDataContainer::InternalDataWithParams {
     friend class VisulFactory;
 public:
 
     typedef std::shared_ptr<BaseVisualModel> SPtr;
+    typedef std::weak_ptr<BaseVisualModel> WPtr;
 
     Params<bool> d_show;
 
@@ -28,13 +34,13 @@ public:
 
     virtual void computeBBox(assist::gl::BoundingBox &) {}
 
-    virtual void preDraw( gl::BaseCamera * /*cam*/) {}
+    virtual void preDraw(DisplayFlag * /*cam*/) {}
 
-    virtual void draw(BaseCamera * /*c*/) {}
+    virtual void draw(DisplayFlag * /*c*/) {}
 
-    virtual void drawTransparent( gl::BaseCamera * /*cam*/) {}
+    virtual void drawTransparent(DisplayFlag * /*cam*/) {}
 
-    virtual void posDraw( gl::BaseCamera * /*cam*/) {}
+    virtual void posDraw(DisplayFlag * /*cam*/) {}
 
     virtual void init() {}
 };
