@@ -8,14 +8,15 @@ namespace assist::gl {
 
 //class BaseCamera;
 
-class DisplayFlag : public core::InternalDataContainer::InternalData {
-public:
-
-};
-
 class BaseVisualModel : public assist::core::InternalDataContainer::InternalDataWithParams {
     friend class VisulFactory;
 public:
+
+    class DisplayFlag : public core::InternalDataContainer::InternalData {
+    public:
+
+    };
+
 
     typedef std::shared_ptr<BaseVisualModel> SPtr;
     typedef std::weak_ptr<BaseVisualModel> WPtr;

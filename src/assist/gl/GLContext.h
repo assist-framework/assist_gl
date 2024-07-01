@@ -267,7 +267,7 @@ public:
 
 //    void setShowBBox(bool s) { m_show_bbox = s; }
 
-    void draw(DisplayFlag * flag) {
+    void draw(BaseVisualModel::DisplayFlag * flag) {
 //        if (! m_camera) return;
 
 //        m_camera->drawScene(getViewPort(), m_simulation_bbox);
@@ -481,6 +481,8 @@ public:
     }
 
     SceneLights & getSceneLights() { return m_scene_lights; }
+
+    const std::set<BaseCamera*> & getAvailCamera() { return m_avail_camera; }
 
 //    bool isSelected(BaseVisualModel::SPtr v) { return m_selected_models.find(v) != m_selected_models.cend(); }
 

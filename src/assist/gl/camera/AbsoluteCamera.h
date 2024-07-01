@@ -25,6 +25,10 @@ public:
 	virtual ~AbsoluteCamera() = default;
 
 
+    std::string getClassName() const override {
+        return "AbsoluteCamera";
+    }
+
 //	void setCameraName(const std::string & n) { m_name = n; }
 
     void update_gl_matrices(const Vec2i & viewPort, const BoundingBox &simu_boox) override {
@@ -178,6 +182,7 @@ private:
     Quat    m_clicked_orientation;
 
     int m_x,m_y;
+
 };
 
 

@@ -17,10 +17,17 @@ friend class GLContext;
 public:
 
     typedef std::shared_ptr<BaseCamera> SPtr;
+    typedef std::weak_ptr<BaseCamera> WPtr;
 
     BaseCamera();
 
     virtual ~BaseCamera();
+
+    virtual std::string getClassName() const = 0;
+
+    std::string getName() const { return getClassName() + std::to_string(getId()); }
+
+    size_t getId() const { return (size_t) this; }
 
     virtual void drawScene(const Vec2i & viewPort, const assist::gl::BoundingBox &simu_boox);
 

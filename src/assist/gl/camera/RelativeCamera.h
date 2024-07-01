@@ -20,6 +20,10 @@ public:
 
 	virtual ~RelativeCamera() = default;
 
+    std::string getClassName() const override {
+        return "RelativeCamera";
+    }
+
 	Vector3 computeLookAt()
 	{
 		Vector3 Z = m_orientation.rotate(Vector3(0, 0, -1));
