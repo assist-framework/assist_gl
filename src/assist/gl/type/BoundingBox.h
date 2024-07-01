@@ -92,6 +92,10 @@ public:
         return Vector3(m_data+3);
     }
 
+    const Vector3 center() const {
+        return (minBBox()+maxBBox())*0.5;
+    }
+
     /// Read from an input stream
     friend std::istream& operator >> ( std::istream& in, BoundingBox & v )
     {

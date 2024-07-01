@@ -29,9 +29,21 @@ public:
         return "AbsoluteCamera";
     }
 
-//	void setCameraName(const std::string & n) { m_name = n; }
 
-    void update_gl_matrices(const Vec2i & viewPort, const BoundingBox &simu_boox) override {
+//    const std::string getFullName() override { return getClassName() + ":" + getName(); }
+
+    const std::string getClassName() { return "AbsoluteCamera"; }
+
+
+    void setCamera(unsigned w,unsigned h) override {
+//        GLint viewport[4];
+//        glGetIntegerv(GL_VIEWPORT,viewport);
+        gluPerspective(getFovy(),
+                       (GLdouble) w / (GLdouble) h,
+                       0.001 * GLContext::getGlContext()->getSimulationSize(),
+                       100.0 * GLContext::getGlContext()->getSimulationSize());
+
+
         const Quat & ori = getOrientation();
         const Vector3 & pos = getPosition();
 
@@ -40,24 +52,40 @@ public:
 
         Vector3 camera_lookAt = pos + Z;
 
-        glViewport(0, 0, viewPort[0],viewPort[1]);
-        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
-        glLoadIdentity();                // Reset The Projection Matrix
-        gluPerspective(getFovy(),
-                       (GLdouble) viewPort[0] / (GLdouble) viewPort[1],
-                       0.001 * simu_boox.norm(),
-                       100.0 * simu_boox.norm());
-
-        glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
-        glLoadIdentity();               // Reset The Model View Matrix
         gluLookAt(pos[0], pos[1], pos[2],
                   camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
                   Y[0], Y[1], Y[2]);
-
-        glGetDoublev(GL_MODELVIEW_MATRIX,this->m_viewmatrix);
-        glGetDoublev(GL_PROJECTION_MATRIX,this->m_projmatrix);
-        glGetIntegerv(GL_VIEWPORT,this->m_viewport);
     }
+
+//	void setCameraName(const std::string & n) { m_name = n; }
+
+//    void update_gl_matrices(const Vec2i & viewPort, const BoundingBox &simu_boox) override {
+//        const Quat & ori = getOrientation();
+//        const Vector3 & pos = getPosition();
+
+//        Vector3 Y = ori.rotate(Vector3(0, 1, 0));
+//        Vector3 Z = ori.rotate(Vector3(0, 0, -1));
+
+//        Vector3 camera_lookAt = pos + Z;
+
+//        glViewport(0, 0, viewPort[0],viewPort[1]);
+//        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
+//        glLoadIdentity();                // Reset The Projection Matrix
+//        gluPerspective(getFovy(),
+//                       (GLdouble) viewPort[0] / (GLdouble) viewPort[1],
+//                       0.001 * simu_boox.norm(),
+//                       100.0 * simu_boox.norm());
+
+//        glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
+//        glLoadIdentity();               // Reset The Model View Matrix
+//        gluLookAt(pos[0], pos[1], pos[2],
+//                  camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
+//                  Y[0], Y[1], Y[2]);
+
+//        glGetDoublev(GL_MODELVIEW_MATRIX,this->m_viewmatrix);
+//        glGetDoublev(GL_PROJECTION_MATRIX,this->m_projmatrix);
+//        glGetIntegerv(GL_VIEWPORT,this->m_viewport);
+//    }
 
     void mouseLeftPressed(int x, int y) {
         m_x = x;
@@ -68,10 +96,6 @@ public:
 
 		m_camera_mode = 1;
 	}
-
-//    const std::string getFullName() override { return getClassName() + ":" + getName(); }
-
-    const std::string getClassName() { return "AbsoluteCamera"; }
 
     void mouseRightPressed(int x, int y) {
         m_x = x;
@@ -155,9 +179,9 @@ public:
         d_orientation.setValue(Quat::identity());
     }
 
-    virtual void setOrientation(const Quat & _orientation) { d_orientation.setValue(_orientation); }
+//    virtual void setOrientation(const Quat & _orientation) { d_orientation.setValue(_orientation); }
 
-    virtual void setPosition(const Vector3 & _position) { d_position.setValue(_position); }
+//    virtual void setPosition(const Vector3 & _position) { d_position.setValue(_position); }
 
     virtual Vector3 getPosition() const {return d_position.getValue();}
 

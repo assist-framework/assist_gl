@@ -16,12 +16,28 @@ public:
 
     RelativeCamera()
     : d_fovy(initParams(&d_fovy,40.00, "fovy", "fovy of camera"))
-    , m_initialized(false){}
+    , m_initialized(false){
+        resetCamera();
+    }
 
 	virtual ~RelativeCamera() = default;
 
     std::string getClassName() const override {
         return "RelativeCamera";
+    }
+
+    void setCamera(unsigned /*w*/,unsigned /*h*/) override {
+        const Quat & ori = getOrientation();
+        const Vector3 & pos = getPosition();
+
+        Vector3 Y = ori.rotate(Vector3(0, 1, 0));
+        Vector3 Z = ori.rotate(Vector3(0, 0, -1));
+
+        Vector3 camera_lookAt = pos + Z;
+
+        gluLookAt(pos[0], pos[1], pos[2],
+                  camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
+                  Y[0], Y[1], Y[2]);
     }
 
 	Vector3 computeLookAt()
@@ -116,33 +132,33 @@ public:
 		m_position = computeCameraPose(m_lookAt);
 	}
 
-    void update_gl_matrices(const Vec2i & viewPort, const BoundingBox &simu_boox) override {
-        const Quat & ori = getOrientation();
-        const Vector3 & pos = getPosition();
+//    void update_gl_matrices(const Vec2i & viewPort, const BoundingBox &simu_boox) override {
+//        const Quat & ori = getOrientation();
+//        const Vector3 & pos = getPosition();
 
-        Vector3 Y = ori.rotate(Vector3(0, 1, 0));
-        Vector3 Z = ori.rotate(Vector3(0, 0, -1));
+//        Vector3 Y = ori.rotate(Vector3(0, 1, 0));
+//        Vector3 Z = ori.rotate(Vector3(0, 0, -1));
 
-        Vector3 camera_lookAt = pos + Z;
+//        Vector3 camera_lookAt = pos + Z;
 
-        glViewport(0, 0, viewPort[0],viewPort[1]);
-        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
-        glLoadIdentity();                // Reset The Projection Matrix
-        gluPerspective(getFovy(),
-                       (GLdouble) viewPort[0] / (GLdouble) viewPort[1],
-                       0.001 * simu_boox.norm(),
-                       100.0 * simu_boox.norm());
+//        glViewport(0, 0, viewPort[0],viewPort[1]);
+//        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
+//        glLoadIdentity();                // Reset The Projection Matrix
+//        gluPerspective(getFovy(),
+//                       (GLdouble) viewPort[0] / (GLdouble) viewPort[1],
+//                       0.001 * simu_boox.norm(),
+//                       100.0 * simu_boox.norm());
 
-        glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
-        glLoadIdentity();               // Reset The Model View Matrix
-        gluLookAt(pos[0], pos[1], pos[2],
-                  camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
-                  Y[0], Y[1], Y[2]);
+//        glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
+//        glLoadIdentity();               // Reset The Model View Matrix
+//        gluLookAt(pos[0], pos[1], pos[2],
+//                  camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
+//                  Y[0], Y[1], Y[2]);
 
-        glGetDoublev(GL_MODELVIEW_MATRIX,m_viewmatrix);
-        glGetDoublev(GL_PROJECTION_MATRIX,m_projmatrix);
-        glGetIntegerv(GL_VIEWPORT,m_viewport);
-    }
+//        glGetDoublev(GL_MODELVIEW_MATRIX,m_viewmatrix);
+//        glGetDoublev(GL_PROJECTION_MATRIX,m_projmatrix);
+//        glGetIntegerv(GL_VIEWPORT,m_viewport);
+//    }
 
     virtual void resetCamera() override {
         const auto & bbox = GLContext::getGlContext()->getBBox();
@@ -159,9 +175,9 @@ public:
         m_initialized = true;
     }
 
-    virtual void setOrientation(const Quat & _orientation) { m_orientation = _orientation; }
+//    virtual void setOrientation(const Quat & _orientation) { m_orientation = _orientation; }
 
-    virtual void setPosition(const Vector3 & _position) { m_position = _position; }
+//    virtual void setPosition(const Vector3 & _position) { m_position = _position; }
 
     virtual Vector3 getPosition() const {return m_position;}
 

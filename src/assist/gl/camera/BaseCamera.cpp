@@ -11,17 +11,17 @@ BaseCamera::~BaseCamera() {
     GLContext::getGlContext()->unRegisterCamera(this);
 }
 
-void BaseCamera::drawScene(const Vec2i & viewPort, const BoundingBox &simu_boox) {
-    update_gl_matrices(viewPort,simu_boox);
+//void BaseCamera::drawScene(const Vec2i & viewPort, const BoundingBox &simu_boox) {
+//    update_gl_matrices(viewPort,simu_boox);
 
-    glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
-    glLoadIdentity();                // Reset The Projection Matrix
-    glMultMatrixd(m_projmatrix);
+//    glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
+//    glLoadIdentity();                // Reset The Projection Matrix
+//    glMultMatrixd(m_projmatrix);
 
-    glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
-    glLoadIdentity();               // Reset The Model View Matrix
-    glMultMatrixd(m_viewmatrix);
+//    glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
+//    glLoadIdentity();               // Reset The Model View Matrix
+//    glMultMatrixd(m_viewmatrix);
 
-}
+//}
 
 }

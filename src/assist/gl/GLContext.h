@@ -96,6 +96,7 @@ public:
 
 class GLContext : public core::InternalDataContainer::InternalData {
     friend class BaseCamera;
+    friend class GLContextUpdate;
 public:
 
     typedef std::shared_ptr<GLContext> SPtr;
@@ -363,99 +364,9 @@ public:
 
 //    void drawDebug() {
 
-//        glDisable(GL_LIGHTING);
-//        for (unsigned i=0;i<8;i++) {
-//            if (m_scene_lights.getLights(i).draw) {
-//                glPointSize(10.0);
-//                glColor4f(1.0f,0.0f,0.0f,1.0f);
-//                glBegin(GL_POINTS);
-//                glVertex3fv(m_scene_lights.getLights(i).lightPosition);
-//                glEnd();
-//            }
-//        }
-
-//        if (m_show_axis) {
-//            Vector3 center(0,0,0);
-//            Vector3 x(1,0,0);
-//            Vector3 y(0,1,0);
-//            Vector3 z(0,0,1);
-
-//            glLineWidth(4);
-//            glBegin(GL_LINES);
-
-//            glColor4f(1.0f,0.0f,0.0f,1.0f);
-//            glVertex3d(center[0],center[1],center[2]);
-//            glVertex3d(x[0],x[1],x[2]);
-
-//            glColor4f(0.0f,1.0f,0.0f,1.0f);
-//            glVertex3d(center[0],center[1],center[2]);
-//            glVertex3d(y[0],y[1],y[2]);
-
-//            glColor4f(0.0f,0.0f,1.0f,1.0f);
-//            glVertex3d(center[0],center[1],center[2]);
-//            glVertex3d(z[0],z[1],z[2]);
-
-//            glEnd();
-//        }
-
-
-//        if (m_show_bbox) {
-//            glColor4f(1.0f,1.0f,1.0f,1.0f);
-//            glLineWidth(4);
-//            glBegin(GL_LINES);
-
-//            glColor4f(0.0f,0.0f,1.0f,1.0f);
-//            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.minBBox()[2]);
-//            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.maxBBox()[2]);
-
-//            glColor4f(0.0f,1.0f,0.0f,1.0f);
-//            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.minBBox()[2]);
-//            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.minBBox()[2]);
-
-//            glColor4f(1.0f,0.0f,0.0f,1.0f);
-//            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.minBBox()[2]);
-//            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.minBBox()[2]);
-
-
-//            glColor4f(1.0f,1.0f,1.0f,1.0f);
-//            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.maxBBox()[2]);
-//            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.minBBox()[2]);
-
-//            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.minBBox()[2]);
-//            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.maxBBox()[2]);
-
-//            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.maxBBox()[2]);
-//            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.minBBox()[2]);
-
-
-//            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.maxBBox()[2]);
-//            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.maxBBox()[2]);
-
-
-//            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.maxBBox()[2]);
-//            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.maxBBox()[2]);
-
-//            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.minBBox()[2]);
-//            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.minBBox()[2]);
-
-
-//            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.minBBox()[2]);
-//            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.minBBox()[2]);
-
-//            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.maxBBox()[2]);
-//            glVertex3d(m_simulation_bbox.maxBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.maxBBox()[2]);
-
-//            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.minBBox()[1],m_simulation_bbox.maxBBox()[2]);
-//            glVertex3d(m_simulation_bbox.minBBox()[0],m_simulation_bbox.maxBBox()[1],m_simulation_bbox.maxBBox()[2]);
-
-
-//            glEnd();
-//        }
 //    }
 
     double getSimulationSize() const { return m_simulation_bbox.norm(); }
-
-    void clearBBox() { m_simulation_bbox.clear(); }
 
     inline assist::gl::BoundingBox & getBBox() { return m_simulation_bbox; }
 
@@ -467,18 +378,18 @@ public:
 
 //    virtual void setScreenSize(unsigned x,unsigned y) { m_screenSize = Vec2i(x,y); }
 
-    inline void computeBBox() {
-//        if (m_camera == NULL) return;
+//    inline void computeBBox() {
+////        if (m_camera == NULL) return;
 
-        m_simulation_bbox.clear();
-        for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
-            BaseVisualModel::SPtr model = (*it).lock();
-            if (! model) continue;
-//            if (! model->d_show.getValue()) continue;
+//        m_simulation_bbox.clear();
+//        for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
+//            BaseVisualModel::SPtr model = (*it).lock();
+//            if (! model) continue;
+////            if (! model->d_show.getValue()) continue;
 
-            model->computeBBox(m_simulation_bbox);
-        }
-    }
+//            model->computeBBox(m_simulation_bbox);
+//        }
+//    }
 
     SceneLights & getSceneLights() { return m_scene_lights; }
 
