@@ -9,7 +9,7 @@
 
 namespace assist::gl {
 
-class RelativeCamera : public BaseCamera, public core::ParametricObject {
+class RelativeCamera : public BaseCamera {
 public:
 
     Params<double> d_fovy;
