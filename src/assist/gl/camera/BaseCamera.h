@@ -31,9 +31,9 @@ public:
 
     virtual void setCamera(unsigned w,unsigned h) = 0;
 
-//    virtual Quat getOrientation() const = 0;
+    virtual Quat getOrientation() const = 0;
 
-//    virtual Vector3 getPosition() const = 0;
+    virtual Vector3 getPosition() const = 0;
 
 //    virtual void setOrientation(const Quat & _orientation) = 0;
 
