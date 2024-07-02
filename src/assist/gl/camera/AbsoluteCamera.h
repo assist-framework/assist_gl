@@ -9,7 +9,7 @@
 
 namespace assist::gl {
 
-class AbsoluteCamera : public BaseCamera {
+class AbsoluteCamera : public BaseCamera, public core::ParametricContainer {
 public:
 
     Params<double> d_fovy;
@@ -24,10 +24,9 @@ public:
 
 	virtual ~AbsoluteCamera() = default;
 
+    std::string getClassName() const override { return "AbsoluteCamera"; }
 
-    std::string getClassName() const override {
-        return "AbsoluteCamera";
-    }
+    const std::vector<std::shared_ptr<core::BaseParameter> > & getCameraParams() const override { return getParams(); }
 
 
 //    const std::string getFullName() override { return getClassName() + ":" + getName(); }

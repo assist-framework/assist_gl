@@ -12,7 +12,7 @@ namespace assist::gl {
 
 class GLContext;
 
-class BaseCamera : public core::ParametricContainer {
+class BaseCamera {
 friend class GLContext;
 public:
 
@@ -24,6 +24,8 @@ public:
     virtual ~BaseCamera();
 
     virtual std::string getClassName() const = 0;
+
+    virtual const std::vector<std::shared_ptr<core::BaseParameter> > & getCameraParams() const = 0;
 
     std::string getName() const { return getClassName() + std::to_string(getId()); }
 

@@ -9,7 +9,7 @@
 
 namespace assist::gl {
 
-class RelativeCamera : public BaseCamera {
+class RelativeCamera : public BaseCamera, public core::ParametricContainer {
 public:
 
     Params<double> d_fovy;
@@ -22,9 +22,9 @@ public:
 
 	virtual ~RelativeCamera() = default;
 
-    std::string getClassName() const override {
-        return "RelativeCamera";
-    }
+    std::string getClassName() const override { return "RelativeCamera"; }
+
+    const std::vector<std::shared_ptr<core::BaseParameter> > & getCameraParams() const override { return getParams(); }
 
     void renderCamera(unsigned /*w*/,unsigned /*h*/) override {
         const Quat & ori = getOrientation();
