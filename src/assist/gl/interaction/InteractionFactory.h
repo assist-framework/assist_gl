@@ -41,7 +41,7 @@ public:
         static RegisterClass add()
         {
             std::string typeName = core::helper::NameDecoder::decodeClassName(typeid(INTERACTION));
-            getFactory()->m_interaction_creator.push_back(&RegisterClass::create<INTERACTION>());
+            getFactory()->m_interaction_creator.push_back(&RegisterClass::create<INTERACTION>);
             getFactory()->m_registered_keys.push_back(typeName);
             return RegisterClass();
 		}
