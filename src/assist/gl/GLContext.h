@@ -395,6 +395,8 @@ public:
 
     const std::set<BaseCamera*> & getAvailCamera() { return m_avail_camera; }
 
+    const std::set<BaseInteraction*> & getAvailInteraction() { return m_avail_interaction; }
+
 //    bool isSelected(BaseVisualModel::SPtr v) { return m_selected_models.find(v) != m_selected_models.cend(); }
 
 //    void selectedModel(BaseVisualModel::SPtr v) { m_selected_models.insert(v); }
@@ -406,19 +408,12 @@ public:
 //    }
 
 private:
-//    BaseCamera::SPtr m_camera;
-//    BaseInteraction::SPtr m_interaction;
-
     std::vector<BaseVisualModel::WPtr> m_models;
     std::set<BaseCamera*> m_avail_camera;
-
-//    std::vector<std::string> m_camera_key;
-//    std::vector<std::function<BaseCamera::SPtr()>> m_camera_creator;
+    std::set<BaseInteraction*> m_avail_interaction;
 
     assist::gl::BoundingBox m_simulation_bbox;
-//    Vec2i m_viewPort,m_screenSize;
     SceneLights m_scene_lights;
-//    bool m_show_axis,m_show_bbox;
 
     void registerCamera(BaseCamera * c) {
         m_avail_camera.insert(c);

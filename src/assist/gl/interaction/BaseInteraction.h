@@ -21,6 +21,14 @@ public:
     BaseInteraction()
     {}
 
+    std::string getName() const { return getClassName() + std::to_string(getId()); }
+
+    virtual std::string getClassName() const = 0;
+
+    virtual const std::vector<std::shared_ptr<core::BaseParameter> > & getCameraParams() const = 0;
+
+    virtual size_t getId() const { return (size_t) this; }
+
     virtual ~BaseInteraction() {}
 
     virtual void mouseLeftPressed(int /*x*/, int /*y*/) {}
@@ -35,12 +43,12 @@ public:
 
     virtual void wheelEvent(double /*delta*/,bool /*ctrlPressed*/) {}
 
-    void setContext(GLContext * c) { m_context = c; }
+//    void setContext(GLContext * c) { m_context = c; }
 
-    GLContext * getContext() { return m_context; }
+//    GLContext * getContext() { return m_context; }
 
-private:
-    GLContext * m_context;
+//private:
+//    GLContext * m_context;
 };
 
 }
