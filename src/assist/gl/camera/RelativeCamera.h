@@ -26,7 +26,7 @@ public:
         return "RelativeCamera";
     }
 
-    void setCamera(unsigned /*w*/,unsigned /*h*/) override {
+    void renderCamera(unsigned /*w*/,unsigned /*h*/) override {
         const Quat & ori = getOrientation();
         const Vector3 & pos = getPosition();
 

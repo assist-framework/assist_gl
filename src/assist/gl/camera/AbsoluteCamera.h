@@ -35,7 +35,7 @@ public:
     const std::string getClassName() { return "AbsoluteCamera"; }
 
 
-    void setCamera(unsigned w,unsigned h) override {
+    void renderCamera(unsigned w,unsigned h) override {
 //        GLint viewport[4];
 //        glGetIntegerv(GL_VIEWPORT,viewport);
         gluPerspective(getFovy(),

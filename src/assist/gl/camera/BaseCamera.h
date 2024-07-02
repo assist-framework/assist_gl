@@ -29,7 +29,7 @@ public:
 
     virtual size_t getId() const { return (size_t) this; }
 
-    virtual void setCamera(unsigned w,unsigned h) = 0;
+    virtual void renderCamera(unsigned w,unsigned h) = 0;
 
     virtual Quat getOrientation() const = 0;
 
