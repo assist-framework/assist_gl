@@ -96,6 +96,7 @@ public:
 
 class GLContext : public core::InternalDataContainer::InternalData {
     friend class BaseCamera;
+    friend class BaseInteraction;
     friend class GLContextUpdate;
 public:
 
@@ -415,13 +416,13 @@ private:
     assist::gl::BoundingBox m_simulation_bbox;
     SceneLights m_scene_lights;
 
-    void registerCamera(BaseCamera * c) {
-        m_avail_camera.insert(c);
-    }
+//    void registerCamera(BaseCamera * c) {
+//        m_avail_camera.insert(c);
+//    }
 
-    void unRegisterCamera(BaseCamera * c) {
-        m_avail_camera.erase(c);
-    }
+//    void unRegisterCamera(BaseCamera * c) {
+//        m_avail_camera.erase(c);
+//    }
 };
 
 }

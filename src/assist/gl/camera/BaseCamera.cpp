@@ -4,11 +4,11 @@
 namespace assist::gl {
 
 BaseCamera::BaseCamera() {
-    GLContext::getGlContext()->registerCamera(this);
+    GLContext::getGlContext()->m_avail_camera.insert(this);
 }
 
 BaseCamera::~BaseCamera() {
-    GLContext::getGlContext()->unRegisterCamera(this);
+    GLContext::getGlContext()->m_avail_camera.erase(this);
 }
 
 //void BaseCamera::drawScene(const Vec2i & viewPort, const BoundingBox &simu_boox) {

@@ -18,8 +18,9 @@ public:
 
     typedef std::shared_ptr<BaseInteraction> SPtr;
 
-    BaseInteraction()
-    {}
+    BaseInteraction();
+
+    ~BaseInteraction();
 
     std::string getName() const { return getClassName() + std::to_string(getId()); }
 
@@ -28,8 +29,6 @@ public:
     virtual const std::vector<std::shared_ptr<core::BaseParameter> > & getCameraParams() const = 0;
 
     virtual size_t getId() const { return (size_t) this; }
-
-    virtual ~BaseInteraction() {}
 
     virtual void mouseLeftPressed(int /*x*/, int /*y*/) {}
 
