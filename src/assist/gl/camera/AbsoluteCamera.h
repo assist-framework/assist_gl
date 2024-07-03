@@ -20,7 +20,9 @@ public:
     : d_fovy(initParams(&d_fovy,40.00, "fovy", "fovy of camera"))
     , d_position(initParams(&d_position, "position", "fovy of camera"))
     , d_orientation(initParams(&d_orientation, "orientation", "fovy of camera"))
-    {}
+    {
+        resetCamera();
+    }
 
 	virtual ~AbsoluteCamera() = default;
 

@@ -26,7 +26,7 @@ public:
 
     virtual std::string getClassName() const = 0;
 
-    virtual const std::vector<std::shared_ptr<core::BaseParameter> > & getCameraParams() const = 0;
+    virtual const std::vector<std::shared_ptr<core::BaseParameter> > & getInteractionParams() const = 0;
 
     virtual size_t getId() const { return (size_t) this; }
 
