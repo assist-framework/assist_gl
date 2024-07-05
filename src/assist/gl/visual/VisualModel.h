@@ -41,7 +41,7 @@ public:
 
     virtual void drawTransparent(DisplayFlag * /*cam*/) {}
 
-    virtual void posDraw(DisplayFlag * /*cam*/) {}
+    virtual void postDraw(DisplayFlag * /*cam*/) {}
 
     virtual void init() {}
 };

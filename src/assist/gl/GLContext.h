@@ -307,7 +307,7 @@ public:
             if (! model) continue;
             if (! model->d_show.getValue()) continue;
 
-            model->posDraw(flag);
+            model->postDraw(flag);
         }
     }
 
