@@ -14,7 +14,6 @@ public:
 
     class DisplayFlag : public core::InternalDataContainer::InternalData {
     public:
-
     };
 
 

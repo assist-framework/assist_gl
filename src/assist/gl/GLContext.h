@@ -51,6 +51,8 @@ public:
         GLenum lightnum;
         bool use;
         bool draw;
+
+
     };
 
     SceneLights()
@@ -67,13 +69,15 @@ public:
         m_lmodel_ambient[2] = 0.0f;
         m_lmodel_ambient[3] = 1.0f;
 
-//        m_lmodel_twoside[0] = GL_FALSE;
-//        m_lmodel_local[0] = GL_FALSE;
+        m_lmodel_twoside[0] = GL_FALSE;
+        m_lmodel_local[0] = GL_FALSE;
 
-//        m_specref[0] = 1.0f;
-//        m_specref[1] = 1.0f;
-//        m_specref[2] = 1.0f;
-//        m_specref[3] = 1.0f;
+        m_specref[0] = 1.0f;
+        m_specref[1] = 1.0f;
+        m_specref[2] = 1.0f;
+        m_specref[3] = 1.0f;
+
+        m_GL_DEPTH_TEST = true;
     }
 
     LighParams & getLights(unsigned i) { return m_lights[i]; }
@@ -89,9 +93,20 @@ public:
 
     LighParams m_lights[8];
     GLfloat	m_lmodel_ambient[4];
-//    GLfloat	m_lmodel_twoside[1];
-//    GLfloat	m_lmodel_local[1];
-//    GLfloat	m_specref[4];
+    GLfloat	m_lmodel_twoside[1];
+    GLfloat	m_lmodel_local[1];
+    GLfloat	m_specref[4];
+
+    bool m_GL_CULL_FACE;
+    bool m_GL_NORMALIZE;
+    bool m_GL_BLEND;
+    bool m_GL_DEPTH_TEST;
+    bool m_GL_COLOR_MATERIAL;
+    bool m_GL_LINE_SMOOTH;
+    bool m_GL_MULTISAMPLE;
+    bool m_GL_LIGHT_MODEL_LOCAL_VIEWER;
+    bool m_GL_LIGHT_MODEL_TWO_SIDE;
+    bool m_GL_LIGHT_MODEL_AMBIENT;
 };
 
 class GLContext : public core::InternalDataContainer::InternalData {
@@ -113,21 +128,77 @@ public:
     void clear() {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glClearDepth(1.0);
-        glEnableClientState(GL_VERTEX_ARRAY);
+//        glEnableClientState(GL_VERTEX_ARRAY);
+    }
 
-        glEnable(GL_LIGHT0);
-        glEnable(GL_NORMALIZE);
-        glEnable(GL_BLEND);
-        glEnable(GL_DEPTH_TEST);
-        glDepthMask(GL_TRUE);
-        glDepthFunc(GL_LEQUAL);
-        glStencilFunc(GL_NOTEQUAL, 0x1, 0x1);
-        glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+
+
+    void activateGlOptions() {
+//        glEnable(GL_LIGHT0);
+//        glEnable(GL_LIGHT1);
+//        glEnable(GL_LIGHT2);
+//        glEnable(GL_LIGHT3);
+//        glEnable(GL_LIGHT4);
+//        glEnable(GL_LIGHT5);
+//        glEnable(GL_LIGHT6);
+
+        (m_scene_lights.m_GL_CULL_FACE) ? glEnable(GL_CULL_FACE) : glDisable(GL_CULL_FACE);
+        (m_scene_lights.m_GL_NORMALIZE) ? glEnable(GL_NORMALIZE) : glDisable(GL_NORMALIZE);
+        (m_scene_lights.m_GL_BLEND) ? glEnable(GL_BLEND) : glDisable(GL_BLEND);
+        (m_scene_lights.m_GL_DEPTH_TEST) ? glEnable(GL_DEPTH_TEST) : glDisable(GL_DEPTH_TEST);
+        (m_scene_lights.m_GL_COLOR_MATERIAL) ? glEnable(GL_COLOR_MATERIAL) : glDisable(GL_COLOR_MATERIAL);
+        (m_scene_lights.m_GL_LINE_SMOOTH) ? glEnable(GL_LINE_SMOOTH) : glDisable(GL_LINE_SMOOTH);
+        (m_scene_lights.m_GL_MULTISAMPLE) ? glEnable(GL_MULTISAMPLE) : glDisable(GL_MULTISAMPLE);
+
+
+//        glEnable(GL_DEPTH_TEST);
+//        glEnable(GL_COLOR_MATERIAL);
+//        glEnable(GL_LINE_SMOOTH);
+//        glEnable(GL_MULTISAMPLE);
+//        glEnable(GL_LIGHTING);
+
+//        glDepthMask(GL_TRUE);
+//        glDepthFunc(GL_LEQUAL);
+//        glStencilFunc(GL_NOTEQUAL, 0x1, 0x1);
+//        glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+
+        // Enable color tracking
+//        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
+
+        // All materials hereafter have full specular reflectivity with a high shine
+
+        glShadeModel(GL_SMOOTH);
+
+//        glEnableClientState(GL_VERTEX_ARRAY);
+        glEnableClientState(GL_VERTEX_ARRAY);
+        glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+        glEnableClientState(GL_NORMAL_ARRAY);
+        glEnableClientState(GL_INDEX_ARRAY);
+
+//        glEnable(GL_LIGHT0);
+//        glEnable(GL_NORMALIZE);
+//        glEnable(GL_BLEND);
+//        glEnable(GL_DEPTH_TEST);
+//        glDepthMask(GL_TRUE);
+//        glDepthFunc(GL_LEQUAL);
+
+//        glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
+        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+
+        // Set light model
+        (m_scene_lights.m_GL_LIGHT_MODEL_LOCAL_VIEWER) ? glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE) : glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_FALSE);
+        (m_scene_lights.m_GL_LIGHT_MODEL_TWO_SIDE) ? glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE) : glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
+        if (m_scene_lights.m_GL_LIGHT_MODEL_AMBIENT)
+            glLightModelfv(GL_LIGHT_MODEL_AMBIENT, m_scene_lights.m_lmodel_ambient);
+
+//        glLightModelfv(GL_LIGHT_MODEL_SPECULAR_VECTOR_APPLE, m_scene_lights.m_specref);
+
     }
 
     void draw(BaseVisualModel::DisplayFlag * flag) {
         drawLights();
-
+//        glDisable(GL_LIGHTING);
+        activateGlOptions();
 
         for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
             BaseVisualModel::SPtr model = (*it).lock();
@@ -142,6 +213,7 @@ public:
             if (! model) continue;
             if (! model->d_show.getValue()) continue;
 
+//            activateGlOptions();
             model->draw(flag);
         }
 
@@ -150,6 +222,7 @@ public:
             if (! model) continue;
             if (! model->d_show.getValue()) continue;
 
+//            activateGlOptions();
             model->drawTransparent(flag);
         }
 
@@ -158,6 +231,7 @@ public:
             if (! model) continue;
             if (! model->d_show.getValue()) continue;
 
+//            activateGlOptions();
             model->postDraw(flag);
         }
     }
@@ -173,47 +247,24 @@ public:
                 glEnd();
             }
         }
-
+        glEnable(GL_LIGHTING);
 
 //        glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
 
-        // Set light model
-//        glLightModelfv(GL_LIGHT_MODEL_LOCAL_VIEWER, m_scene_lights.m_lmodel_local);
-//        glLightModelfv(GL_LIGHT_MODEL_TWO_SIDE, m_scene_lights.m_lmodel_twoside);
-        glLightModelfv(GL_LIGHT_MODEL_AMBIENT, m_scene_lights.m_lmodel_ambient);
-//        glLightModelfv(GL_LIGHT_MODEL_SPECULAR_VECTOR_APPLE, m_scene_lights.m_specref);
-
-
-
-        // Enable color tracking
-        glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-
-        // All materials hereafter have full specular reflectivity with a high shine
-
-        glShadeModel(GL_SMOOTH);
-
-        glEnableClientState(GL_VERTEX_ARRAY);
-
-        glEnable(GL_NORMALIZE);
-        glEnable(GL_BLEND);
-        glEnable(GL_DEPTH_TEST);
-        glDepthMask(GL_TRUE);
-        glDepthFunc(GL_LEQUAL);
-
-        glEnable(GL_LIGHTING);
-        glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
-        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-
-
         for (unsigned i=0;i<8;i++) {
-            if (! m_scene_lights.getLights(i).use) continue;
-
             auto light = m_scene_lights.getLights(i).lightnum;
+
+            if (! m_scene_lights.getLights(i).use) {
+                glDisable(light);
+                continue;
+            }
+
             auto & specular = m_scene_lights.getLights(i).specular;
             auto & ambientLight = m_scene_lights.getLights(i).ambientLight;
             auto & diffuseLight = m_scene_lights.getLights(i).diffuseLight;
             auto & lightPosition = m_scene_lights.getLights(i).lightPosition;
     //         Setup 'light 0'
+            glEnable(light);
             glLightfv(light, GL_AMBIENT, ambientLight);
             glLightfv(light, GL_DIFFUSE, diffuseLight);
             glLightfv(light, GL_SPECULAR, specular);
@@ -224,6 +275,7 @@ public:
     double getSimulationSize() const { return m_simulation_bbox.norm(); }
 
     inline assist::gl::BoundingBox & getBBox() { return m_simulation_bbox; }
+
     SceneLights & getSceneLights() { return m_scene_lights; }
 
     const std::set<BaseCamera*> & getAvailCamera() { return m_avail_camera; }
