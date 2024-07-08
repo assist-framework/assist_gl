@@ -52,7 +52,7 @@ static void initPlugin(void) {
 
     core::helper::Scheduler::addScheduler(context.get(),"gl_scheduler",[](){
         GLContextUpdate::update_gl_context();
-    });
+    },100);
 }
 
 }
