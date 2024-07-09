@@ -37,6 +37,11 @@ public:
 
 
     void renderCamera(unsigned w,unsigned h) override {
+        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
+        glLoadIdentity();                // Reset The Projection Matrix
+        glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
+        glLoadIdentity();
+
 //        GLint viewport[4];
 //        glGetIntegerv(GL_VIEWPORT,viewport);
         gluPerspective(getFovy(),

@@ -27,6 +27,11 @@ public:
     const std::vector<std::shared_ptr<core::BaseParameter> > & getCameraParams() const override { return getParams(); }
 
     void renderCamera(unsigned /*w*/,unsigned /*h*/) override {
+        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
+        glLoadIdentity();                // Reset The Projection Matrix
+        glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
+        glLoadIdentity();
+
         const Quat & ori = getOrientation();
         const Vector3 & pos = getPosition();
 
