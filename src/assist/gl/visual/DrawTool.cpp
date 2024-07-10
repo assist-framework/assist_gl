@@ -240,6 +240,7 @@ void DrawTool::draw3DText(const Vector3 &position, float scale, const Vec4f &col
     glAlphaFunc(GL_GREATER, 0.0);
 
     glDisable(GL_LIGHTING);
+    glDisable(GL_DEPTH);
 
     glMatrixMode(GL_MODELVIEW);
     glPushMatrix();
@@ -304,6 +305,7 @@ void DrawTool::draw3DText(const Vector3 &position, float scale, const Vec4f &col
     glDisable(GL_ALPHA_TEST);
     glPopAttrib();
 
+    glEnable(GL_DEPTH);
 
     glEnable(GL_LIGHTING);
 }

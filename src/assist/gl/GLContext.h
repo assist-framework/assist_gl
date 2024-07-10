@@ -195,7 +195,7 @@ public:
 
     }
 
-    void draw(BaseVisualModel::DisplayFlag * flag) {
+    void draw(DisplayFlag * flag) {
         drawLights();
 //        glDisable(GL_LIGHTING);
         activateGlOptions();
