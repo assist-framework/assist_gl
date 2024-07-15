@@ -78,6 +78,7 @@ public:
         m_specref[3] = 1.0f;
 
         m_GL_DEPTH_TEST = true;
+        m_GL_LINE_SMOOTH = true;
     }
 
     LighParams & getLights(unsigned i) { return m_lights[i]; }
