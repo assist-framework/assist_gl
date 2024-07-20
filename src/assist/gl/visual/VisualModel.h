@@ -30,6 +30,11 @@ public:
 
     virtual const std::string getFullName() = 0;
 
+    void computeBBox() {
+        m_bbox.clear();
+        computeBBox(m_bbox);
+    }
+
     virtual void computeBBox(assist::gl::BoundingBox &) {}
 
     virtual void preDraw(DisplayFlag * /*cam*/) {}
@@ -41,6 +46,11 @@ public:
     virtual void postDraw(DisplayFlag * /*cam*/) {}
 
     virtual void init() {}
+
+    const BoundingBox & getBBox() { return m_bbox; }
+
+protected:
+    BoundingBox m_bbox;
 };
 
 template<class OBJECT>

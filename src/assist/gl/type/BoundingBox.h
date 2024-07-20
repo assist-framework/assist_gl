@@ -68,6 +68,12 @@ public:
         include(p[0],p[1],p[2]);
     }
 
+    inline void include(const BoundingBox & p) {
+        if (!p.isValid()) return;
+        include(p.m_data[0],p.m_data[1],p.m_data[2]);
+        include(p.m_data[3],p.m_data[4],p.m_data[5]);
+    }
+
     const double * minBBoxPtr() const {
         return m_data;
     }
@@ -96,6 +102,10 @@ public:
         return (minBBox()+maxBBox())*0.5;
     }
 
+    inline const double & operator[](int i) const { return m_data[i]; }
+
+    inline double & operator[](int i) { return m_data[i]; }
+
     /// Read from an input stream
     friend std::istream& operator >> ( std::istream& in, BoundingBox & v )
     {
@@ -121,7 +131,7 @@ public:
             return out;
     }
 
-    bool isValid() {
+    bool isValid() const {
         return ((m_data[0] < m_data[3]) &&
                 (m_data[1] < m_data[4]) &&
                 (m_data[2] < m_data[5]));

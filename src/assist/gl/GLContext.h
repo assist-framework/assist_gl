@@ -64,21 +64,6 @@ public:
                LighParams(GL_LIGHT5),
                LighParams(GL_LIGHT6),
                LighParams(GL_LIGHT7)} {
-        m_lmodel_ambient[0] = 0.0f;
-        m_lmodel_ambient[1] = 0.0f;
-        m_lmodel_ambient[2] = 0.0f;
-        m_lmodel_ambient[3] = 1.0f;
-
-        m_lmodel_twoside[0] = GL_FALSE;
-        m_lmodel_local[0] = GL_FALSE;
-
-        m_specref[0] = 1.0f;
-        m_specref[1] = 1.0f;
-        m_specref[2] = 1.0f;
-        m_specref[3] = 1.0f;
-
-        m_GL_DEPTH_TEST = true;
-        m_GL_LINE_SMOOTH = true;
     }
 
     LighParams & getLights(unsigned i) { return m_lights[i]; }
@@ -93,28 +78,49 @@ public:
     }
 
     LighParams m_lights[8];
-    GLfloat	m_lmodel_ambient[4];
-    GLfloat	m_lmodel_twoside[1];
-    GLfloat	m_lmodel_local[1];
-    GLfloat	m_specref[4];
 
-    bool m_GL_CULL_FACE;
-    bool m_GL_NORMALIZE;
-    bool m_GL_BLEND;
-    bool m_GL_DEPTH_TEST;
-    bool m_GL_COLOR_MATERIAL;
-    bool m_GL_LINE_SMOOTH;
-    bool m_GL_MULTISAMPLE;
-    bool m_GL_LIGHT_MODEL_LOCAL_VIEWER;
-    bool m_GL_LIGHT_MODEL_TWO_SIDE;
-    bool m_GL_LIGHT_MODEL_AMBIENT;
+
 };
 
-class GLContext : public core::InternalDataContainer::InternalData {
+class GLContext : public core::InternalDataContainer::InternalDataWithParams {
     friend class BaseCamera;
     friend class BaseInteraction;
     friend class GLContextUpdate;
 public:
+
+    Params<bool> d_GL_CULL_FACE;
+    Params<bool> d_GL_NORMALIZE;
+    Params<bool> d_GL_BLEND;
+    Params<bool> d_GL_DEPTH_TEST;
+    Params<bool> d_GL_COLOR_MATERIAL;
+    Params<bool> d_GL_LINE_SMOOTH;
+    Params<bool> d_GL_MULTISAMPLE;
+    Params<bool> d_GL_LIGHT_MODEL_LOCAL_VIEWER;
+    Params<bool> d_GL_LIGHT_MODEL_TWO_SIDE;
+    Params<bool> d_GL_LIGHT_MODEL_AMBIENT;
+
+    Params<Vec4f> d_lmodel_ambient;
+    Params<float> d_lmodel_twoside;
+    Params<float> d_lmodel_local;
+    Params<Vec4f> d_lmodel_specref;
+
+    GLContext()
+    : d_GL_CULL_FACE(initParams(&d_GL_CULL_FACE,false,"GL_CULL_FACE","CULL FACE"))
+    , d_GL_NORMALIZE(initParams(&d_GL_NORMALIZE,false,"GL_NORMALIZE","GL NORMALIZE"))
+    , d_GL_BLEND(initParams(&d_GL_BLEND,false,"GL_BLEND","GL BLEND"))
+    , d_GL_DEPTH_TEST(initParams(&d_GL_DEPTH_TEST, true,"GL_DEPTH_TEST","GL DEPTH TEST"))
+    , d_GL_COLOR_MATERIAL(initParams(&d_GL_COLOR_MATERIAL,false,"GL_COLOR MATERIAL","GL COLOR MATERIAL"))
+    , d_GL_LINE_SMOOTH(initParams(&d_GL_LINE_SMOOTH,false,"GL_LINE_SMOOTH","GL NORMALIZE"))
+    , d_GL_MULTISAMPLE(initParams(&d_GL_MULTISAMPLE,false,"GL_MULTISAMPLE","GL MULTISAMPLE"))
+    , d_GL_LIGHT_MODEL_LOCAL_VIEWER(initParams(&d_GL_LIGHT_MODEL_LOCAL_VIEWER,false,"GL_LIGHT_MODEL_LOCAL_VIEWER","GL LIGHT MODEL LOCAL VIEWER"))
+    , d_GL_LIGHT_MODEL_TWO_SIDE(initParams(&d_GL_LIGHT_MODEL_TWO_SIDE,false,"GL_LIGHT_MODEL_TWO_SIDE","GL LIGHT MODEL TWO SIDE"))
+    , d_GL_LIGHT_MODEL_AMBIENT(initParams(&d_GL_LIGHT_MODEL_AMBIENT,false,"GL_LIGHT_MODEL_AMBIENT","GL LIGHT MODEL AMBIENT"))
+
+    , d_lmodel_ambient(initParams(&d_lmodel_ambient,Vec4f(0,0,0,1), "model_ambient","model_ambient"))
+    , d_lmodel_twoside(initParams(&d_lmodel_twoside,0.0f,"model_twoside","model_twoside"))
+    , d_lmodel_local(initParams(&d_lmodel_local,0.0f,"model_local","model_local"))
+    , d_lmodel_specref(initParams(&d_lmodel_specref,Vec4f(1,1,1,1), "specref","specref"))
+    {}
 
     typedef std::shared_ptr<GLContext> SPtr;
 
@@ -143,13 +149,13 @@ public:
 //        glEnable(GL_LIGHT5);
 //        glEnable(GL_LIGHT6);
 
-        (m_scene_lights.m_GL_CULL_FACE) ? glEnable(GL_CULL_FACE) : glDisable(GL_CULL_FACE);
-        (m_scene_lights.m_GL_NORMALIZE) ? glEnable(GL_NORMALIZE) : glDisable(GL_NORMALIZE);
-        (m_scene_lights.m_GL_BLEND) ? glEnable(GL_BLEND) : glDisable(GL_BLEND);
-        (m_scene_lights.m_GL_DEPTH_TEST) ? glEnable(GL_DEPTH_TEST) : glDisable(GL_DEPTH_TEST);
-        (m_scene_lights.m_GL_COLOR_MATERIAL) ? glEnable(GL_COLOR_MATERIAL) : glDisable(GL_COLOR_MATERIAL);
-        (m_scene_lights.m_GL_LINE_SMOOTH) ? glEnable(GL_LINE_SMOOTH) : glDisable(GL_LINE_SMOOTH);
-        (m_scene_lights.m_GL_MULTISAMPLE) ? glEnable(GL_MULTISAMPLE) : glDisable(GL_MULTISAMPLE);
+        (d_GL_CULL_FACE.getValue()) ? glEnable(GL_CULL_FACE) : glDisable(GL_CULL_FACE);
+        (d_GL_NORMALIZE.getValue()) ? glEnable(GL_NORMALIZE) : glDisable(GL_NORMALIZE);
+        (d_GL_BLEND.getValue()) ? glEnable(GL_BLEND) : glDisable(GL_BLEND);
+        (d_GL_DEPTH_TEST.getValue()) ? glEnable(GL_DEPTH_TEST) : glDisable(GL_DEPTH_TEST);
+        (d_GL_COLOR_MATERIAL.getValue()) ? glEnable(GL_COLOR_MATERIAL) : glDisable(GL_COLOR_MATERIAL);
+        (d_GL_LINE_SMOOTH.getValue()) ? glEnable(GL_LINE_SMOOTH) : glDisable(GL_LINE_SMOOTH);
+        (d_GL_MULTISAMPLE.getValue()) ? glEnable(GL_MULTISAMPLE) : glDisable(GL_MULTISAMPLE);
 
 
 //        glEnable(GL_DEPTH_TEST);
@@ -187,13 +193,12 @@ public:
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
         // Set light model
-        (m_scene_lights.m_GL_LIGHT_MODEL_LOCAL_VIEWER) ? glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE) : glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_FALSE);
-        (m_scene_lights.m_GL_LIGHT_MODEL_TWO_SIDE) ? glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE) : glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
-        if (m_scene_lights.m_GL_LIGHT_MODEL_AMBIENT)
-            glLightModelfv(GL_LIGHT_MODEL_AMBIENT, m_scene_lights.m_lmodel_ambient);
-
-//        glLightModelfv(GL_LIGHT_MODEL_SPECULAR_VECTOR_APPLE, m_scene_lights.m_specref);
-
+        (d_GL_LIGHT_MODEL_LOCAL_VIEWER.getValue()) ? glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE) : glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_FALSE);
+        (d_GL_LIGHT_MODEL_TWO_SIDE.getValue()) ? glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE) : glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
+        if (d_GL_LIGHT_MODEL_AMBIENT.getValue()) {
+            glLightModelfv(GL_LIGHT_MODEL_AMBIENT, d_lmodel_ambient.getValue().data());
+            glLightModelfv(GL_LIGHT_MODEL_SPECULAR_VECTOR_APPLE, d_lmodel_specref.getValue().data());
+        }
     }
 
     void draw(DisplayFlag * flag) {
@@ -248,10 +253,10 @@ public:
                 glEnd();
             }
         }
-        glEnable(GL_LIGHTING);
+
 
 //        glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
-
+        bool active_light = false;
         for (unsigned i=0;i<8;i++) {
             auto light = m_scene_lights.getLights(i).lightnum;
 
@@ -259,6 +264,8 @@ public:
                 glDisable(light);
                 continue;
             }
+
+            active_light = true;
 
             auto & specular = m_scene_lights.getLights(i).specular;
             auto & ambientLight = m_scene_lights.getLights(i).ambientLight;
@@ -271,6 +278,9 @@ public:
             glLightfv(light, GL_SPECULAR, specular);
             glLightfv(light, GL_POSITION, lightPosition);
         }
+
+        if (active_light) glEnable(GL_LIGHTING);
+        else glDisable(GL_LIGHTING);
     }
 
     double getSimulationSize() const { return m_simulation_bbox.norm(); }

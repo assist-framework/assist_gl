@@ -26,10 +26,6 @@ public:
 
         for(auto it_task = core::Context::getRootContext()->getTasks().begin(); it_task!=core::Context::getRootContext()->getTasks().end(); ++it_task) {
             create_visual_model(*it_task);
-
-//            for (auto it=(*it_task)->getParams().cbegin();it!=(*it_task)->getParams().cend();it++) {
-//                create_visual_model(*it);
-//            }
         }
 
         //Compute BBox
@@ -37,11 +33,10 @@ public:
         for(auto it = GLContext::getGlContext()->m_models.cbegin(); it!=GLContext::getGlContext()->m_models.cend(); ++it) {
             BaseVisualModel::SPtr model = (*it).lock();
             if (! model) continue;
-//            if (! model->d_show.getValue()) continue;
 
-            model->computeBBox(GLContext::getGlContext()->m_simulation_bbox);
+            model->computeBBox();
+            GLContext::getGlContext()->m_simulation_bbox.include(model->getBBox());
         }
-
     }
 };
 
