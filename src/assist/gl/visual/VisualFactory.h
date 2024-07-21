@@ -14,7 +14,7 @@ public:
     public:
         typedef std::shared_ptr<BaseCreator> SPtr;
 
-        virtual bool canCreate(core::TaskNode::WPtr ) = 0;
+        virtual bool canCreate(core::BaseNode::WPtr ) = 0;
 
         virtual BaseVisualModel::SPtr create(core::BaseNode::WPtr ) = 0;
     };
@@ -26,7 +26,7 @@ public:
         Creator()
         : m_cast(core::helper::CanCast::create(typeid(OBJECT))) {}
 
-        bool canCreate(core::TaskNode::WPtr d) override {
+        bool canCreate(core::BaseNode::WPtr d) override {
             auto task = d.lock();
             if (!task) return false;
 
@@ -65,7 +65,7 @@ public:
         operator int() { return 0; }
     };
 
-    static BaseVisualModel::SPtr create(core::TaskNode::WPtr d) {
+    static BaseVisualModel::SPtr create(core::BaseNode::WPtr d) {
         for (unsigned i=0;i<getFactory()->m_creators.size();i++) {
             if (getFactory()->m_creators[i]->canCreate(d)) {
                 return getFactory()->m_creators[i]->create(d);

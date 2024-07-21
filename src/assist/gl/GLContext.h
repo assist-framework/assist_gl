@@ -109,7 +109,7 @@ public:
     , d_GL_NORMALIZE(initParams(&d_GL_NORMALIZE,false,"GL_NORMALIZE","GL NORMALIZE"))
     , d_GL_BLEND(initParams(&d_GL_BLEND,false,"GL_BLEND","GL BLEND"))
     , d_GL_DEPTH_TEST(initParams(&d_GL_DEPTH_TEST, true,"GL_DEPTH_TEST","GL DEPTH TEST"))
-    , d_GL_COLOR_MATERIAL(initParams(&d_GL_COLOR_MATERIAL,false,"GL_COLOR MATERIAL","GL COLOR MATERIAL"))
+    , d_GL_COLOR_MATERIAL(initParams(&d_GL_COLOR_MATERIAL,false,"GL_COLOR_MATERIAL","GL COLOR MATERIAL"))
     , d_GL_LINE_SMOOTH(initParams(&d_GL_LINE_SMOOTH,false,"GL_LINE_SMOOTH","GL NORMALIZE"))
     , d_GL_MULTISAMPLE(initParams(&d_GL_MULTISAMPLE,false,"GL_MULTISAMPLE","GL MULTISAMPLE"))
     , d_GL_LIGHT_MODEL_LOCAL_VIEWER(initParams(&d_GL_LIGHT_MODEL_LOCAL_VIEWER,false,"GL_LIGHT_MODEL_LOCAL_VIEWER","GL LIGHT MODEL LOCAL VIEWER"))
@@ -292,6 +292,69 @@ public:
     const std::set<BaseCamera*> & getAvailCamera() { return m_avail_camera; }
 
     const std::set<BaseInteraction*> & getAvailInteraction() { return m_avail_interaction; }
+
+
+    void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override {
+        for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
+            this->setAttribute(it->first, it->second);
+        }
+
+        for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
+            if (! (*it)->Attribute("id")) {
+                std::cerr << "Cannot load a visual model without id" << std::endl;
+                continue;
+            }
+
+            size_t id;
+            (*it)->getAttribute("id",id);
+            auto node = core::Context::getRootContext()->getNode(id).lock();
+            if (node == NULL) {
+                std::cerr << "Cannot create visual model with id " << id << std::endl;
+                continue;
+            }
+
+            BaseVisualModel::SPtr vm = VisualFactory::create(node);
+            if (vm == NULL) {
+                std::cerr << "Cannot create visual for type " << node->getClassName() << std::endl;
+                continue;
+            }
+
+            vm->loadFromXml(*it);
+
+            node->internalData().set<BaseVisualModel>(vm);
+        }
+    }
+
+    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
+        core::helper::TreeElement::SPtr internalDataXml = core::helper::TreeElement::create(this->getClassName());
+
+        for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
+            internalDataXml->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
+
+        for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
+            auto vm = (*it)->internalData().get<BaseVisualModel>();
+            if (vm == NULL) continue;
+
+            core::helper::TreeElement::SPtr _elem;
+
+            if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) {
+                _elem = core::helper::TreeElement::create("DataNode");
+                _elem->setAttribute("className", (*it)->getClassName());
+            } else {
+                _elem = core::helper::TreeElement::create((*it)->getClassName());
+            }
+
+            _elem->setAttribute("id", (*it)->getId());
+            if (!(*it)->getTemplateName().empty()) _elem->setAttribute("template", (*it)->getTemplateName());
+            _elem->setAttribute("name", (*it)->getName());
+
+            vm->saveToXml(_elem);
+
+            internalDataXml->insertEndChild(_elem);
+        }
+
+        currXmlElem->insertEndChild(internalDataXml);
+    }
 
 private:
     std::vector<BaseVisualModel::WPtr> m_models;

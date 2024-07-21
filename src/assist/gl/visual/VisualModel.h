@@ -49,6 +49,11 @@ public:
 
     const BoundingBox & getBBox() { return m_bbox; }
 
+    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
+        for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
+            currXmlElem->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
+    }
+
 protected:
     BoundingBox m_bbox;
 };

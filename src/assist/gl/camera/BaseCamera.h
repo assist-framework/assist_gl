@@ -37,19 +37,7 @@ public:
 
     virtual Vector3 getPosition() const = 0;
 
-//    virtual void setOrientation(const Quat & _orientation) = 0;
-
-//    virtual void setPosition(const Vector3 & _position) = 0;
-
     virtual void resetCamera() = 0;
-
-//    virtual void update_gl_matrices(const Vec2i & viewPort, const BoundingBox &simu_boox) = 0;
-
-//    inline void set(const BaseCamera * cam) {
-//        if (cam == NULL) return;
-//        setPosition(cam->getPosition());
-//        setOrientation(cam->getOrientation());
-//    }
 
     virtual void mouseLeftPressed(int /*x*/, int /*y*/) {}
 
@@ -63,33 +51,12 @@ public:
 
     virtual void wheelEvent(double /*delta*/,bool /*ctrlPressed*/) {}
 
-//    void setContext(GLContext * c) { m_context = c; }
+    virtual void loadFromXml(core::helper::TreeElement::SPtr ) {}
 
-//    GLContext * getContext() { return m_context; }
+    virtual void saveToXml(core::helper::TreeElement::SPtr e) {}
 
-//    double * getModelViewMatrix() { return m_viewmatrix; }
-
-//    double * getProjectionMatrix() { return m_projmatrix; }
-
-//    GLint * getViewPort() { return m_viewport; }
-
-//protected:
-//    GLContext * m_context;
-
-//    double m_viewmatrix[16];
-//    double m_projmatrix[16];
-//    GLint m_viewport[4];
 };
 
-//class CameraTaskNode : public core::TaskNode {
-//public:
 
-//    virtual void setCameraNode(core::BaseNode::WPtr ) = 0;
-
-//    virtual BaseCamera::SPtr getCamera() = 0;
-
-//    virtual BaseCamera::SPtr createCamera() = 0;
-
-//};
 
 }
