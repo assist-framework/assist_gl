@@ -53,7 +53,7 @@ public:
 
     virtual void loadFromXml(core::helper::TreeElement::SPtr ) {}
 
-    virtual void saveToXml(core::helper::TreeElement::SPtr e) {}
+    virtual void saveToXml(core::helper::TreeElement::SPtr ) {}
 
 };
 
