@@ -30,6 +30,10 @@ public:
 
     virtual const std::string getFullName() = 0;
 
+    const std::string getName() {
+        return getFullName();
+    }
+
     void computeBBox() {
         m_bbox.clear();
         computeBBox(m_bbox);
