@@ -42,6 +42,10 @@ public:
 
     virtual void wheelEvent(double /*delta*/,bool /*ctrlPressed*/) {}
 
+    virtual void loadFromXml(core::helper::TreeElement::SPtr ) {}
+
+    virtual void saveToXml(core::helper::TreeElement::SPtr ) {}
+
 //    void setContext(GLContext * c) { m_context = c; }
 
 //    GLContext * getContext() { return m_context; }

@@ -7,8 +7,12 @@
 namespace assist::gl {
 
 //class BaseCamera;
-class DisplayFlag : public core::InternalDataContainer::InternalData {
+class DisplayFlag : public core::InternalDataContainer {
 public:
+
+    DisplayFlag(core::InternalDataOwner * o)
+    : core::InternalDataContainer(o) {}
+
 };
 
 class BaseVisualModel : public assist::core::InternalDataContainer::InternalDataWithParams {
