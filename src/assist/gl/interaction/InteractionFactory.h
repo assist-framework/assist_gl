@@ -77,8 +77,11 @@ public:
 //        while (id>0) it++;
 //        return *it;
 
-        if (id<getFactory()->m_registered_keys.size())
-            return getFactory()->m_interaction_creator[id]();
+        if (id<getFactory()->m_registered_keys.size()) {
+            auto c = getFactory()->m_interaction_creator[id]();
+            c->m_dynamic = true;
+            return c;
+        }
         return NULL;
     }
 

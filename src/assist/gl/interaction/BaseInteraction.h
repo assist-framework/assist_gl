@@ -14,6 +14,7 @@ namespace assist::gl {
 class GLContext;
 
 class BaseInteraction  {
+    friend class InteractionFactory;
 public:
 
     typedef std::shared_ptr<BaseInteraction> SPtr;
@@ -48,10 +49,10 @@ public:
 
 //    void setContext(GLContext * c) { m_context = c; }
 
-//    GLContext * getContext() { return m_context; }
+    inline bool isDynamic() const { return m_dynamic; }
 
-//private:
-//    GLContext * m_context;
+private:
+    bool m_dynamic;
 };
 
 }

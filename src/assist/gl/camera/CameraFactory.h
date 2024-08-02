@@ -83,8 +83,11 @@ public:
 //        while (id>0) it++;
 //        return *it;
 
-        if (id<getFactory()->m_camera_creator.size())
-            return getFactory()->m_camera_creator[id]();
+        if (id<getFactory()->m_camera_creator.size()) {
+            auto c = getFactory()->m_camera_creator[id]();
+            c->m_dynamic = true;
+            return c;
+        }
         return NULL;
     }
 

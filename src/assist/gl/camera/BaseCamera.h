@@ -13,7 +13,7 @@ namespace assist::gl {
 class GLContext;
 
 class BaseCamera {
-friend class GLContext;
+    friend class CameraFactory;
 public:
 
     typedef std::shared_ptr<BaseCamera> SPtr;
@@ -55,6 +55,10 @@ public:
 
     virtual void saveToXml(core::helper::TreeElement::SPtr ) {}
 
+    inline bool isDynamic() const { return m_dynamic; }
+
+private:
+    bool m_dynamic;
 };
 
 
