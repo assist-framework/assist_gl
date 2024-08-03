@@ -20,7 +20,7 @@ public:
     : d_fovy(initParams(&d_fovy,40.00, "fovy", "fovy of camera"))
     , d_position(initParams(&d_position, "position", "fovy of camera"))
     , d_orientation(initParams(&d_orientation, "orientation", "fovy of camera"))
-    , m_norm(0.0)
+//    , m_norm(0.0)
     {
         resetCamera();
     }
@@ -29,15 +29,17 @@ public:
 
     std::string getClassName() const override { return "AbsoluteCamera"; }
 
+    size_t getCameraId() const override { return (size_t) this; }
+
     const std::vector<std::shared_ptr<core::BaseParameter> > & getCameraParams() const override { return getParams(); }
 
     const std::string getClassName() { return "AbsoluteCamera"; }
 
     void renderCamera(unsigned w,unsigned h) override {
-        if (m_norm*10<GLContext::getGlContext()->getSimulationSize()) {
-            resetCamera();
-            m_norm = GLContext::getGlContext()->getSimulationSize();
-        }
+//        if (m_norm*10<GLContext::getGlContext()->getSimulationSize()) {
+//            resetCamera();
+//            m_norm = GLContext::getGlContext()->getSimulationSize();
+//        }
 
         glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
         glLoadIdentity();                // Reset The Projection Matrix
@@ -212,7 +214,7 @@ private:
     int m_camera_mode;
     Vector3 m_clicked_position;
     Quat    m_clicked_orientation;
-    double m_norm;
+//    double m_norm;
     int m_x,m_y;
 
 };

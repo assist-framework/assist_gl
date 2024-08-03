@@ -23,13 +23,13 @@ public:
 
     ~BaseInteraction();
 
-    std::string getName() const { return getClassName() + std::to_string(getId()); }
+    std::string getName() const { return getClassName() + std::to_string(getInteractionId()); }
 
     virtual std::string getClassName() const = 0;
 
     virtual const std::vector<std::shared_ptr<core::BaseParameter> > & getInteractionParams() const = 0;
 
-    virtual size_t getId() const { return (size_t) this; }
+    virtual size_t getInteractionId() const = 0;
 
     virtual void mouseLeftPressed(int /*x*/, int /*y*/) {}
 
@@ -47,12 +47,6 @@ public:
 
     virtual void saveToXml(core::helper::TreeElement::SPtr ) {}
 
-//    void setContext(GLContext * c) { m_context = c; }
-
-    inline bool isDynamic() const { return m_dynamic; }
-
-private:
-    bool m_dynamic;
 };
 
 }

@@ -50,36 +50,20 @@ public:
 		{ return 0; }
     };
 
-//    static BaseInteraction::SPtr create(std::string cam_type) {
-//		auto it = getFactory()->m_creators.find(cam_type);
-//		if (it == getFactory()->m_creators.end())
-//		{
-//            std::cerr << "Cannot create interaction of type " << cam_type << " is not registered in the interaction factory !!! "
-//					  << std::endl;
-//			return NULL;
-//		}
-//        return it->second->create();
-//    }
-
-//    static const std::map <std::string, std::shared_ptr<BaseCreator> > & getMap() {
-//        return getFactory()->m_interaction_creator;
-//    }
+    static BaseInteraction::SPtr create(std::string cam_type) {
+        for (unsigned i=0;i<getFactory()->m_registered_keys.size();i++) {
+            if (getFactory()->m_registered_keys[i] == cam_type)
+                return getFactory()->m_interaction_creator[i]();
+        }
+    }
 
     static const std::vector<std::string> & getRegisteredKeys() {
         return getFactory()->m_registered_keys;
     }
 
     static BaseInteraction::SPtr createInteraction(unsigned id) {
-//        if (id < CameraFactory::getRegisteredKeys().size())
-//            return CameraFactory::createCamera(CameraFactory::getRegisteredKeys()[id]);
-//        auto it = m_avail_camera.begin();
-//        id -= CameraFactory::getRegisteredKeys().size();
-//        while (id>0) it++;
-//        return *it;
-
         if (id<getFactory()->m_registered_keys.size()) {
             auto c = getFactory()->m_interaction_creator[id]();
-            c->m_dynamic = true;
             return c;
         }
         return NULL;

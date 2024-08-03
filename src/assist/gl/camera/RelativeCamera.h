@@ -16,13 +16,16 @@ public:
 
     RelativeCamera()
     : d_fovy(initParams(&d_fovy,40.00, "fovy", "fovy of camera"))
-    , m_initialized(false){
+//    , m_initialized(false)
+    {
         resetCamera();
     }
 
 	virtual ~RelativeCamera() = default;
 
     std::string getClassName() const override { return "RelativeCamera"; }
+
+    size_t getCameraId() const override { return (size_t) this; }
 
     const std::vector<std::shared_ptr<core::BaseParameter> > & getCameraParams() const override { return getParams(); }
 
@@ -177,7 +180,7 @@ public:
 
         m_distance = GLContext::getGlContext()->getSimulationSize() * 0.5;
 
-        m_initialized = true;
+//        m_initialized = true;
     }
 
 //    virtual void setOrientation(const Quat & _orientation) { m_orientation = _orientation; }
@@ -202,7 +205,7 @@ public:
 //    inline core::BaseNode::WPtr getNode() override { return core::BaseNode::WPtr();}
 
 private:
-    bool m_initialized;
+//    bool m_initialized;
 	int m_camera_mode;
 	Vector3 m_saved_lookAt;
 	Vector3 m_lookAt;

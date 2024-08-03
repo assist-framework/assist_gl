@@ -55,37 +55,17 @@ public:
 		{ return 0; }
     };
 
-    static BaseCamera::SPtr create(std::string cam_type)
-    {
-//        auto it = getFactory()->m_creators.find(cam_type);
-//        if (it == getFactory()->m_creators.end())
-//        {
-//            std::cerr << "Cannot create camera of type " << cam_type << " is not registered in the camera factory !!! "
-//                      << std::endl;
-//            return NULL;
-//        }
-//        return it->second->create();
+    static BaseCamera::SPtr create(std::string cam_type) {
         for (unsigned i=0;i<getFactory()->m_camera_key.size();i++) {
             if (getFactory()->m_camera_key[i] == cam_type)
                 return getFactory()->m_camera_creator[i]();
         }
+        return NULL;
     }
 
-//    static const std::map <std::string, std::shared_ptr<BaseCreator> > & getMap() {
-//        return getFactory()->m_creators;
-//    }
-
     static BaseCamera::SPtr createCamera(unsigned id) {
-//        if (id < CameraFactory::getRegisteredKeys().size())
-//            return CameraFactory::createCamera(CameraFactory::getRegisteredKeys()[id]);
-//        auto it = m_avail_camera.begin();
-//        id -= CameraFactory::getRegisteredKeys().size();
-//        while (id>0) it++;
-//        return *it;
-
         if (id<getFactory()->m_camera_creator.size()) {
             auto c = getFactory()->m_camera_creator[id]();
-            c->m_dynamic = true;
             return c;
         }
         return NULL;

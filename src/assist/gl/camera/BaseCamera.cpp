@@ -3,9 +3,7 @@
 
 namespace assist::gl {
 
-BaseCamera::BaseCamera()
-: m_dynamic(false)
-{
+BaseCamera::BaseCamera() {
     GLContext::getGlContext()->m_avail_camera.insert(this);
 }
 

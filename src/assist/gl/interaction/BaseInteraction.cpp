@@ -3,8 +3,7 @@
 
 namespace assist::gl {
 
-BaseInteraction::BaseInteraction()
-: m_dynamic(false) {
+BaseInteraction::BaseInteraction(){
     GLContext::getGlContext()->m_avail_interaction.insert(this);
 }
 
