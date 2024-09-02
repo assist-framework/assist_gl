@@ -55,6 +55,7 @@ public:
             if (getFactory()->m_registered_keys[i] == cam_type)
                 return getFactory()->m_interaction_creator[i]();
         }
+        return NULL;
     }
 
     static const std::vector<std::string> & getRegisteredKeys() {
