@@ -91,12 +91,12 @@ public:
         return m_object->getName();
     }
 
-protected:
-    inline void initObject(core::BaseNode::WPtr node, OBJECT * obj) {
-        m_node = node;
-        m_object = obj;
-//        setName(obj->getName());
-    }
+// protected:
+//     inline void initObject(core::BaseNode::WPtr node, OBJECT * obj) {
+//         m_node = node;
+//         m_object = obj;
+// //        setName(obj->getName());
+//     }
 
 private:
     core::BaseNode::WPtr m_node;

@@ -23,32 +23,28 @@ public:
     class Creator : public BaseCreator {
     public:
 
-        Creator()
-        : m_cast(core::helper::CanCast::create(typeid(OBJECT))) {}
-
         bool canCreate(core::BaseNode::WPtr d) override {
-            auto task = d.lock();
-            if (!task) return false;
+            auto node = d.lock();
+            if (!node) return false;
 
-            return m_cast->canCast(task->getTypeInfo());
+            return node->canCast(typeid(OBJECT));
         }
 
         BaseVisualModel::SPtr create(core::BaseNode::WPtr t) override {
-            auto task = t.lock();
-            if (!task) return NULL;
+            auto node = t.lock();
+            if (!node) return NULL;
 
-            OBJECT * obj = dynamic_cast<OBJECT*>(task.get());
-            //m_cast->doCast(task->getTypeInfo(),(void**) &obj,task.get());
+            OBJECT * obj = (OBJECT*) node->cast(typeid(OBJECT));
             if (!obj) return NULL;
 
             VISUAL_OBJECT * res = new VISUAL_OBJECT();
-            res->initObject(t,obj);
+            res->m_node = t;
+            res->m_object = obj;
+
             res->init();
+
             return BaseVisualModel::SPtr(res);
         }
-
-    private:
-        core::helper::CanCast::UPtr m_cast;
     };
 
     static VisualFactory * getFactory();
