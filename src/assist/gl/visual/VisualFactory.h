@@ -34,7 +34,7 @@ public:
             auto node = t.lock();
             if (!node) return NULL;
 
-            OBJECT * obj = (OBJECT*) node->cast(typeid(OBJECT));
+            OBJECT * obj = core::helper::AbiCast::abi_dynamic_cast<OBJECT>(node->toBase(),typeid(assist::core::Base));
             if (!obj) return NULL;
 
             VISUAL_OBJECT * res = new VISUAL_OBJECT();
