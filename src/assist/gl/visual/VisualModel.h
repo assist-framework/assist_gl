@@ -1,6 +1,6 @@
 #pragma once
 
-#include <assist/core/model/DataNode.h>
+#include <assist/core/model/nodes/DataNode.h>
 //#include <assist/gl/camera/BaseCamera.h>
 #include <assist/gl/type/BoundingBox.h>
 

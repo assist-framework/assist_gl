@@ -3,7 +3,7 @@
 #include <assist/gl/visual/VisualModel.h>
 //#include <assist/core/data/Data.h>
 #include <assist/core/ObjectFactory.h>
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 
 namespace assist::gl {
 
