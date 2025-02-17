@@ -9,17 +9,17 @@
 
 namespace assist::gl {
 
-class AbsoluteCamera : public BaseCamera, public core::ParametricContainer {
+class AbsoluteCamera : public BaseCamera, public core::DataContainer {
 public:
 
-    Params<double> d_fovy;
-    Params<Vec3d> d_position;
-    Params<Quatd> d_orientation;
+    Data<double> d_fovy;
+    Data<Vec3d> d_position;
+    Data<Quatd> d_orientation;
 
     AbsoluteCamera()
-    : d_fovy(initParams(&d_fovy,40.00, "fovy", "fovy of camera"))
-    , d_position(initParams(&d_position, "position", "fovy of camera"))
-    , d_orientation(initParams(&d_orientation, "orientation", "fovy of camera"))
+    : d_fovy(initData(&d_fovy,40.00, "fovy", "fovy of camera"))
+    , d_position(initData(&d_position, "position", "fovy of camera"))
+    , d_orientation(initData(&d_orientation, "orientation", "fovy of camera"))
 //    , m_norm(0.0)
     {
         resetCamera();
@@ -31,7 +31,7 @@ public:
 
     size_t getCameraId() const override { return (size_t) this; }
 
-    const std::vector<std::shared_ptr<core::BaseParameter> > & getCameraParams() const override { return getParams(); }
+    const std::vector<core::BaseData::SPtr > & getCameraParams() const override { return getData(); }
 
     const std::string getClassName() { return "AbsoluteCamera"; }
 

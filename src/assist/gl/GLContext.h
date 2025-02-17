@@ -119,7 +119,7 @@ public:
     void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
         core::helper::TreeElement::SPtr internalDataXml = core::helper::TreeElement::create(this->getClassName());
 
-        for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
+        for (auto itdp = this->getData().cbegin(); itdp != this->getData().cend(); itdp++)
             internalDataXml->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
 
         for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {

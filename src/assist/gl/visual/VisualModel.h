@@ -22,10 +22,10 @@ public:
     typedef std::shared_ptr<BaseVisualModel> SPtr;
     typedef std::weak_ptr<BaseVisualModel> WPtr;
 
-    Params<bool> d_show;
+    Data<bool> d_show;
 
     BaseVisualModel()
-    : d_show(initParams(&d_show, true, "show","Show the object"))
+    : d_show(initData(&d_show, true, "show","Show the object"))
     {}
 
     virtual core::BaseNode::WPtr getNode() = 0;
@@ -58,7 +58,7 @@ public:
     const BoundingBox & getBBox() { return m_bbox; }
 
     void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
-        for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
+        for (auto itdp = this->getData().cbegin(); itdp != this->getData().cend(); itdp++)
             currXmlElem->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
     }
 
