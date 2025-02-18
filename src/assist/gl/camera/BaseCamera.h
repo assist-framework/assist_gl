@@ -12,6 +12,30 @@ namespace assist::gl {
 
 class GLContext;
 
+class BaseCameraParams {
+public:
+    typedef std::shared_ptr<BaseCameraParams> SPtr;
+
+    virtual unsigned size() = 0;
+
+    virtual core::BaseData::SPtr get(unsigned i) = 0;
+};
+
+template<class T>
+class CameraParams : public BaseCameraParams {
+public:
+    CameraParams(const std::vector<std::shared_ptr<T> > & v) : m_data(v) {}
+
+    unsigned size() override { return m_data.size(); }
+
+    core::BaseData::SPtr get(unsigned i) override { return m_data[i]; }
+
+    static BaseCameraParams::SPtr create(const std::vector<std::shared_ptr<T> > & v) { return BaseCameraParams::SPtr(new CameraParams(v)); }
+
+private:
+    const std::vector<std::shared_ptr<T> > & m_data;
+};
+
 class BaseCamera {
     friend class CameraFactory;
 public:
@@ -25,7 +49,7 @@ public:
 
     virtual std::string getClassName() const = 0;
 
-    virtual const std::vector<std::shared_ptr<core::BaseData> > & getCameraParams() const = 0;
+    virtual BaseCameraParams::SPtr getCameraParams() const = 0;
 
     std::string getName() const { return getClassName() + std::to_string(getCameraId()); }
 

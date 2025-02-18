@@ -31,7 +31,7 @@ public:
 
     size_t getCameraId() const override { return (size_t) this; }
 
-    const std::vector<core::BaseData::SPtr > & getCameraParams() const override { return getData(); }
+    BaseCameraParams::SPtr getCameraParams() const override { return CameraParams<core::BaseData>::create(getData()); }
 
     const std::string getClassName() { return "AbsoluteCamera"; }
 

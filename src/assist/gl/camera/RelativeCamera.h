@@ -27,7 +27,7 @@ public:
 
     size_t getCameraId() const override { return (size_t) this; }
 
-    const std::vector<std::shared_ptr<core::BaseData> > & getCameraParams() const override { return getData(); }
+    BaseCameraParams::SPtr getCameraParams() const override { return CameraParams<core::BaseData>::create(getData()); }
 
     void renderCamera(unsigned /*w*/,unsigned /*h*/) override {
         glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
