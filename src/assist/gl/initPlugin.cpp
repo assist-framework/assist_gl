@@ -24,7 +24,7 @@ public:
     static void update_gl_context() {
         GLContext::getGlContext()->m_models.clear();
 
-        for(auto it_task = core::Context::getRootContext()->getTasks().begin(); it_task!=core::Context::getRootContext()->getTasks().end(); ++it_task) {
+        for(auto it_task = core::Context::getRootContext()->getNodes().begin(); it_task!=core::Context::getRootContext()->getNodes().end(); ++it_task) {
             create_visual_model(*it_task);
         }
 
