@@ -18,7 +18,7 @@ public:
 
     virtual unsigned size() = 0;
 
-    virtual core::BaseData::SPtr get(unsigned i) = 0;
+    virtual core::BaseParams::SPtr get(unsigned i) = 0;
 };
 
 template<class T>
@@ -28,7 +28,7 @@ public:
 
     unsigned size() override { return m_data.size(); }
 
-    core::BaseData::SPtr get(unsigned i) override { return m_data[i]; }
+    core::BaseParams::SPtr get(unsigned i) override { return m_data[i]; }
 
     static BaseCameraParams::SPtr create(const std::vector<std::shared_ptr<T> > & v) { return BaseCameraParams::SPtr(new CameraParams(v)); }
 

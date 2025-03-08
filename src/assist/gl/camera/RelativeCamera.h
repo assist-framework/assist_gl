@@ -12,10 +12,10 @@ namespace assist::gl {
 class RelativeCamera : public BaseCamera, public core::DataContainer {
 public:
 
-    Data<double> d_fovy;
+    Params<double> d_fovy;
 
     RelativeCamera()
-    : d_fovy(initData(&d_fovy,40.00, "fovy", "fovy of camera"))
+    : d_fovy(initParams(&d_fovy,40.00, "fovy", "fovy of camera"))
 //    , m_initialized(false)
     {
         resetCamera();
@@ -27,7 +27,7 @@ public:
 
     size_t getCameraId() const override { return (size_t) this; }
 
-    BaseCameraParams::SPtr getCameraParams() const override { return CameraParams<core::BaseData>::create(getData()); }
+    BaseCameraParams::SPtr getCameraParams() const override { return CameraParams<core::BaseParams>::create(getParams()); }
 
     void renderCamera(unsigned /*w*/,unsigned /*h*/) override {
         glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
