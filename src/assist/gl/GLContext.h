@@ -91,13 +91,12 @@ public:
         }
 
         for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
-            if (! (*it)->Attribute("id")) {
+            if (! (*it)->Attribute("name")) {
                 std::cerr << "Cannot load a visual model without id" << std::endl;
                 continue;
             }
 
-            size_t id;
-            (*it)->getAttribute("id",id);
+            std::string id = (*it)->Attribute("name");
             auto node = core::Context::getRootContext()->getNode(id).lock();
             if (node == NULL) {
                 std::cerr << "Cannot create visual model with id " << id << std::endl;
@@ -135,9 +134,8 @@ public:
                 _elem = core::helper::TreeElement::create((*it)->getClassName());
             }
 
-            _elem->setAttribute("id", (*it)->getId());
-            if (!(*it)->getTemplateName().empty()) _elem->setAttribute("template", (*it)->getTemplateName());
             _elem->setAttribute("name", (*it)->getName());
+            if (!(*it)->getTemplateName().empty()) _elem->setAttribute("template", (*it)->getTemplateName());
 
             vm->saveToXml(_elem);
 
