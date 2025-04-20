@@ -9,7 +9,7 @@
 
 namespace assist::gl {
 
-class AbsoluteCamera : public BaseCamera, public core::DataContainer {
+class AbsoluteCamera : public BaseCamera, public core::ParamsContainer {
 public:
 
     Params<double> d_fovy;
