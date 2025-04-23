@@ -85,65 +85,65 @@ public:
 
     const std::set<BaseInteraction*> & getAvailInteraction() { return m_avail_interaction; }
 
-    void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override {
-        for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
-            this->setAttribute(it->first, it->second);
-        }
+    // void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override {
+    //     for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
+    //         this->setAttribute(it->first, it->second);
+    //     }
 
-        for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
-            if (! (*it)->Attribute("name")) {
-                std::cerr << "Cannot load a visual model without id" << std::endl;
-                continue;
-            }
+    //     for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
+    //         if (! (*it)->Attribute("name")) {
+    //             std::cerr << "Cannot load a visual model without id" << std::endl;
+    //             continue;
+    //         }
 
-            std::string id = (*it)->Attribute("name");
-            auto node = core::Context::getRootContext()->getNode(id).lock();
-            if (node == NULL) {
-                std::cerr << "Cannot create visual model with id " << id << std::endl;
-                continue;
-            }
+    //         std::string id = (*it)->Attribute("name");
+    //         auto node = core::Context::getRootContext()->getNode(id).lock();
+    //         if (node == NULL) {
+    //             std::cerr << "Cannot create visual model with id " << id << std::endl;
+    //             continue;
+    //         }
 
-            BaseVisualModel::SPtr vm = VisualFactory::create(node);
-            if (vm == NULL) {
-                std::cerr << "Cannot create visual for type " << node->getClassName() << std::endl;
-                continue;
-            }
+    //         BaseVisualModel::SPtr vm = VisualFactory::create(node);
+    //         if (vm == NULL) {
+    //             std::cerr << "Cannot create visual for type " << node->getClassName() << std::endl;
+    //             continue;
+    //         }
 
-            vm->loadFromXml(*it);
+    //         vm->loadFromXml(*it);
 
-            node->internalData().set<BaseVisualModel>(vm);
-        }
-    }
+    //         node->internalData().set<BaseVisualModel>(vm);
+    //     }
+    // }
 
-    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
-        core::helper::TreeElement::SPtr internalDataXml = core::helper::TreeElement::create(this->getClassName());
+    // void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
+    //     core::helper::TreeElement::SPtr internalDataXml = core::helper::TreeElement::create(this->getClassName());
 
-        for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
-            internalDataXml->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
+    //     for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
+    //         internalDataXml->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
 
-        for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
-            auto vm = (*it)->internalData().get<BaseVisualModel>();
-            if (vm == NULL) continue;
+    //     for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
+    //         auto vm = (*it)->internalData().get<BaseVisualModel>();
+    //         if (vm == NULL) continue;
 
-            core::helper::TreeElement::SPtr _elem;
+    //         core::helper::TreeElement::SPtr _elem;
 
-            if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) {
-                _elem = core::helper::TreeElement::create("DataNode");
-                _elem->setAttribute("className", (*it)->getClassName());
-            } else {
-                _elem = core::helper::TreeElement::create((*it)->getClassName());
-            }
+    //         if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) {
+    //             _elem = core::helper::TreeElement::create("DataNode");
+    //             _elem->setAttribute("className", (*it)->getClassName());
+    //         } else {
+    //             _elem = core::helper::TreeElement::create((*it)->getClassName());
+    //         }
 
-            _elem->setAttribute("name", (*it)->getName());
-            if (!(*it)->getTemplateName().empty()) _elem->setAttribute("template", (*it)->getTemplateName());
+    //         _elem->setAttribute("name", (*it)->getName());
+    //         if (!(*it)->getTemplateName().empty()) _elem->setAttribute("template", (*it)->getTemplateName());
 
-            vm->saveToXml(_elem);
+    //         vm->saveToXml(_elem);
 
-            internalDataXml->insertEndChild(_elem);
-        }
+    //         internalDataXml->insertEndChild(_elem);
+    //     }
 
-        currXmlElem->insertEndChild(internalDataXml);
-    }
+    //     currXmlElem->insertEndChild(internalDataXml);
+    // }
 
 private:
     std::vector<BaseVisualModel::WPtr> m_models;

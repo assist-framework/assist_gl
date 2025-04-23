@@ -75,9 +75,9 @@ public:
 
     virtual void wheelEvent(double /*delta*/,bool /*ctrlPressed*/) {}
 
-    virtual void loadFromXml(core::helper::TreeElement::SPtr ) {}
+    // virtual void loadFromXml(core::helper::TreeElement::SPtr ) {}
 
-    virtual void saveToXml(core::helper::TreeElement::SPtr ) {}
+    // virtual void saveToXml(core::helper::TreeElement::SPtr ) {}
 
 };
 

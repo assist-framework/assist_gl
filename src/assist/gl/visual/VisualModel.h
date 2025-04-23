@@ -3,6 +3,7 @@
 #include <assist/core/model/nodes/DataNode.h>
 //#include <assist/gl/camera/BaseCamera.h>
 #include <assist/gl/type/BoundingBox.h>
+// #include <assist/xml/XmlLoader.h>
 
 namespace assist::gl {
 
@@ -57,10 +58,10 @@ public:
 
     const BoundingBox & getBBox() { return m_bbox; }
 
-    void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
-        for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
-            currXmlElem->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
-    }
+    // void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
+    //     for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
+    //         currXmlElem->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
+    // }
 
 protected:
     BoundingBox m_bbox;
