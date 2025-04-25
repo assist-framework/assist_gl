@@ -16,7 +16,7 @@ public:
 
 };
 
-class BaseVisualModel : public assist::core::InternalDataContainer::InternalData {
+class BaseVisualModel : public assist::core::InternalData {
     friend class VisulFactory;
 public:
 

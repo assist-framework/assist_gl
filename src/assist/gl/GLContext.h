@@ -15,7 +15,7 @@
 
 namespace assist::gl {
 
-class GLContext : public core::InternalDataContainer::InternalData {
+class GLContext : public core::InternalData {
     friend class BaseCamera;
     friend class BaseInteraction;
     friend class GLContextUpdate;
