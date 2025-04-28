@@ -31,7 +31,7 @@ public:
 
     virtual core::BaseNode::WPtr getNode() = 0;
 
-    virtual const std::string getClassName() = 0;
+    virtual const std::string getClassName() const = 0;
 
     virtual const std::string getFullName() = 0;
 
@@ -82,7 +82,7 @@ public:
 
     const std::string getFullName() override { return getClassName() + ":" + getObjectName(); }
 
-    const std::string getClassName() override {
+    const std::string getClassName() const override {
         if (m_object==NULL) return std::string("Invalid");
         return m_object->getClassName();
     }
