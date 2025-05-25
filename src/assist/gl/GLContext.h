@@ -85,7 +85,7 @@ public:
 
     const std::set<BaseInteraction*> & getAvailInteraction() { return m_avail_interaction; }
 
-    // void loadFromXml(core::helper::TreeElement::SPtr loadedInternalData) override {
+    // void loadFromXml(TreeElement::SPtr loadedInternalData) override {
     //     for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
     //         this->setAttribute(it->first, it->second);
     //     }
@@ -115,8 +115,8 @@ public:
     //     }
     // }
 
-    // void saveToXml(core::helper::TreeElement::SPtr currXmlElem) override {
-    //     core::helper::TreeElement::SPtr internalDataXml = core::helper::TreeElement::create(this->getClassName());
+    // void saveToXml(TreeElement::SPtr currXmlElem) override {
+    //     TreeElement::SPtr internalDataXml = TreeElement::create(this->getClassName());
 
     //     for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
     //         internalDataXml->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
@@ -125,13 +125,13 @@ public:
     //         auto vm = (*it)->internalData().get<BaseVisualModel>();
     //         if (vm == NULL) continue;
 
-    //         core::helper::TreeElement::SPtr _elem;
+    //         TreeElement::SPtr _elem;
 
     //         if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) {
-    //             _elem = core::helper::TreeElement::create("DataNode");
+    //             _elem = TreeElement::create("DataNode");
     //             _elem->setAttribute("className", (*it)->getClassName());
     //         } else {
-    //             _elem = core::helper::TreeElement::create((*it)->getClassName());
+    //             _elem = TreeElement::create((*it)->getClassName());
     //         }
 
     //         _elem->setAttribute("name", (*it)->getName());
