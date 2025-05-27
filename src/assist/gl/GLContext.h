@@ -19,10 +19,12 @@ class GLContext : public core::InternalData {
     friend class BaseCamera;
     friend class BaseInteraction;
     friend class GLContextUpdate;
+    friend class core::InternalDataContainer;
 public:
 
-    GLContext()
-    {}
+    virtual ~GLContext() {
+        core::helper::Scheduler::removeScheduler(this);
+    }
 
     typedef std::shared_ptr<GLContext> SPtr;
 
@@ -145,6 +147,10 @@ public:
     //     currXmlElem->insertEndChild(internalDataXml);
     // }
 
+
+
+
+
 private:
     std::vector<BaseVisualModel::WPtr> m_models;
     std::set<BaseCamera*> m_avail_camera;
@@ -152,7 +158,43 @@ private:
 
     assist::gl::BoundingBox m_simulation_bbox;
 
+    template<class MODEL>
+    static void create_visual_model(MODEL model) {
+        //Shouldn't we try to draw tasks as well ?
+        BaseVisualModel::SPtr visuModelCont = model->internalData().template get<BaseVisualModel>();
+        if (! visuModelCont) {
+            if (std::shared_ptr<BaseVisualModel> visuModel = assist::gl::VisualFactory::getFactory()->create(model)) {
+                model->internalData().template set<BaseVisualModel>(visuModel);
+            }
+        }
 
+        if (visuModelCont)
+            GLContext::getGlContext()->m_models.push_back(visuModelCont);
+    }
+
+    static void update_gl_context() {
+        GLContext::getGlContext()->m_models.clear();
+
+        for(auto it_task = core::Context::getRootContext()->getNodes().begin(); it_task!=core::Context::getRootContext()->getNodes().end(); ++it_task) {
+            create_visual_model(*it_task);
+        }
+
+        //Compute BBox
+        GLContext::getGlContext()->m_simulation_bbox.clear();
+        for(auto it = GLContext::getGlContext()->m_models.cbegin(); it!=GLContext::getGlContext()->m_models.cend(); ++it) {
+            BaseVisualModel::SPtr model = (*it).lock();
+            if (! model) continue;
+
+            model->computeBBox();
+            GLContext::getGlContext()->m_simulation_bbox.include(model->getBBox());
+        }
+    }
+
+    GLContext() {
+        core::helper::Scheduler::addScheduler(this,"gl_scheduler",[](){
+            GLContext::update_gl_context();
+        },100);
+    }
 };
 
 }
