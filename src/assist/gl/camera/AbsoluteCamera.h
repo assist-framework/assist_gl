@@ -9,15 +9,17 @@
 
 namespace assist::gl {
 
-class AbsoluteCamera : public BaseCamera, public core::ParamsContainer {
+class AbsoluteCamera : public BaseCamera {
 public:
 
+    Params<std::string> d_name;
     Params<double> d_fovy;
     Params<Vec3d> d_position;
     Params<Quatd> d_orientation;
 
     AbsoluteCamera()
-    : d_fovy(initParams(&d_fovy,40.00, "fovy", "fovy of camera"))
+    : d_name(initParams(&d_name,std::string("AbsoluteCamera"),"name", "Name of the camera"))
+    , d_fovy(initParams(&d_fovy,40.00, "fovy", "fovy of camera"))
     , d_position(initParams(&d_position, "position", "fovy of camera"))
     , d_orientation(initParams(&d_orientation, "orientation", "fovy of camera"))
 //    , m_norm(0.0)
@@ -27,11 +29,9 @@ public:
 
 	virtual ~AbsoluteCamera() = default;
 
+    const std::string & getName() const override { return d_name.getValue(); };
+
     std::string getClassName() const override { return "AbsoluteCamera"; }
-
-    size_t getCameraId() const override { return (size_t) this; }
-
-    BaseCameraParams::SPtr getCameraParams() const override { return CameraParams<core::BaseParams>::create(getParams()); }
 
     const std::string getClassName() { return "AbsoluteCamera"; }
 
@@ -97,7 +97,7 @@ public:
 //        glGetIntegerv(GL_VIEWPORT,this->m_viewport);
 //    }
 
-    void mouseLeftPressed(int x, int y) {
+    void mouseLeftPressed(int x, int y) override {
         m_x = x;
         m_y = y;
 
@@ -107,7 +107,7 @@ public:
 		m_camera_mode = 1;
 	}
 
-    void mouseRightPressed(int x, int y) {
+    void mouseRightPressed(int x, int y) override {
         m_x = x;
         m_y = y;
 
@@ -117,15 +117,15 @@ public:
 		m_camera_mode = 2;
 	}
 
-    void mouseLeftReleased() {
+    void mouseLeftReleased() override {
         m_camera_mode = 0;
     }
 
-    void mouseRightReleased() {
+    void mouseRightReleased() override {
         m_camera_mode = 0;
     }
 
-    void wheelEvent(double delta,bool ctrlPressed) {
+    void wheelEvent(double delta,bool ctrlPressed) override {
 		m_camera_mode = 0;
 		if(!ctrlPressed)
         {
@@ -137,7 +137,7 @@ public:
         }
 	}
 
-    virtual void mouseMoveEvent(int x, int y) {
+    virtual void mouseMoveEvent(int x, int y) override {
         int dx = x-m_x;
         int dy = y-m_y;
 

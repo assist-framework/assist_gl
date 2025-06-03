@@ -9,13 +9,15 @@
 
 namespace assist::gl {
 
-class RelativeCamera : public BaseCamera, public core::ParamsContainer {
+class RelativeCamera : public BaseCamera {
 public:
 
+    Params<std::string> d_name;
     Params<double> d_fovy;
 
     RelativeCamera()
-    : d_fovy(initParams(&d_fovy,40.00, "fovy", "fovy of camera"))
+    : d_name(initParams(&d_name,std::string("AbsoluteCamera"),"name", "Name of the camera"))
+    , d_fovy(initParams(&d_fovy,40.00, "fovy", "fovy of camera"))
 //    , m_initialized(false)
     {
         resetCamera();
@@ -25,9 +27,7 @@ public:
 
     std::string getClassName() const override { return "RelativeCamera"; }
 
-    size_t getCameraId() const override { return (size_t) this; }
-
-    BaseCameraParams::SPtr getCameraParams() const override { return CameraParams<core::BaseParams>::create(getParams()); }
+    const std::string & getName() const override { return d_name.getValue(); };
 
     void renderCamera(unsigned /*w*/,unsigned /*h*/) override {
         glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
@@ -60,7 +60,7 @@ public:
 		return  _lookAt - Z * m_distance;
 	}
 
-    void mouseLeftPressed(int x, int y) {
+    void mouseLeftPressed(int x, int y) override {
         m_x = x;
         m_y = y;
 
@@ -70,7 +70,7 @@ public:
 		m_camera_mode = 1;
 	}
 
-    void mouseRightPressed(int x, int y) {
+    void mouseRightPressed(int x, int y) override {
         m_x = x;
         m_y = y;
 
@@ -80,17 +80,17 @@ public:
 		m_camera_mode = 2;
 	}
 
-    void mouseLeftReleased() {
+    void mouseLeftReleased() override {
         m_camera_mode = 0;
         m_lookAt = computeLookAt();
     }
 
-    void mouseRightReleased() {
+    void mouseRightReleased() override {
         m_camera_mode = 0;
         m_lookAt = computeLookAt();
     }
 
-    void wheelEvent(double delta,bool ctrlPressed) {
+    void wheelEvent(double delta,bool ctrlPressed) override {
 		m_camera_mode = 0;
 		if(!ctrlPressed)
 		{
@@ -102,11 +102,9 @@ public:
 		}
 	}
 
-//    const std::string getFullName() override { return getClassName() + ":" + getName(); }
-
     const std::string getClassName() { return "RelativeCamera"; }
 
-    void mouseMoveEvent(int x, int y) {
+    void mouseMoveEvent(int x, int y) override {
         int dx = x-m_x;
         int dy = y-m_y;
 
@@ -211,7 +209,6 @@ private:
 	Vector3 m_lookAt;
 	Quat    m_clicked_orientation;
 
-	bool m_distanceSet;
 	double m_distance;
 
     Quat m_orientation;
