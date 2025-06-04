@@ -31,6 +31,8 @@ public:
 
     virtual void resetCamera() = 0;
 
+    virtual void window_size_changed(int /*x*/, int /*y*/) {}
+
     virtual void mouseLeftPressed(int /*x*/, int /*y*/) {}
 
     virtual void mouseRightPressed(int /*x*/, int /*y*/) {}
