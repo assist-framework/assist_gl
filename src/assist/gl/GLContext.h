@@ -42,7 +42,7 @@ public:
 //        glEnableClientState(GL_VERTEX_ARRAY);
     }
 
-    void draw(DisplayFlag * flag) {
+    void draw(const DisplayFlag * flag) {
         for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
             BaseVisualModel::SPtr model = (*it).lock();
             if (! model) continue;

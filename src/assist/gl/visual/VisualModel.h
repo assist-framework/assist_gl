@@ -8,12 +8,45 @@
 namespace assist::gl {
 
 //class BaseCamera;
-class DisplayFlag : public core::InternalDataContainer {
+class DisplayFlag {
 public:
 
-    DisplayFlag(core::InternalDataOwner * o)
-    : core::InternalDataContainer(o) {}
+    friend inline std::istream& operator>>(std::istream& in,  DisplayFlag & map) {
+        std::string tempVal;
 
+        map.m_flags.clear();
+        while(std::getline(in, tempVal, ' '))
+        {
+            map.m_flags[tempVal] = true;
+        }
+        return in;
+    }
+
+    friend inline std::ostream& operator<<(std::ostream& out, const DisplayFlag& map) {
+        for(auto & item : map.m_flags)
+            if(item.second)
+                out<<item.first<<" ";
+        return out;
+    }
+
+
+    bool getFlag(const std::string & str) const {
+        auto it = m_flags.find(str);
+        if (it==m_flags.cend()) return false;
+        return it->second;
+    }
+
+    void setFlag(const std::string & str,bool v) {
+        m_flags[str] = v;
+    }
+
+    bool hasFlag(const std::string & str) const {
+        auto it = m_flags.find(str);
+        return it!=m_flags.cend();
+    }
+
+private:
+    std::map<std::string,bool> m_flags;
 };
 
 class BaseVisualModel : public assist::core::InternalData {
@@ -46,13 +79,13 @@ public:
 
     virtual void computeBBox(assist::gl::BoundingBox &) {}
 
-    virtual void preDraw(DisplayFlag * /*cam*/) {}
+    virtual void preDraw(const DisplayFlag * /*cam*/) {}
 
-    virtual void draw(DisplayFlag * /*c*/) {}
+    virtual void draw(const DisplayFlag * /*c*/) {}
 
-    virtual void drawTransparent(DisplayFlag * /*cam*/) {}
+    virtual void drawTransparent(const DisplayFlag * /*cam*/) {}
 
-    virtual void postDraw(DisplayFlag * /*cam*/) {}
+    virtual void postDraw(const DisplayFlag * /*cam*/) {}
 
     virtual void init() {}
 
