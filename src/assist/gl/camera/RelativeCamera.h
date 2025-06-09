@@ -30,11 +30,6 @@ public:
     const std::string & getName() const override { return d_name.getValue(); };
 
     void renderCamera(unsigned /*w*/,unsigned /*h*/) override {
-        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
-        glLoadIdentity();                // Reset The Projection Matrix
-        glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
-        glLoadIdentity();
-
         const Quat & ori = getOrientation();
         const Vector3 & pos = getPosition();
 

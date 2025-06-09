@@ -36,12 +36,6 @@ public:
         return getGlContext()->m_models;
     }
 
-    void clear() {
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        glClearDepth(1.0);
-//        glEnableClientState(GL_VERTEX_ARRAY);
-    }
-
     void draw(const DisplayFlag * flag) {
         for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
             BaseVisualModel::SPtr model = (*it).lock();
