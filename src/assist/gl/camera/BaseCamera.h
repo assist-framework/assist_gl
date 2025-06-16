@@ -25,7 +25,7 @@ public:
 
     virtual std::string getClassName() const = 0;
 
-    virtual const std::string & getName() const  = 0;
+    virtual const char * getName() const  = 0;
 
     virtual void renderCamera(unsigned w,unsigned h) = 0;
 

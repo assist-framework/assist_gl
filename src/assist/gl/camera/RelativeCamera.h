@@ -27,7 +27,7 @@ public:
 
     std::string getClassName() const override { return "RelativeCamera"; }
 
-    const std::string & getName() const override { return d_name.getValue(); };
+    const char * getName() const override { return d_name.getValue().c_str(); };
 
     void renderCamera(unsigned /*w*/,unsigned /*h*/) override {
         const Quat & ori = getOrientation();
