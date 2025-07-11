@@ -33,7 +33,7 @@ bool load(assist::gl::GLContext * glc, TreeElement::SPtr loadedInternalData) {
         }
 
         std::string id = (*it)->Attribute("name");
-        auto node = core::Context::getRootContext()->getNode(id).lock();
+        auto node = core::Context::getRootContext()->getNode(id);
         if (node == NULL) {
             std::cerr << "Cannot create visual model with id " << id << std::endl;
             continue;
