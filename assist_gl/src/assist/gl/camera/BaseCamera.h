@@ -37,9 +37,13 @@ public:
 
     virtual void mouseRightPressed(int /*x*/, int /*y*/) {}
 
+    virtual void mouseMiddlePressed(int /*x*/, int /*y*/) {}
+
     virtual void mouseLeftReleased() {}
 
     virtual void mouseRightReleased() {}
+
+    virtual void mouseMiddleReleased() {}
 
     virtual void mouseMoveEvent(int /*x*/, int /*y*/) {}
 
