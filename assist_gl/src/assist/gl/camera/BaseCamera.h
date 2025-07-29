@@ -12,7 +12,7 @@ namespace assist::gl {
 
 class GLContext;
 
-class BaseCamera : public core::ParamsContainer {
+class BaseCamera : public virtual core::ParamsContainer {
     friend class CameraFactory;
 public:
 
