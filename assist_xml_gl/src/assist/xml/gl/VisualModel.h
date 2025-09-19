@@ -12,7 +12,7 @@ bool save(assist::gl::BaseVisualModel * bvm, TreeElement::SPtr currXmlElem) {
     return true;
 }
 
-bool load(assist::gl::BaseVisualModel * bvm, TreeElement::SPtr currXmlElem) {
+bool load(assist::gl::BaseVisualModel * /*bvm*/, TreeElement::SPtr /*currXmlElem*/) {
     // // for each attribute in xmlElem, find corresponding parameter and set its value
     //     // for (auto& attr : xmlElem->attributes()) {
     //     //     // find parameter with matching name and update it
