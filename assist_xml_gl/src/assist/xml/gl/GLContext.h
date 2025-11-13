@@ -21,7 +21,7 @@ namespace assist::xml {
 // void loadFromXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
 // void saveToXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
 
-bool load(assist::gl::GLContext * glc, TreeElement::SPtr loadedInternalData) {
+bool load(assist::gl::GLContext * glc, TreeElement * loadedInternalData) {
     for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
         glc->setParam(it->first, it->second);
     }
@@ -53,7 +53,7 @@ bool load(assist::gl::GLContext * glc, TreeElement::SPtr loadedInternalData) {
     return true;
 }
 
-bool save(assist::gl::GLContext * glc, TreeElement::SPtr currXmlElem) {
+bool save(assist::gl::GLContext * glc, TreeElement * currXmlElem) {
     // TreeElement::SPtr internalDataXml = TreeElement::create(glc->getClassName());
 
     for (auto itdp = glc->getParams().cbegin(); itdp != glc->getParams().cend(); itdp++)
@@ -63,21 +63,21 @@ bool save(assist::gl::GLContext * glc, TreeElement::SPtr currXmlElem) {
         auto vm = (*it)->internalData().get<gl::BaseVisualModel>();
         if (vm == NULL) continue;
 
-        TreeElement::SPtr _elem;
-
         if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) {
-            _elem = TreeElement::create("DataNode");
+            TreeElement * _elem = currXmlElem->createChild("DataNode");
             _elem->setAttribute("className", (*it)->getClassName());
+
+            _elem->setAttribute("name", (*it)->getName());
+            if (! std::string((*it)->getTemplateName()).empty()) _elem->setAttribute("template", (*it)->getTemplateName());
+
+            xml::XMLFactory::save(vm, _elem);  // Call the non-member function
         } else {
-            _elem = TreeElement::create((*it)->getClassName());
+            TreeElement * _elem = currXmlElem->createChild((*it)->getClassName());
+            _elem->setAttribute("name", (*it)->getName());
+            if (! std::string((*it)->getTemplateName()).empty()) _elem->setAttribute("template", (*it)->getTemplateName());
+
+            xml::XMLFactory::save(vm, _elem);  // Call the non-member function
         }
-
-        _elem->setAttribute("name", (*it)->getName());
-        if (! std::string((*it)->getTemplateName()).empty()) _elem->setAttribute("template", (*it)->getTemplateName());
-
-        xml::XMLFactory::save(vm, _elem);  // Call the non-member function
-
-        currXmlElem->insertEndChild(_elem);
     }
 
     // currXmlElem->insertEndChild(internalDataXml);
