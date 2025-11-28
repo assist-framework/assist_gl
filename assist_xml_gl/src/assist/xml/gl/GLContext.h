@@ -17,72 +17,82 @@
 
 namespace assist::xml {
 
-// Forward declaration of the XML functions for BaseVisualModel
-// void loadFromXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
-// void saveToXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
 
-bool load(assist::gl::GLContext * glc, TreeElement * loadedInternalData) {
-    for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
-        glc->setParam(it->first, it->second);
+namespace XML_GLContext {
+    // Forward declaration of the XML functions for BaseVisualModel
+    // void loadFromXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
+    // void saveToXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
+
+    bool load(assist::gl::GLContext * glc, TreeElement * loadedInternalData) {
+        for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
+            glc->setParam(it->first, it->second);
+        }
+
+        for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
+            if (! (*it)->Attribute("name")) {
+                std::cerr << "Cannot load a visual model without id" << std::endl;
+                continue;
+            }
+
+            std::string id = (*it)->Attribute("name");
+            auto node = core::Context::getRootContext()->getNode(id);
+            if (node == NULL) {
+                std::cerr << "Cannot create visual model with id " << id << std::endl;
+                continue;
+            }
+
+            gl::BaseVisualModel::SPtr vm = gl::VisualFactory::create(node);
+            if (vm == NULL) {
+                std::cerr << "Cannot create visual for type " << node->getClassName() << std::endl;
+                continue;
+            }
+
+            xml::XMLLoadFactory::invoke(vm.get(), *it);  // Call the non-member function
+
+            node->internalData().set<gl::BaseVisualModel>(vm);
+        }
+
+        return true;
     }
 
-    for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
-        if (! (*it)->Attribute("name")) {
-            std::cerr << "Cannot load a visual model without id" << std::endl;
-            continue;
+    bool save(assist::gl::GLContext * glc, TreeElement * currXmlElem) {
+        // TreeElement::SPtr internalDataXml = TreeElement::create(glc->getClassName());
+
+        for (auto itdp = glc->getParams().cbegin(); itdp != glc->getParams().cend(); itdp++)
+            currXmlElem->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
+
+        for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
+            auto vm = (*it)->internalData().get<gl::BaseVisualModel>();
+            if (vm == NULL) continue;
+
+            if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) {
+                TreeElement * _elem = currXmlElem->createChild("DataNode");
+                _elem->setAttribute("className", (*it)->getClassName());
+
+                _elem->setAttribute("name", (*it)->getName());
+                if (! std::string((*it)->getTemplateName()).empty()) _elem->setAttribute("template", (*it)->getTemplateName());
+
+                xml::XMLSaveFactory::invoke(vm, _elem);  // Call the non-member function
+            } else {
+                TreeElement * _elem = currXmlElem->createChild((*it)->getClassName());
+                _elem->setAttribute("name", (*it)->getName());
+                if (! std::string((*it)->getTemplateName()).empty()) _elem->setAttribute("template", (*it)->getTemplateName());
+
+                xml::XMLSaveFactory::invoke(vm, _elem);  // Call the non-member function
+            }
         }
 
-        std::string id = (*it)->Attribute("name");
-        auto node = core::Context::getRootContext()->getNode(id);
-        if (node == NULL) {
-            std::cerr << "Cannot create visual model with id " << id << std::endl;
-            continue;
-        }
+        // currXmlElem->insertEndChild(internalDataXml);
 
-        gl::BaseVisualModel::SPtr vm = gl::VisualFactory::create(node);
-        if (vm == NULL) {
-            std::cerr << "Cannot create visual for type " << node->getClassName() << std::endl;
-            continue;
-        }
-
-        xml::XMLFactory::load(vm.get(), *it);  // Call the non-member function
-
-        node->internalData().set<gl::BaseVisualModel>(vm);
+        return true;
     }
 
-    return true;
-}
-
-bool save(assist::gl::GLContext * glc, TreeElement * currXmlElem) {
-    // TreeElement::SPtr internalDataXml = TreeElement::create(glc->getClassName());
-
-    for (auto itdp = glc->getParams().cbegin(); itdp != glc->getParams().cend(); itdp++)
-        currXmlElem->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
-
-    for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
-        auto vm = (*it)->internalData().get<gl::BaseVisualModel>();
-        if (vm == NULL) continue;
-
-        if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) {
-            TreeElement * _elem = currXmlElem->createChild("DataNode");
-            _elem->setAttribute("className", (*it)->getClassName());
-
-            _elem->setAttribute("name", (*it)->getName());
-            if (! std::string((*it)->getTemplateName()).empty()) _elem->setAttribute("template", (*it)->getTemplateName());
-
-            xml::XMLFactory::save(vm, _elem);  // Call the non-member function
-        } else {
-            TreeElement * _elem = currXmlElem->createChild((*it)->getClassName());
-            _elem->setAttribute("name", (*it)->getName());
-            if (! std::string((*it)->getTemplateName()).empty()) _elem->setAttribute("template", (*it)->getTemplateName());
-
-            xml::XMLFactory::save(vm, _elem);  // Call the non-member function
-        }
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        xml::XMLLoadFactory::add<gl::GLContext>(&load);
+        xml::XMLSaveFactory::add<gl::GLContext>(&save);
     }
 
-    // currXmlElem->insertEndChild(internalDataXml);
-
-    return true;
 }
 
 }
