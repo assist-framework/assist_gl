@@ -37,7 +37,7 @@ public:
 
     void renderCamera(unsigned w,unsigned h) override {
         //Compute BBox
-        auto bbox = GLContext::getGlContext()->getBBox();
+        auto & bbox = GLContext::getGlContext()->getBBox();
         bbox.clear();
         for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
             BaseVisualModel::SPtr model = get_gl(*it);
@@ -183,7 +183,7 @@ public:
 
     virtual void resetCamera() override {
         //Compute BBox
-        auto bbox = GLContext::getGlContext()->getBBox();
+        auto & bbox = GLContext::getGlContext()->getBBox();
         bbox.clear();
         for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
             BaseVisualModel::SPtr model = get_gl(*it);
