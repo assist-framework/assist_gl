@@ -29,7 +29,7 @@ public:
 
 	virtual ~AbsoluteCamera() = default;
 
-    const char * getName() const override { return d_name.getValue().c_str(); };
+    const char * getName() const override { return d_name.getValue().c_str(); }
 
     std::string getClassName() const override { return "AbsoluteCamera"; }
 

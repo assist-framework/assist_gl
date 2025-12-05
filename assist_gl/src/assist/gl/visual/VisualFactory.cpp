@@ -2,11 +2,13 @@
 
 namespace assist::gl {
 
-//static VisualFactory * s_factory = NULL;
+    BaseVisualModel* default_visual(core::InternalDataOwner *) {
+        return NULL;
+    }
 
-//VisualFactory * VisualFactory::getFactory() {
-//    if (s_factory == NULL) s_factory = new VisualFactory();
-//    return s_factory;
-//}
+    static void initPlugin(void) __attribute__((constructor));
+    static void initPlugin(void) {
+        VisualFactory::add<core::InternalDataOwner>(&default_visual);
+    }
 
 }
