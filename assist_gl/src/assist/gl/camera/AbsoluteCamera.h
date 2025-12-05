@@ -31,8 +31,6 @@ public:
 
     const char * getName() const override { return d_name.getValue().c_str(); }
 
-    std::string getClassName() const override { return "AbsoluteCamera"; }
-
     const std::string getClassName() { return "AbsoluteCamera"; }
 
     void renderCamera(unsigned w,unsigned h) override {

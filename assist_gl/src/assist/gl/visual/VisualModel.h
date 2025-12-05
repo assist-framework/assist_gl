@@ -62,12 +62,6 @@ public:
     : d_show(initParams(&d_show, true, "show","Show the object"))
     {}
 
-    virtual const std::string getClassName() const = 0;
-
-    virtual const std::string getFullName() = 0;
-
-    const std::string getName() { return getFullName(); }
-
     void computeBBox() {
         m_bbox.clear();
         computeBBox(m_bbox);
@@ -87,7 +81,9 @@ public:
 
     const BoundingBox & getBBox() { return m_bbox; }
 
-    virtual core::InternalDataOwner * getOwner() = 0;
+    virtual core::InternalDataOwner * getOwner() { return NULL; }
+
+    virtual std::string getFullName() const = 0;
 
 protected:
     BoundingBox m_bbox;
@@ -105,17 +101,7 @@ public:
 
     inline OBJECT * getThis() {  return m_object; }
 
-    const std::string getFullName() override { return getClassName() + ":" + getObjectName(); }
-
-    const std::string getClassName() const override {
-        if (m_object==NULL) return std::string("Invalid");
-        return m_object->getClassName();
-    }
-
-    const std::string getObjectName() {
-        if (m_object==NULL) return std::string("Invalid");
-        return m_object->getName();
-    }
+    std::string getFullName() const override { return getClassName() + ":" + m_object->getName(); }
 
     core::InternalDataOwner * getOwner() override { return m_object; }
 

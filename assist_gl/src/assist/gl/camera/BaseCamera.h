@@ -12,7 +12,7 @@ namespace assist::gl {
 
 class GLContext;
 
-class BaseCamera : public virtual core::ParamsContainer {
+class BaseCamera : public BaseVisualModel {
     friend class CameraFactory;
 public:
 
@@ -22,8 +22,6 @@ public:
     BaseCamera();
 
     virtual ~BaseCamera();
-
-    virtual std::string getClassName() const = 0;
 
     virtual const char * getName() const  = 0;
 
@@ -48,6 +46,8 @@ public:
     virtual void mouseMoveEvent(int /*x*/, int /*y*/) {}
 
     virtual void wheelEvent(double /*delta*/,bool /*ctrlPressed*/) {}
+
+    std::string getFullName() const { return getName(); }
 
 };
 
