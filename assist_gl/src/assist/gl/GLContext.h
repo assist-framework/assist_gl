@@ -32,21 +32,21 @@ public:
         return core::Context::getRootContext()->internalData().get_or_create<GLContext>();
     }
 
-    static const std::vector<BaseVisualModel::WPtr> & getVisualModelFromContext() {
-        return getGlContext()->m_models;
-    }
+//    static const std::vector<BaseVisualModel::WPtr> & getVisualModelFromContext() {
+//        return getGlContext()->m_models;
+//    }
 
     void draw(const DisplayFlag * flag) {
-        for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
-            BaseVisualModel::SPtr model = (*it).lock();
+        for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
+            BaseVisualModel::SPtr model = get_gl(*it);
             if (! model) continue;
             if (! model->d_show.getValue()) continue;
 
             model->preDraw(flag);
         }
 
-        for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
-            BaseVisualModel::SPtr model = (*it).lock();
+        for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
+            BaseVisualModel::SPtr model = get_gl(*it);
             if (! model) continue;
             if (! model->d_show.getValue()) continue;
 
@@ -54,8 +54,8 @@ public:
             model->draw(flag);
         }
 
-        for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
-            BaseVisualModel::SPtr model = (*it).lock();
+        for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
+            BaseVisualModel::SPtr model = get_gl(*it);
             if (! model) continue;
             if (! model->d_show.getValue()) continue;
 
@@ -63,8 +63,8 @@ public:
             model->drawTransparent(flag);
         }
 
-        for(auto it = m_models.cbegin(); it!=m_models.cend(); ++it) {
-            BaseVisualModel::SPtr model = (*it).lock();
+        for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
+            BaseVisualModel::SPtr model = get_gl(*it);
             if (! model) continue;
             if (! model->d_show.getValue()) continue;
 
@@ -146,49 +146,48 @@ public:
 
 
 private:
-    std::vector<BaseVisualModel::WPtr> m_models;
+//    std::vector<BaseVisualModel::WPtr> m_models;
     std::set<BaseCamera*> m_avail_camera;
     std::set<BaseInteraction*> m_avail_interaction;
-
     assist::gl::BoundingBox m_simulation_bbox;
 
-    template<class MODEL>
-    static void create_visual_model(MODEL model) {
-        //Shouldn't we try to draw tasks as well ?
-        BaseVisualModel::SPtr visuModelCont = model->internalData().template get<BaseVisualModel>();
-        if (! visuModelCont) {
-            if (std::shared_ptr<BaseVisualModel> visuModel = assist::gl::VisualFactory::getFactory()->create(model)) {
-                model->internalData().template set<BaseVisualModel>(visuModel);
-            }
-        }
+//    template<class MODEL>
+//    static void create_visual_model(MODEL model) {
+//        //Shouldn't we try to draw tasks as well ?
+//        BaseVisualModel::SPtr visuModelCont = model->internalData().template get<BaseVisualModel>();
+//        if (! visuModelCont) {
+//            if (std::shared_ptr<BaseVisualModel> visuModel = assist::gl::VisualFactory::invoke(model)) {
+//                model->internalData().template set<BaseVisualModel>(visuModel);
+//            }
+//        }
 
-        if (visuModelCont)
-            GLContext::getGlContext()->m_models.push_back(visuModelCont);
-    }
+//        if (visuModelCont)
+//            GLContext::getGlContext()->m_models.push_back(visuModelCont);
+//    }
 
-    static void update_gl_context() {
-        GLContext::getGlContext()->m_models.clear();
+//    static void update_gl_context() {
+//        GLContext::getGlContext()->m_models.clear();
 
-        for(auto it_task = core::Context::getRootContext()->getNodes().begin(); it_task!=core::Context::getRootContext()->getNodes().end(); ++it_task) {
-            create_visual_model(*it_task);
-        }
+//        for(auto it_task = core::Context::getRootContext()->getNodes().begin(); it_task!=core::Context::getRootContext()->getNodes().end(); ++it_task) {
+//            create_visual_model(*it_task);
+//        }
 
-        //Compute BBox
-        GLContext::getGlContext()->m_simulation_bbox.clear();
-        for(auto it = GLContext::getGlContext()->m_models.cbegin(); it!=GLContext::getGlContext()->m_models.cend(); ++it) {
-            BaseVisualModel::SPtr model = (*it).lock();
-            if (! model) continue;
+//        //Compute BBox
+//        GLContext::getGlContext()->m_simulation_bbox.clear();
+//        for(auto it = GLContext::getGlContext()->m_models.cbegin(); it!=GLContext::getGlContext()->m_models.cend(); ++it) {
+//            BaseVisualModel::SPtr model = (*it).lock();
+//            if (! model) continue;
 
-            model->computeBBox();
-            GLContext::getGlContext()->m_simulation_bbox.include(model->getBBox());
-        }
-    }
+//            model->computeBBox();
+//            GLContext::getGlContext()->m_simulation_bbox.include(model->getBBox());
+//        }
+//    }
 
-    GLContext() {
-        core::helper::Scheduler::addScheduler(this,"gl_scheduler",[](){
-            GLContext::update_gl_context();
-        },100);
-    }
+//    GLContext() {
+//        core::helper::Scheduler::addScheduler(this,"gl_scheduler",[](){
+//            GLContext::update_gl_context();
+//        },100);
+//    }
 };
 
 }

@@ -36,6 +36,17 @@ public:
     const std::string getClassName() { return "AbsoluteCamera"; }
 
     void renderCamera(unsigned w,unsigned h) override {
+        //Compute BBox
+        auto bbox = GLContext::getGlContext()->getBBox();
+        bbox.clear();
+        for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
+            BaseVisualModel::SPtr model = get_gl(*it);
+            if (! model) continue;
+
+            model->computeBBox();
+            bbox.include(model->getBBox());
+        }
+
 //        if (m_norm*10<GLContext::getGlContext()->getSimulationSize()) {
 //            resetCamera();
 //            m_norm = GLContext::getGlContext()->getSimulationSize();
@@ -171,7 +182,16 @@ public:
 	}
 
     virtual void resetCamera() override {
+        //Compute BBox
         auto bbox = GLContext::getGlContext()->getBBox();
+        bbox.clear();
+        for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
+            BaseVisualModel::SPtr model = get_gl(*it);
+            if (! model) continue;
+
+            model->computeBBox();
+            bbox.include(model->getBBox());
+        }
 
         auto & pos = d_position.beginEdit();
         pos = Vector3(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],

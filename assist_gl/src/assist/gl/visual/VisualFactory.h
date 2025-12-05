@@ -1,80 +1,124 @@
 #pragma once
 
 #include <assist/gl/visual/VisualModel.h>
-//#include <assist/core/data/Data.h>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/model/nodes/TaskNode.h>
+#include <assist/core/factory/TreeFactory.h>
 
 namespace assist::gl {
 
-class VisualFactory {
+//class VisualFactory {
+//public:
+
+//    class BaseCreator {
+//    public:
+//        typedef std::shared_ptr<BaseCreator> SPtr;
+
+//        virtual bool canCreate(core::BaseNode::WPtr ) = 0;
+
+//        virtual BaseVisualModel::SPtr create(core::BaseNode::WPtr ) = 0;
+//    };
+
+//    template<class OBJECT,class VISUAL_OBJECT>
+//    class Creator : public BaseCreator {
+//    public:
+
+//        bool canCreate(core::BaseNode::WPtr d) override {
+//            auto node = d.lock();
+//            if (!node) return false;
+
+//            return node->canCast(typeid(OBJECT));
+//        }
+
+//        BaseVisualModel::SPtr create(core::BaseNode::WPtr t) override {
+//            auto node = t.lock();
+//            if (!node) return NULL;
+
+//            OBJECT * obj = core::helper::AbiCast::abi_dynamic_cast<OBJECT>(node->toBase(),typeid(assist::core::Base));
+//            if (!obj) return NULL;
+
+//            VISUAL_OBJECT * res = new VISUAL_OBJECT();
+//            res->m_node = t;
+//            res->m_object = obj;
+
+//            res->init();
+
+//            return BaseVisualModel::SPtr(res);
+//        }
+//    };
+
+//    static VisualFactory * getFactory();
+
+//    class RegisterClass {
+//    public:
+
+//        template<class OBJECT,class VISUAL_OBJECT>
+//        static RegisterClass add_gl() {
+//            getFactory()->m_creators.push_back(BaseCreator::SPtr(new Creator<OBJECT,VISUAL_OBJECT>()));
+//            return RegisterClass();
+//        }
+
+//        operator int() { return 0; }
+//    };
+
+//    static BaseVisualModel::SPtr create(core::BaseNode::WPtr d) {
+//        for (unsigned i=0;i<getFactory()->m_creators.size();i++) {
+//            if (getFactory()->m_creators[i]->canCreate(d)) {
+//                return getFactory()->m_creators[i]->create(d);
+//            }
+//        }
+
+//        return NULL;
+//    }
+
+//private:
+//    std::vector<BaseCreator::SPtr> m_creators;
+
+//    VisualFactory() {}
+//};
+
+struct VisualFactoryTag{};
+
+// Factory pour le SAVE de n’importe quel type T
+class VisualFactory : public assist::core::TreeFactory<
+    struct VisualFactoryTag,    // Tag unique
+    BaseVisualModel*                 // RETURN
+> {
 public:
-
-    class BaseCreator {
-    public:
-        typedef std::shared_ptr<BaseCreator> SPtr;
-
-        virtual bool canCreate(core::BaseNode::WPtr ) = 0;
-
-        virtual BaseVisualModel::SPtr create(core::BaseNode::WPtr ) = 0;
-    };
-
-    template<class OBJECT,class VISUAL_OBJECT>
-    class Creator : public BaseCreator {
-    public:
-
-        bool canCreate(core::BaseNode::WPtr d) override {
-            auto node = d.lock();
-            if (!node) return false;
-
-            return node->canCast(typeid(OBJECT));
-        }
-
-        BaseVisualModel::SPtr create(core::BaseNode::WPtr t) override {
-            auto node = t.lock();
-            if (!node) return NULL;
-
-            OBJECT * obj = core::helper::AbiCast::abi_dynamic_cast<OBJECT>(node->toBase(),typeid(assist::core::Base));
-            if (!obj) return NULL;
-
-            VISUAL_OBJECT * res = new VISUAL_OBJECT();
-            res->m_node = t;
-            res->m_object = obj;
-
-            res->init();
-
-            return BaseVisualModel::SPtr(res);
-        }
-    };
-
-    static VisualFactory * getFactory();
 
     class RegisterClass {
     public:
 
-        template<class OBJECT,class VISUAL_OBJECT>
-        static RegisterClass add_gl() {
-            getFactory()->m_creators.push_back(BaseCreator::SPtr(new Creator<OBJECT,VISUAL_OBJECT>()));
+        RegisterClass() {}
+
+        template<class INTERNAL_OBJECT,class WIDGET>
+        static BaseVisualModel* create_gl(INTERNAL_OBJECT * d) {
+            return new WIDGET(d);
+        }
+
+        template<class WIDGET>
+        RegisterClass add_gl() {
+            typedef typename WIDGET::INTERNAL_OBJECT INTERNAL_OBJECT;
+            VisualFactory::add<INTERNAL_OBJECT>(&create_gl<INTERNAL_OBJECT,WIDGET>);
             return RegisterClass();
         }
 
         operator int() { return 0; }
     };
-
-    static BaseVisualModel::SPtr create(core::BaseNode::WPtr d) {
-        for (unsigned i=0;i<getFactory()->m_creators.size();i++) {
-            if (getFactory()->m_creators[i]->canCreate(d)) {
-                return getFactory()->m_creators[i]->create(d);
-            }
-        }
-
-        return NULL;
-    }
-
-private:
-    std::vector<BaseCreator::SPtr> m_creators;
-
-    VisualFactory() {}
 };
+
+inline BaseVisualModel::SPtr get_gl(core::InternalDataOwner * d) {
+    auto w = d->internalData().template get<BaseVisualModel>();
+    if (w!=NULL) return w;
+
+    auto widget = VisualFactory::invoke(d);
+    if (widget != NULL) return BaseVisualModel::SPtr(widget);
+
+    return NULL;
+}
+
+template<class T>
+inline BaseVisualModel::SPtr get_gl(std::shared_ptr<T> d) { return get_gl(d.get()); }
+
 
 }
