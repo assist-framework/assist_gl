@@ -45,8 +45,21 @@ public:
         return it!=m_flags.cend();
     }
 
+    template<class T>
+    void set(T * flag) const {
+        m_type_flags[&typeid(T)] = flag;
+    }
+
+    template<class T>
+    const T * get() const {
+        auto it = m_type_flags.find(&typeid(T));
+        if (it == m_type_flags.cend()) return NULL;
+        return it->second;
+    }
+
 private:
     std::map<std::string,bool> m_flags;
+    mutable std::map<const std::type_info *, void *> m_type_flags;
 };
 
 class BaseVisualModel : public assist::core::InternalData {
