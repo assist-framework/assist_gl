@@ -51,6 +51,7 @@ private:
 
 class BaseVisualModel : public assist::core::InternalData {
     friend class VisulFactory;
+    friend class GLContext;
 public:
 
     typedef std::shared_ptr<BaseVisualModel> SPtr;
@@ -73,14 +74,9 @@ public:
         }
     }
 
-    void updateBBox() {
-        m_bbox.clear();
-        computeBBox(m_bbox);
-        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
-            (*it)->updateBBox();
-            m_bbox.include((*it)->m_bbox);
-        }
-    }
+
+protected:
+    virtual void update_child_models() {}
 
     virtual void computeBBox(assist::gl::BoundingBox &) {}
 
@@ -94,37 +90,74 @@ public:
 
     virtual void init() {}
 
+public:
     const BoundingBox & getBBox() { return m_bbox; }
 
     virtual core::InternalDataOwner * getOwner() { return NULL; }
 
     virtual std::string getFullName() const = 0;
 
-//    virtual BaseVisualModelIterator::SPtr getChildIterator() {
-//        std::vector<BaseVisualModelIterator::BaseVisualContainer::SPtr> containers;
-
-
-//        if (auto obj = dynamic_cast<core::ParamsContainer*>(getOwner())) {
-//            containers.push_back(BaseVisualModelIterator::create_container(obj->getParams()));
-//        }
-
-//        if (auto obj = dynamic_cast<core::BaseLinkContainer*>(getOwner())) {
-////            containers.push_back(BaseVisualModelIterator::create_container(obj->getInputLinks()));
-////            containers.push_back(BaseVisualModelIterator::create_container(obj->getOutputLinks()));
-//            containers.push_back(BaseVisualModelIterator::create_container(obj->getInOutputLinks()));
-////            containers.push_back(BaseVisualModelIterator::create_container(obj->getDataListInputs()));
-//            containers.push_back(BaseVisualModelIterator::create_container(obj->getDataOuts()));
-//        }
-
-//        return BaseVisualModelIterator::SPtr(new BaseVisualModelIterator(containers));
-//    }
-
     virtual const std::set<BaseVisualModel*> & getChilds() { return m_childs; }
+
+
+
 
 protected:
     BoundingBox m_bbox;
     std::set<BaseVisualModel*> m_childs;
     BaseVisualModel * m_parent;
+
+protected:
+    void do_computeBBox() {
+        m_bbox.clear();
+        computeBBox(m_bbox);
+        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
+            (*it)->do_computeBBox();
+            m_bbox.include((*it)->m_bbox);
+        }
+    }
+
+    void do_preDraw(const DisplayFlag * cam) {
+        preDraw(cam);
+        for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
+            (*it)->do_preDraw(cam);
+        }
+    }
+
+    void do_draw(const DisplayFlag * cam) {
+        draw(cam);
+        for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
+            (*it)->do_preDraw(cam);
+        }
+    }
+
+    void do_drawTransparent(const DisplayFlag * cam) {
+        drawTransparent(cam);
+        for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
+            (*it)->do_drawTransparent(cam);
+        }
+    }
+
+    void do_postDraw(const DisplayFlag * cam) {
+        postDraw(cam);
+        for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
+            (*it)->do_postDraw(cam);
+        }
+    }
+
+    void do_init() {
+        init();
+        for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
+            (*it)->do_init();
+        }
+    }
+
+    void do_update_child_models() {
+        update_child_models();
+        for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
+            (*it)->do_update_child_models();
+        }
+    }
 };
 
 template<class OBJECT>
@@ -144,26 +177,7 @@ public:
 
     core::InternalDataOwner * getOwner() override { return m_object; }
 
-//    virtual BaseVisualModelIterator::SPtr getChildIterator() override {
-//        std::vector<BaseVisualModelIterator::BaseVisualContainer::SPtr> containers;
-
-
-//        if (auto obj = dynamic_cast<core::ParamsContainer*>(m_object)) {
-//            containers.push_back(BaseVisualModelIterator::create_container(obj->getParams()));
-//        }
-
-//        if (auto obj = dynamic_cast<core::BaseLinkContainer*>(m_object)) {
-////            containers.push_back(BaseVisualModelIterator::create_container(obj->getInputLinks()));
-////            containers.push_back(BaseVisualModelIterator::create_container(obj->getOutputLinks()));
-//            containers.push_back(BaseVisualModelIterator::create_container(obj->getInOutputLinks()));
-////            containers.push_back(BaseVisualModelIterator::create_container(obj->getDataListInputs()));
-//            containers.push_back(BaseVisualModelIterator::create_container(obj->getDataOuts()));
-//        }
-
-//        return BaseVisualModelIterator::SPtr(new BaseVisualModelIterator(containers));
-//    }
-
-private:
+protected:
     OBJECT * m_object;
 };
 

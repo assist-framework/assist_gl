@@ -24,7 +24,7 @@ public:
 
     GLContext()
     : BaseVisualModel(NULL) {
-        create_nodes_visual_models();
+        do_update_child_models();
     }
 
     virtual ~GLContext() {
@@ -44,31 +44,31 @@ public:
     std::string getFullName() const { return "Opengl Context"; }
 
     void draw(const DisplayFlag * flag) {
-        create_nodes_visual_models();
+        do_update_child_models();
 
         for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) {
-            (*it)->preDraw(flag);
+            (*it)->do_preDraw(flag);
         }
 
         for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) {
             if (! (*it)->d_show.getValue()) continue;
 
 //            activateGlOptions();
-            (*it)->draw(flag);
+            (*it)->do_draw(flag);
         }
 
         for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) {
             if (! (*it)->d_show.getValue()) continue;
 
 //            activateGlOptions();
-            (*it)->drawTransparent(flag);
+            (*it)->do_drawTransparent(flag);
         }
 
         for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) {
             if (! (*it)->d_show.getValue()) continue;
 
 //            activateGlOptions();
-            (*it)->postDraw(flag);
+            (*it)->do_postDraw(flag);
         }
     }
 
@@ -78,13 +78,8 @@ public:
 
     const std::set<BaseInteraction*> & getAvailInteraction() { return m_avail_interaction; }
 
-private:
-//    std::vector<BaseVisualModel::WPtr> m_models;
-    std::set<BaseCamera*> m_avail_camera;
-    std::set<BaseInteraction*> m_avail_interaction;
-//    assist::gl::BoundingBox m_simulation_bbox;
 
-    void create_nodes_visual_models() {
+    void update_child_models() override {
         for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
             auto w = (*it)->internalData().get<BaseVisualModel>();
             if (w==NULL) {
@@ -95,6 +90,18 @@ private:
             }
         }
     }
+
+    inline void updateBBox() {
+        do_computeBBox();
+    }
+
+private:
+//    std::vector<BaseVisualModel::WPtr> m_models;
+    std::set<BaseCamera*> m_avail_camera;
+    std::set<BaseInteraction*> m_avail_interaction;
+//    assist::gl::BoundingBox m_simulation_bbox;
+
+
 
 //    template<class MODEL>
 //    static void create_visual_model(MODEL model) {
