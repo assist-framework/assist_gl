@@ -18,13 +18,14 @@ public:
     Params<Quatd> d_orientation;
 
     AbsoluteCamera()
-    : d_name(initParams(&d_name,std::string("AbsoluteCamera"),"name", "Name of the camera"))
+    : BaseCamera()
+    , d_name(initParams(&d_name,std::string("AbsoluteCamera"),"name", "Name of the camera"))
     , d_fovy(initParams(&d_fovy,40.00, "fovy", "fovy of camera"))
     , d_position(initParams(&d_position, "position", "fovy of camera"))
     , d_orientation(initParams(&d_orientation, "orientation", "fovy of camera"))
 //    , m_norm(0.0)
     {
-        resetCamera();
+        AbsoluteCamera::resetCamera();
     }
 
 	virtual ~AbsoluteCamera() = default;
@@ -35,15 +36,7 @@ public:
 
     void renderCamera(unsigned w,unsigned h) override {
         //Compute BBox
-        auto & bbox = GLContext::getGlContext()->getBBox();
-        bbox.clear();
-        for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
-            BaseVisualModel::SPtr model = get_gl(*it);
-            if (! model) continue;
-
-            model->computeBBox();
-            bbox.include(model->getBBox());
-        }
+        GLContext::getGlContext()->updateBBox();
 
 //        if (m_norm*10<GLContext::getGlContext()->getSimulationSize()) {
 //            resetCamera();
@@ -179,17 +172,10 @@ public:
 		d_position.setValue(d_position.getValue() + Z*dy*simulation_size*0.0002);
 	}
 
-    virtual void resetCamera() override {
+    void resetCamera() override {
         //Compute BBox
-        auto & bbox = GLContext::getGlContext()->getBBox();
-        bbox.clear();
-        for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
-            BaseVisualModel::SPtr model = get_gl(*it);
-            if (! model) continue;
-
-            model->computeBBox();
-            bbox.include(model->getBBox());
-        }
+        GLContext::getGlContext()->updateBBox();
+        const auto & bbox = GLContext::getGlContext()->getBBox();
 
         auto & pos = d_position.beginEdit();
         pos = Vector3(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],

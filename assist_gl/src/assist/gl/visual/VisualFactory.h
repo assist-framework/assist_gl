@@ -82,7 +82,8 @@ struct VisualFactoryTag{};
 // Factory pour le SAVE de n’importe quel type T
 class VisualFactory : public assist::core::TreeFactory<
     struct VisualFactoryTag,    // Tag unique
-    BaseVisualModel*                 // RETURN
+    BaseVisualModel*,           // RETURN
+    BaseVisualModel*            // ARGUMENT (parent)
 > {
 public:
 
@@ -92,8 +93,8 @@ public:
         RegisterClass() {}
 
         template<class INTERNAL_OBJECT,class WIDGET>
-        static BaseVisualModel* create_gl(INTERNAL_OBJECT * d) {
-            return new WIDGET(d);
+        static BaseVisualModel* create_gl(INTERNAL_OBJECT * d,BaseVisualModel * parent) {
+            return new WIDGET(d,parent);
         }
 
         template<class WIDGET>
@@ -107,18 +108,18 @@ public:
     };
 };
 
-inline BaseVisualModel::SPtr get_gl(core::InternalDataOwner * d) {
-    auto w = d->internalData().template get<BaseVisualModel>();
-    if (w!=NULL) return w;
+//inline BaseVisualModel::SPtr get_gl(core::InternalDataOwner * d,BaseVisualModel * parent) {
+//    auto w = d->internalData().template get<BaseVisualModel>();
+//    if (w!=NULL) return w;
 
-    auto widget = VisualFactory::invoke(d);
-    if (widget != NULL) return BaseVisualModel::SPtr(widget);
+//    auto widget = VisualFactory::invoke(d,parent);
+//    if (widget != NULL) return BaseVisualModel::SPtr(widget);
 
-    return NULL;
-}
+//    return NULL;
+//}
 
-template<class T>
-inline BaseVisualModel::SPtr get_gl(std::shared_ptr<T> d) { return get_gl(d.get()); }
+//template<class T>
+//inline BaseVisualModel::SPtr get_gl(std::shared_ptr<T> d,BaseVisualModel * parent) { return get_gl(d.get(),parent); }
 
 
 }

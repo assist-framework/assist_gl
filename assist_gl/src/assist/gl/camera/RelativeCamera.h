@@ -16,7 +16,8 @@ public:
     Params<double> d_fovy;
 
     RelativeCamera()
-    : d_name(initParams(&d_name,std::string("AbsoluteCamera"),"name", "Name of the camera"))
+    : BaseCamera()
+    , d_name(initParams(&d_name,std::string("AbsoluteCamera"),"name", "Name of the camera"))
     , d_fovy(initParams(&d_fovy,40.00, "fovy", "fovy of camera"))
 //    , m_initialized(false)
     {

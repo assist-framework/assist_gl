@@ -41,7 +41,7 @@ namespace XML_GLContext {
                 continue;
             }
 
-            gl::BaseVisualModel::SPtr vm = gl::get_gl(node);
+            gl::BaseVisualModel::SPtr vm = node->internalData().get<gl::BaseVisualModel>();
             if (vm == NULL) {
                 std::cerr << "Cannot create visual for type " << node->getClassName() << std::endl;
                 continue;

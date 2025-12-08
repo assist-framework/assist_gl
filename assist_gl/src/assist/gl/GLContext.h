@@ -15,12 +15,17 @@
 
 namespace assist::gl {
 
-class GLContext : public core::InternalData {
+class GLContext : public BaseVisualModel {
     friend class BaseCamera;
     friend class BaseInteraction;
     friend class GLContextUpdate;
     friend class core::InternalDataContainer;
 public:
+
+    GLContext()
+    : BaseVisualModel(NULL) {
+        create_nodes_visual_models();
+    }
 
     virtual ~GLContext() {
         core::helper::Scheduler::removeScheduler(this);
@@ -28,128 +33,68 @@ public:
 
     typedef std::shared_ptr<GLContext> SPtr;
 
-    static GLContext::SPtr getGlContext() {
-        return core::Context::getRootContext()->internalData().get_or_create<GLContext>();
+    static GLContext * getGlContext() {
+        return core::Context::getRootContext()->internalData().get_or_create<GLContext>().get();
     }
 
 //    static const std::vector<BaseVisualModel::WPtr> & getVisualModelFromContext() {
 //        return getGlContext()->m_models;
 //    }
 
+    std::string getFullName() const { return "Opengl Context"; }
+
     void draw(const DisplayFlag * flag) {
-        for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
-            BaseVisualModel::SPtr model = get_gl(*it);
-            if (! model) continue;
-            if (! model->d_show.getValue()) continue;
+        create_nodes_visual_models();
 
-            model->preDraw(flag);
+        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) {
+            (*it)->preDraw(flag);
         }
 
-        for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
-            BaseVisualModel::SPtr model = get_gl(*it);
-            if (! model) continue;
-            if (! model->d_show.getValue()) continue;
+        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) {
+            if (! (*it)->d_show.getValue()) continue;
 
 //            activateGlOptions();
-            model->draw(flag);
+            (*it)->draw(flag);
         }
 
-        for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
-            BaseVisualModel::SPtr model = get_gl(*it);
-            if (! model) continue;
-            if (! model->d_show.getValue()) continue;
+        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) {
+            if (! (*it)->d_show.getValue()) continue;
 
 //            activateGlOptions();
-            model->drawTransparent(flag);
+            (*it)->drawTransparent(flag);
         }
 
-        for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
-            BaseVisualModel::SPtr model = get_gl(*it);
-            if (! model) continue;
-            if (! model->d_show.getValue()) continue;
+        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) {
+            if (! (*it)->d_show.getValue()) continue;
 
 //            activateGlOptions();
-            model->postDraw(flag);
+            (*it)->postDraw(flag);
         }
     }
 
-    double getSimulationSize() const { return m_simulation_bbox.norm(); }
-
-    inline assist::gl::BoundingBox & getBBox() { return m_simulation_bbox; }
+    double getSimulationSize() const { return m_bbox.norm(); }
 
     const std::set<BaseCamera*> & getAvailCamera() { return m_avail_camera; }
 
     const std::set<BaseInteraction*> & getAvailInteraction() { return m_avail_interaction; }
 
-    // void loadFromXml(TreeElement::SPtr loadedInternalData) override {
-    //     for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
-    //         this->setAttribute(it->first, it->second);
-    //     }
-
-    //     for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
-    //         if (! (*it)->Attribute("name")) {
-    //             std::cerr << "Cannot load a visual model without id" << std::endl;
-    //             continue;
-    //         }
-
-    //         std::string id = (*it)->Attribute("name");
-    //         auto node = core::Context::getRootContext()->getNode(id).lock();
-    //         if (node == NULL) {
-    //             std::cerr << "Cannot create visual model with id " << id << std::endl;
-    //             continue;
-    //         }
-
-    //         BaseVisualModel::SPtr vm = VisualFactory::create(node);
-    //         if (vm == NULL) {
-    //             std::cerr << "Cannot create visual for type " << node->getClassName() << std::endl;
-    //             continue;
-    //         }
-
-    //         vm->loadFromXml(*it);
-
-    //         node->internalData().set<BaseVisualModel>(vm);
-    //     }
-    // }
-
-    // void saveToXml(TreeElement::SPtr currXmlElem) override {
-    //     TreeElement::SPtr internalDataXml = TreeElement::create(this->getClassName());
-
-    //     for (auto itdp = this->getParams().cbegin(); itdp != this->getParams().cend(); itdp++)
-    //         internalDataXml->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
-
-    //     for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
-    //         auto vm = (*it)->internalData().get<BaseVisualModel>();
-    //         if (vm == NULL) continue;
-
-    //         TreeElement::SPtr _elem;
-
-    //         if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) {
-    //             _elem = TreeElement::create("DataNode");
-    //             _elem->setAttribute("className", (*it)->getClassName());
-    //         } else {
-    //             _elem = TreeElement::create((*it)->getClassName());
-    //         }
-
-    //         _elem->setAttribute("name", (*it)->getName());
-    //         if (!(*it)->getTemplateName().empty()) _elem->setAttribute("template", (*it)->getTemplateName());
-
-    //         vm->saveToXml(_elem);
-
-    //         internalDataXml->insertEndChild(_elem);
-    //     }
-
-    //     currXmlElem->insertEndChild(internalDataXml);
-    // }
-
-
-
-
-
 private:
 //    std::vector<BaseVisualModel::WPtr> m_models;
     std::set<BaseCamera*> m_avail_camera;
     std::set<BaseInteraction*> m_avail_interaction;
-    assist::gl::BoundingBox m_simulation_bbox;
+//    assist::gl::BoundingBox m_simulation_bbox;
+
+    void create_nodes_visual_models() {
+        for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
+            auto w = (*it)->internalData().get<BaseVisualModel>();
+            if (w==NULL) {
+                auto widget = VisualFactory::invoke((*it),this);
+                if (widget != NULL) {
+                    (*it)->internalData().set<BaseVisualModel>(std::shared_ptr<BaseVisualModel>(widget));
+                }
+            }
+        }
+    }
 
 //    template<class MODEL>
 //    static void create_visual_model(MODEL model) {
