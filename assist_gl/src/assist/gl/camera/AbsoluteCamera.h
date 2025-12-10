@@ -32,7 +32,7 @@ public:
 
     const char * getName() const override { return d_name.getValue().c_str(); }
 
-    const std::string getClassName() { return "AbsoluteCamera"; }
+    std::string getClassName() const override { return "AbsoluteCamera"; }
 
     void renderCamera(unsigned w,unsigned h) override {
         //Compute BBox

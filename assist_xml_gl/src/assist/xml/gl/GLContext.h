@@ -41,15 +41,13 @@ namespace XML_GLContext {
                 continue;
             }
 
-            gl::BaseVisualModel::SPtr vm = node->internalData().get<gl::BaseVisualModel>();
+            gl::BaseVisualModel * vm = gl::get_gl(node,glc);
             if (vm == NULL) {
                 std::cerr << "Cannot create visual for type " << node->getClassName() << std::endl;
                 continue;
             }
 
-            xml::XMLLoadFactory::invoke(vm.get(), *it);  // Call the non-member function
-
-            node->internalData().set<gl::BaseVisualModel>(vm);
+            xml::XMLLoadFactory::invoke(vm, *it);  // Call the non-member function
         }
 
         return true;

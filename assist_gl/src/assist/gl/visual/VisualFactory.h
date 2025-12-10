@@ -79,7 +79,7 @@ namespace assist::gl {
 
 struct VisualFactoryTag {
 
-    static BaseVisualModel* defaultHandler(void * data, const std::type_info & runtime_type, BaseVisualModel*) {
+    static BaseVisualModel* defaultHandler(void * /*data*/, const std::type_info & /*runtime_type*/, BaseVisualModel*) {
         return NULL;
     }
 
@@ -114,18 +114,21 @@ public:
     };
 };
 
-//inline BaseVisualModel::SPtr get_gl(core::InternalDataOwner * d,BaseVisualModel * parent) {
-//    auto w = d->internalData().template get<BaseVisualModel>();
-//    if (w!=NULL) return w;
+inline BaseVisualModel * get_gl(core::InternalDataOwner * d,BaseVisualModel * parent) {
+   auto w = d->internalData().template get<BaseVisualModel>();
+   if (w!=NULL) return w.get();
 
-//    auto widget = VisualFactory::invoke(d,parent);
-//    if (widget != NULL) return BaseVisualModel::SPtr(widget);
+   auto widget = VisualFactory::invoke(d,parent);
+   if (widget == NULL) return NULL;
 
-//    return NULL;
-//}
+   BaseVisualModel::SPtr sptr(widget);
+   d->internalData().set<BaseVisualModel>(sptr);
 
-//template<class T>
-//inline BaseVisualModel::SPtr get_gl(std::shared_ptr<T> d,BaseVisualModel * parent) { return get_gl(d.get(),parent); }
+   return sptr.get();
+}
+
+template<class T>
+inline BaseVisualModel * get_gl(std::shared_ptr<T> d,BaseVisualModel * parent) { return get_gl(d.get(),parent); }
 
 
 }
