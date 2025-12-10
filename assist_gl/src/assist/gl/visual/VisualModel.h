@@ -173,26 +173,7 @@ protected:
     }
 };
 
-template<class OBJECT>
-class VisualModel : public BaseVisualModel {
-    friend class VisualFactory;
-public:
 
-    typedef OBJECT INTERNAL_OBJECT;
-
-    VisualModel(OBJECT * obj, BaseVisualModel * parent)
-    : BaseVisualModel(parent)
-    , m_object(obj) {}
-
-    inline OBJECT * getThis() {  return m_object; }
-
-    std::string getFullName() const override { return getClassName() + ":" + m_object->getName(); }
-
-    core::InternalDataOwner * getOwner() override { return m_object; }
-
-protected:
-    OBJECT * m_object;
-};
 
 
 }

@@ -4,6 +4,7 @@
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/factory/TreeFactory.h>
+#include <assist/core/model/nodes/BaseNode.h>
 
 namespace assist::gl {
 
@@ -130,5 +131,32 @@ inline BaseVisualModel * get_gl(core::InternalDataOwner * d,BaseVisualModel * pa
 template<class T>
 inline BaseVisualModel * get_gl(std::shared_ptr<T> d,BaseVisualModel * parent) { return get_gl(d.get(),parent); }
 
+template<class OBJECT>
+class VisualModel : public BaseVisualModel {
+    friend class VisualFactory;
+public:
+
+    typedef OBJECT INTERNAL_OBJECT;
+
+    VisualModel(OBJECT * obj, BaseVisualModel * parent)
+    : BaseVisualModel(parent)
+    , m_object(obj) {
+        // Vérification à la compilation si OBJECT hérite de core::ParamsContainer
+        if constexpr (std::is_base_of_v<core::ParamsContainer, OBJECT>) {
+            for (auto it = m_object->getParams().cbegin(); it != m_object->getParams().cend(); ++it) {
+                VisualFactory::invoke(*it, this);
+            }
+        }
+    }
+
+    inline OBJECT * getThis() {  return m_object; }
+
+    std::string getFullName() const override { return getClassName() + ":" + m_object->getName(); }
+
+    core::InternalDataOwner * getOwner() override { return m_object; }
+
+protected:
+    OBJECT * m_object;
+};
 
 }
