@@ -77,7 +77,13 @@ namespace assist::gl {
 //    VisualFactory() {}
 //};
 
-struct VisualFactoryTag{};
+struct VisualFactoryTag {
+
+    static BaseVisualModel* defaultHandler(void * data, const std::type_info & runtime_type, BaseVisualModel*) {
+        return NULL;
+    }
+
+};
 
 // Factory pour le SAVE de n’importe quel type T
 class VisualFactory : public assist::core::TreeFactory<
