@@ -10,7 +10,15 @@ namespace assist::xml {
 namespace XML_BaseVisualModel {
 
     bool save(assist::gl::BaseVisualModel * bvm, TreeElement * currXmlElem) {
-        return XML_ParamsContainer::save(bvm,currXmlElem);
+        XML_ParamsContainer::save(bvm,currXmlElem);
+
+        for (auto it=bvm->getChilds().cbegin();it!=bvm->getChilds().cend();it++) {
+            gl::BaseVisualModel * vm = *it;
+            auto child = currXmlElem->createChild(vm->getClassName());
+            xml::XMLSaveFactory::invoke(vm, child);  // Call the non-member function
+        }
+
+        return true;
     }
 
     bool load(assist::gl::BaseVisualModel * bvm, TreeElement * currXmlElem) {

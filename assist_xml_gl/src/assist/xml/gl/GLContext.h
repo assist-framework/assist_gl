@@ -59,10 +59,8 @@ namespace XML_GLContext {
         for (auto itdp = glc->getParams().cbegin(); itdp != glc->getParams().cend(); itdp++)
             currXmlElem->setAttribute((*itdp)->getName(), (*itdp)->getValueString());
 
-        for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
-            gl::BaseVisualModel * vm = gl::get_gl(*it,glc);
-            if (vm == NULL) continue;
-
+        for (auto it=glc->getChilds().cbegin();it!=glc->getChilds().cend();it++) {
+            gl::BaseVisualModel * vm = *it;
             auto child = currXmlElem->createChild(vm->getClassName());
             xml::XMLSaveFactory::invoke(vm, child);  // Call the non-member function
 
