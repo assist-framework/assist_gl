@@ -37,11 +37,9 @@ public:
         return core::Context::getRootContext()->internalData().get_or_create<GLContext>().get();
     }
 
-//    static const std::vector<BaseVisualModel::WPtr> & getVisualModelFromContext() {
-//        return getGlContext()->m_models;
-//    }
+    const char * getName() const override { return "Context"; }
 
-    std::string getFullName() const { return "Opengl Context"; }
+    std::string getGlClassName() const { return "GLContext"; }
 
     void draw(const DisplayFlag * flag) {
         do_update_child_models();
@@ -78,6 +76,19 @@ public:
 
     const std::set<BaseInteraction*> & getAvailInteraction() { return m_avail_interaction; }
 
+    void update_scene() {
+        BaseVisualModel::do_update_child_models();
+    }
+
+    void updateBBox() {
+        do_computeBBox();
+    }
+
+private:
+//    std::vector<BaseVisualModel::WPtr> m_models;
+    std::set<BaseCamera*> m_avail_camera;
+    std::set<BaseInteraction*> m_avail_interaction;
+//    assist::gl::BoundingBox m_simulation_bbox;
 
     void update_child_models() override {
         for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
@@ -90,18 +101,6 @@ public:
             }
         }
     }
-
-    inline void updateBBox() {
-        do_computeBBox();
-    }
-
-private:
-//    std::vector<BaseVisualModel::WPtr> m_models;
-    std::set<BaseCamera*> m_avail_camera;
-    std::set<BaseInteraction*> m_avail_interaction;
-//    assist::gl::BoundingBox m_simulation_bbox;
-
-
 
 //    template<class MODEL>
 //    static void create_visual_model(MODEL model) {

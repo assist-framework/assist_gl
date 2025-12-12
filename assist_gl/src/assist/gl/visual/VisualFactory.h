@@ -131,15 +131,18 @@ inline BaseVisualModel * get_gl(core::InternalDataOwner * d,BaseVisualModel * pa
 template<class T>
 inline BaseVisualModel * get_gl(std::shared_ptr<T> d,BaseVisualModel * parent) { return get_gl(d.get(),parent); }
 
+
+
+
 template<class OBJECT>
-class VisualModel : public BaseVisualModel {
+class VisualModel : public BaseVisualModelOwner {
     friend class VisualFactory;
 public:
 
     typedef OBJECT INTERNAL_OBJECT;
 
     VisualModel(OBJECT * obj, BaseVisualModel * parent)
-    : BaseVisualModel(parent)
+    : BaseVisualModelOwner(parent)
     , m_object(obj) {
         // Vérification à la compilation si OBJECT hérite de core::ParamsContainer
         if constexpr (std::is_base_of_v<core::ParamsContainer, OBJECT>) {
@@ -152,9 +155,13 @@ public:
 
     inline OBJECT * getThis() {  return m_object; }
 
-    std::string getFullName() const override { return getClassName() + ":" + m_object->getName(); }
+    const char * getName() const override { return m_object->getName(); }
 
-    core::InternalDataOwner * getOwner() override { return m_object; }
+    core::InternalDataOwner * getOwner() { return m_object; }
+
+    std::string getClassName() const override { return core::helper::NameDecoder::decodeClassName(typeid(OBJECT)); }
+
+    std::string getGlClassName() const override { return core::helper::NameDecoder::decodeClassName(typeid(*this)); }
 
 protected:
     OBJECT * m_object;

@@ -62,7 +62,7 @@ private:
     mutable std::map<const std::type_info *, void *> m_type_flags;
 };
 
-class BaseVisualModel : public assist::core::InternalData {
+class BaseVisualModel : public virtual assist::core::InternalData {
     friend class VisulFactory;
     friend class GLContext;
 public:
@@ -106,14 +106,20 @@ protected:
 public:
     const BoundingBox & getBBox() { return m_bbox; }
 
-    virtual core::InternalDataOwner * getOwner() { return NULL; }
+    virtual const char * getName() const = 0;
 
-    virtual std::string getFullName() const = 0;
+    virtual std::string getGlClassName() const = 0;
 
     virtual const std::set<BaseVisualModel*> & getChilds() { return m_childs; }
 
-
-
+    BaseVisualModel * getChild(const std::string & classname,const std::string & name) {
+        for (BaseVisualModel* child : getChilds()) {
+           if (child->getClassName() == classname && name == child->getName())            {
+               return child;
+           }
+        }
+        return NULL;
+    }
 
 protected:
     BoundingBox m_bbox;
@@ -173,7 +179,15 @@ protected:
     }
 };
 
+class BaseVisualModelOwner : public BaseVisualModel {
+public:
 
+    BaseVisualModelOwner(BaseVisualModel * parent)
+    : BaseVisualModel(parent) {}
+
+    virtual core::InternalDataOwner * getOwner() = 0;
+
+};
 
 
 }

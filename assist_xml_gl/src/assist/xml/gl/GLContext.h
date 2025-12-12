@@ -23,27 +23,27 @@ namespace XML_GLContext {
     // void loadFromXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
     // void saveToXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
 
+
+
     bool load(assist::gl::GLContext * glc, TreeElement * loadedInternalData) {
         for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
             glc->setParam(it->first, it->second);
         }
 
+        glc->update_scene();
+
         for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
             if (! (*it)->Attribute("name")) {
-                std::cerr << "Cannot load a visual model without id" << std::endl;
+                std::cerr << "Cannot load a visual model without name" << std::endl;
                 continue;
             }
 
-            std::string id = (*it)->Attribute("name");
-            auto node = core::Context::getRootContext()->getNode(id);
-            if (node == NULL) {
-                std::cerr << "Cannot create visual model with id " << id << std::endl;
-                continue;
-            }
+            std::string name = (*it)->Attribute("name");
+            (*it)->delAttribute("name");
 
-            gl::BaseVisualModel * vm = gl::get_gl(node,glc);
+            auto vm = glc->getChild((*it)->Value(),name);
             if (vm == NULL) {
-                std::cerr << "Cannot create visual for type " << node->getClassName() << std::endl;
+                std::cerr << "Cannot find visual model with className " << (*it)->Value() << " and name " << name << std::endl;
                 continue;
             }
 

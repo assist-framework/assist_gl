@@ -28,6 +28,8 @@ public:
 
     const char * getName() const override { return d_name.getValue().c_str(); }
 
+    std::string getGlClassName() const override { return "RelativeCamera"; }
+
     void renderCamera(unsigned /*w*/,unsigned /*h*/) override {
         const Quat & ori = getOrientation();
         const Vector3 & pos = getPosition();

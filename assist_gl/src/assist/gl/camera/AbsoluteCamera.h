@@ -34,6 +34,8 @@ public:
 
     std::string getClassName() const override { return "AbsoluteCamera"; }
 
+    std::string getGlClassName() const override { return "AbsoluteCamera"; }
+
     void renderCamera(unsigned w,unsigned h) override {
         //Compute BBox
         GLContext::getGlContext()->updateBBox();
