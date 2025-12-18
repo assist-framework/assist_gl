@@ -1,66 +1,10 @@
 #pragma once
 
 #include <assist/core/model/nodes/DataNode.h>
-//#include <assist/gl/camera/BaseCamera.h>
+#include <assist/gl/visual/VisualFlags.h>
 #include <assist/gl/type/BoundingBox.h>
-// #include <assist/xml/XmlLoader.h>
 
 namespace assist::gl {
-
-//class BaseCamera;
-class DisplayFlag {
-public:
-
-    friend inline std::istream& operator>>(std::istream& in,  DisplayFlag & map) {
-        std::string tempVal;
-
-        map.m_flags.clear();
-        while(std::getline(in, tempVal, ' '))
-        {
-            map.m_flags[tempVal] = true;
-        }
-        return in;
-    }
-
-    friend inline std::ostream& operator<<(std::ostream& out, const DisplayFlag& map) {
-        for(auto & item : map.m_flags)
-            if(item.second)
-                out<<item.first<<" ";
-        return out;
-    }
-
-
-    bool getFlag(const std::string & str) const {
-        auto it = m_flags.find(str);
-        if (it==m_flags.cend()) return false;
-        return it->second;
-    }
-
-    void setFlag(const std::string & str,bool v) {
-        m_flags[str] = v;
-    }
-
-    bool hasFlag(const std::string & str) const {
-        auto it = m_flags.find(str);
-        return it!=m_flags.cend();
-    }
-
-    template<class T>
-    void set(T * flag) const {
-        m_type_flags[&typeid(T)] = flag;
-    }
-
-    template<class T>
-    const T * get() const {
-        auto it = m_type_flags.find(&typeid(T));
-        if (it == m_type_flags.cend()) return NULL;
-        return it->second;
-    }
-
-private:
-    std::map<std::string,bool> m_flags;
-    mutable std::map<const std::type_info *, void *> m_type_flags;
-};
 
 class BaseVisualModel : public virtual assist::core::InternalData {
     friend class VisulFactory;
@@ -79,6 +23,11 @@ public:
         if (m_parent) {
             m_parent->m_childs.insert(this);
         }
+
+        d_show.add_callback([this](){
+            for(auto * c : m_childs)
+                c->d_show.setValue(d_show.getValue());
+        });
     }
 
     virtual ~BaseVisualModel() {
@@ -87,27 +36,20 @@ public:
         }
     }
 
-    bool isVisible() {
-        if (m_parent==NULL) return d_show.getValue();
-        else return d_show.getValue() && m_parent->isVisible();
-    }
-
 protected:
     virtual void update_child_models() {}
 
     virtual void computeBBox(assist::gl::BoundingBox &) {}
 
-    virtual void preDraw(const DisplayFlag * /*cam*/) {}
+    virtual void preDraw(VisualFlags * /*cam*/) {}
 
-    virtual void draw(const DisplayFlag * /*c*/) {}
+    virtual void draw(VisualFlags * /*c*/) {}
 
-    virtual void drawTransparent(const DisplayFlag * /*cam*/) {}
+    virtual void drawTransparent(VisualFlags * /*cam*/) {}
 
-    virtual void postDraw(const DisplayFlag * /*cam*/) {}
+    virtual void postDraw(VisualFlags * /*cam*/) {}
 
     virtual void init() {}
-
-
 
 public:
     const BoundingBox & getBBox() { return m_bbox; }
@@ -142,29 +84,29 @@ protected:
         }
     }
 
-    void do_preDraw(const DisplayFlag * cam) {
-        preDraw(cam);
+    void do_preDraw(VisualFlags * cam) {
+        if (d_show.getValue()) preDraw(cam);
         for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
             (*it)->do_preDraw(cam);
         }
     }
 
-    void do_draw(const DisplayFlag * cam) {
-        draw(cam);
+    void do_draw(VisualFlags * cam) {
+        if (d_show.getValue()) draw(cam);
         for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
             (*it)->do_preDraw(cam);
         }
     }
 
-    void do_drawTransparent(const DisplayFlag * cam) {
-        drawTransparent(cam);
+    void do_drawTransparent(VisualFlags * cam) {
+        if (d_show.getValue()) drawTransparent(cam);
         for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
             (*it)->do_drawTransparent(cam);
         }
     }
 
-    void do_postDraw(const DisplayFlag * cam) {
-        postDraw(cam);
+    void do_postDraw(VisualFlags * cam) {
+        if (d_show.getValue()) postDraw(cam);
         for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
             (*it)->do_postDraw(cam);
         }

@@ -41,33 +41,13 @@ public:
 
     std::string getGlClassName() const { return "GLContext"; }
 
-    void draw(const DisplayFlag * flag) {
+    void draw(VisualFlags * flag) {
         do_update_child_models();
 
-        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) {
-            (*it)->do_preDraw(flag);
-        }
-
-        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) {
-            if (! (*it)->d_show.getValue()) continue;
-
-//            activateGlOptions();
-            (*it)->do_draw(flag);
-        }
-
-        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) {
-            if (! (*it)->d_show.getValue()) continue;
-
-//            activateGlOptions();
-            (*it)->do_drawTransparent(flag);
-        }
-
-        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) {
-            if (! (*it)->d_show.getValue()) continue;
-
-//            activateGlOptions();
-            (*it)->do_postDraw(flag);
-        }
+        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) (*it)->do_preDraw(flag);
+        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) (*it)->do_draw(flag);
+        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) (*it)->do_drawTransparent(flag);
+        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) (*it)->do_postDraw(flag);
     }
 
     double getSimulationSize() const { return m_bbox.norm(); }
