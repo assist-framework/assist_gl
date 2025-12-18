@@ -13,12 +13,12 @@ public:
 
     virtual const char * getName() = 0;
 
-    friend inline std::istream& operator>>(std::istream& in, DisplayFlag & map)
+    friend inline std::istream& operator>>(std::istream& in, DisplayFlag & /*map*/)
     {
         return in;
     }
 
-    friend inline std::ostream& operator<<(std::ostream& out, const DisplayFlag & map)
+    friend inline std::ostream& operator<<(std::ostream& out, const DisplayFlag & /*map*/)
     {
         return out;
     }
@@ -56,11 +56,8 @@ private:
 class GeneralFlags : public DisplayFlag {
 public:
 
-
     Params<bool> d_show_axis;
     Params<bool> d_show_bbox;
-
-
 
     Params<bool> d_GL_CULL_FACE;
     Params<bool> d_GL_NORMALIZE;
