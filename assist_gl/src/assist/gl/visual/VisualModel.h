@@ -87,6 +87,10 @@ public:
         }
     }
 
+    bool isVisible() {
+        if (m_parent==NULL) return d_show.getValue();
+        else return d_show.getValue() && m_parent->isVisible();
+    }
 
 protected:
     virtual void update_child_models() {}
@@ -102,6 +106,8 @@ protected:
     virtual void postDraw(const DisplayFlag * /*cam*/) {}
 
     virtual void init() {}
+
+
 
 public:
     const BoundingBox & getBBox() { return m_bbox; }
