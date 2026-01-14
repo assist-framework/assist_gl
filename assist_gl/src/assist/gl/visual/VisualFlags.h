@@ -8,7 +8,7 @@
 
 namespace assist::gl {
 
-class DisplayFlag : public core::ParamsContainer {
+class DisplayFlag : public core::InternalData {
 public:
 
     virtual const char * getName() = 0;
@@ -25,31 +25,25 @@ public:
 };
 
 
-class VisualFlags {
+class VisualFlags : public core::InternalDataOwner {
 public:
 
+    VisualFlags()
+    : m_internaData(this) {}
+
+    const std::type_info& getTypeInfo() const override { return typeid(*this); }
+
+    core::InternalDataContainer & internalData() override { return m_internaData; }
+
     template<class T>
-    T * get() {
-        auto it = m_flags.find(typeid(T).hash_code());
-        if (it == m_flags.cend()) return NULL;
-        return (T*) it->second.get();
-    }
+    inline std::shared_ptr<T> get() { return m_internaData.get<T>(); }
 
 
     template<class T,class... Args>
-    T * create(Args... args) {
-        auto it = m_flags.find(typeid(T).hash_code());
-        if (it != m_flags.cend()) return (T*) it->second.get();
-
-        T * res = new T(args...);
-        m_flags[typeid(T).hash_code()] = std::shared_ptr<DisplayFlag>(res);
-        return res;
-    }
-
-    const std::map<size_t,std::shared_ptr<DisplayFlag> > & getFlags() { return m_flags; }
+    inline std::shared_ptr<T> create(Args... args) { return m_internaData.get_or_create<T>(args...); }
 
 private:
-    std::map<size_t,std::shared_ptr<DisplayFlag> > m_flags;
+    core::InternalDataContainer m_internaData;
 };
 
 
