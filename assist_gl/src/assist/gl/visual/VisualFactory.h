@@ -32,7 +32,7 @@ public:
         template<class INTERNAL_OBJECT,class WIDGET>
         static BaseVisualModel* create_gl(INTERNAL_OBJECT * d,BaseVisualModel * parent) {
             auto w = new WIDGET(d,parent);
-            w->init();
+            w->do_init();
             return w;
         }
 

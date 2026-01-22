@@ -94,7 +94,7 @@ protected:
     void do_draw(VisualFlags * cam) {
         if (d_show.getValue()) draw(cam);
         for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
-            (*it)->do_preDraw(cam);
+            (*it)->do_draw(cam);
         }
     }
 

@@ -10,7 +10,7 @@ namespace assist::gl {
 
 static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void) {
-    //for ce creation of glcontext
+    //force creation of glcontext
     //It will automatically update the context
     GLContext::getGlContext();
 
