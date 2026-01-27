@@ -64,18 +64,18 @@ public:
 //    Params<bool> d_GL_LIGHT_MODEL_AMBIENT;
 
     GeneralFlags()
-    : d_show_axis(initParams(&d_show_axis, false, "show_axis", "Display coordinate axes in the scene"))
-    , d_show_bbox(initParams(&d_show_bbox, false, "show_bbox", "Display bounding boxes around scene objects"))
-    // , d_camera_light(initParams(&d_camera_light, true, "camera_light", "Activate of not lighting"))
-    , d_GL_CULL_FACE(initParams(&d_GL_CULL_FACE, false, "GL_CULL_FACE", "Enable back-face culling"))
-    , d_GL_NORMALIZE(initParams(&d_GL_NORMALIZE, true, "GL_NORMALIZE", "Automatically normalize normal vectors"))
-    , d_GL_BLEND(initParams(&d_GL_BLEND, false, "GL_BLEND", "Enable blending (for transparency)"))
-    , d_GL_DEPTH_TEST(initParams(&d_GL_DEPTH_TEST, true, "GL_DEPTH_TEST", "Enable depth testing"))
-    , d_GL_COLOR_MATERIAL(initParams(&d_GL_COLOR_MATERIAL, false, "GL_COLOR_MATERIAL", "Allow material colors to be set via glColor"))
-    , d_GL_LINE_SMOOTH(initParams(&d_GL_LINE_SMOOTH, false, "GL_LINE_SMOOTH", "Enable anti-aliasing for lines"))
-    , d_GL_MULTISAMPLE(initParams(&d_GL_MULTISAMPLE, false, "GL_MULTISAMPLE", "Enable multisampling for smoother rendering"))
+    : d_show_axis(_init(false, "show_axis", "Display coordinate axes in the scene"))
+    , d_show_bbox(_init(false, "show_bbox", "Display bounding boxes around scene objects"))
+    // , d_camera_light(_init(true, "camera_light", "Activate of not lighting"))
+    , d_GL_CULL_FACE(_init(false, "GL_CULL_FACE", "Enable back-face culling"))
+    , d_GL_NORMALIZE(_init(true, "GL_NORMALIZE", "Automatically normalize normal vectors"))
+    , d_GL_BLEND(_init(false, "GL_BLEND", "Enable blending (for transparency)"))
+    , d_GL_DEPTH_TEST(_init(true, "GL_DEPTH_TEST", "Enable depth testing"))
+    , d_GL_COLOR_MATERIAL(_init(false, "GL_COLOR_MATERIAL", "Allow material colors to be set via glColor"))
+    , d_GL_LINE_SMOOTH(_init(false, "GL_LINE_SMOOTH", "Enable anti-aliasing for lines"))
+    , d_GL_MULTISAMPLE(_init(false, "GL_MULTISAMPLE", "Enable multisampling for smoother rendering"))
 
-    , d_WIREFRAME(initParams(&d_WIREFRAME, false, "WIREFRAME", "Enable wireframe rendering"))
+    , d_WIREFRAME(_init(false, "WIREFRAME", "Enable wireframe rendering"))
     {}
 
     const char * getName() override { return "General"; }
@@ -291,13 +291,13 @@ public:
     Params<SceneLights> d_scene_lights;
 
     LightFlags()
-    : d_lmodel_ambient(initParams(&d_lmodel_ambient, Vec4f(0.f, 0.f, 0.f, 1.f), "lmodel_ambient", "Global ambient light color"))
-    , d_lmodel_twoside(initParams(&d_lmodel_twoside, 0.0f, "lmodel_twoside", "Whether to apply lighting to both sides of surfaces"))
-    , d_lmodel_local(initParams(&d_lmodel_local, 0.0f, "lmodel_local", "Use local viewer model for specular reflection"))
-//    , d_lmodel_specref(initParams(&d_lmodel_specref, Vec4f(1.f, 1.f, 1.f, 1.f), "lmodel_specref", "Global specular reflection color"))
-    , d_GL_LIGHT_MODEL_TWO_SIDE(initParams(&d_GL_LIGHT_MODEL_TWO_SIDE, false, "GL_LIGHT_MODEL_TWO_SIDE", "Enable two-sided lighting"))
-    , d_GL_LIGHT_MODEL_LOCAL_VIEWER(initParams(&d_GL_LIGHT_MODEL_LOCAL_VIEWER, false, "GL_LIGHT_MODEL_LOCAL_VIEWER", "Use local viewer lighting model"))
-    , d_scene_lights(initParams(&d_scene_lights, "scene_lights", "Lighting configuration for the scene"))
+    : d_lmodel_ambient(_init(Vec4f(0.f, 0.f, 0.f, 1.f), "lmodel_ambient", "Global ambient light color"))
+    , d_lmodel_twoside(_init(0.0f, "lmodel_twoside", "Whether to apply lighting to both sides of surfaces"))
+    , d_lmodel_local(_init(0.0f, "lmodel_local", "Use local viewer model for specular reflection"))
+//    , d_lmodel_specref(_init(Vec4f(1.f, 1.f, 1.f, 1.f), "lmodel_specref", "Global specular reflection color"))
+    , d_GL_LIGHT_MODEL_TWO_SIDE(_init(false, "GL_LIGHT_MODEL_TWO_SIDE", "Enable two-sided lighting"))
+    , d_GL_LIGHT_MODEL_LOCAL_VIEWER(_init(false, "GL_LIGHT_MODEL_LOCAL_VIEWER", "Use local viewer lighting model"))
+    , d_scene_lights(_init("scene_lights", "Lighting configuration for the scene"))
     {}
 
     const char * getName() override { return "Light"; }

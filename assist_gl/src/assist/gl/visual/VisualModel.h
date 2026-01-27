@@ -17,7 +17,7 @@ public:
     Params<bool> d_show;
 
     BaseVisualModel(BaseVisualModel * parent)
-    : d_show(initParams(&d_show, true, "show","Show the object"))
+    : d_show(_init(true, "show","Show the object"))
     , m_parent(parent)
     {
         if (m_parent) {

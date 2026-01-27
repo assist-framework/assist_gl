@@ -19,16 +19,16 @@ public:
 
     AbsoluteCamera()
     : BaseCamera()
-    , d_name(initParams(&d_name,std::string("AbsoluteCamera"),"name", "Name of the camera"))
-    , d_fovy(initParams(&d_fovy,40.00, "fovy", "fovy of camera"))
-    , d_position(initParams(&d_position, "position", "fovy of camera"))
-    , d_orientation(initParams(&d_orientation, "orientation", "fovy of camera"))
+    , d_name(_init(std::string("AbsoluteCamera"),"name", "Name of the camera"))
+    , d_fovy(_init(40.00, "fovy", "fovy of camera"))
+    , d_position(_init("position", "fovy of camera"))
+    , d_orientation(_init("orientation", "fovy of camera"))
 //    , m_norm(0.0)
     {
         AbsoluteCamera::resetCamera();
     }
 
-	virtual ~AbsoluteCamera() = default;
+    virtual ~AbsoluteCamera() = default;
 
     const char * getName() const override { return d_name.getValue().c_str(); }
 
