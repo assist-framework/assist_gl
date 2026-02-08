@@ -27,7 +27,7 @@ namespace XML_GLContext {
 
     bool load(assist::gl::GLContext * glc, TreeElement * loadedInternalData) {
         for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
-            glc->setParam(it->first, it->second);
+            glc->setParam((*it)->Value(), (*it)->get());
         }
 
         glc->update_scene();
@@ -38,7 +38,7 @@ namespace XML_GLContext {
                 continue;
             }
 
-            std::string name = (*it)->Attribute("name");
+            std::string name = (*it)->Attribute("name")->get();
             (*it)->delAttribute("name");
 
             auto vm = glc->getChild((*it)->Value(),name);

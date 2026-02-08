@@ -32,7 +32,7 @@ namespace XML_BaseVisualModel {
                 continue;
             }
 
-            std::string name = (*it)->Attribute("name");
+            std::string name = (*it)->Attribute("name")->get();
             (*it)->delAttribute("name");
             auto vm = bvm->getChild((*it)->Value(),name);
             if (vm == NULL) {
