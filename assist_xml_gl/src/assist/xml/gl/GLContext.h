@@ -26,28 +26,29 @@ namespace XML_GLContext {
 
 
     bool load(assist::gl::GLContext * glc, TreeElement * loadedInternalData) {
-        for (auto it=loadedInternalData->attributes().cbegin(); it!=loadedInternalData->attributes().cend(); it++) {
-            glc->setParam((*it)->Value(), (*it)->get());
+        for (auto attr : loadedInternalData->attributes()) {
+            glc->setParam(attr->Value(), attr->get());
         }
 
         glc->update_scene();
 
-        for (auto it=loadedInternalData->childs().cbegin();it!=loadedInternalData->childs().cend();it++) {
-            if (! (*it)->Attribute("name")) {
+        for (auto c : loadedInternalData->childs()) {
+            if (! c->Attribute("name")) {
                 std::cerr << "Cannot load a visual model without name" << std::endl;
                 continue;
             }
 
-            std::string name = (*it)->Attribute("name")->get();
-            (*it)->delAttribute("name");
+            std::string name = c->Attribute("name")->get();
+            // c->delAttribute("name");
+            c->bind(glc);
 
-            auto vm = glc->getChild((*it)->Value(),name);
+            auto vm = glc->getChild(c->Value(),name);
             if (vm == NULL) {
-                std::cerr << "Cannot find visual model with className " << (*it)->Value() << " and name " << name << std::endl;
+                std::cerr << "Cannot find visual model with className " << c->Value() << " and name " << name << std::endl;
                 continue;
             }
 
-            xml::XMLLoadFactory::invoke(vm, *it);  // Call the non-member function
+            xml::XMLLoadFactory::invoke(vm, c);  // Call the non-member function
         }
 
         return true;
@@ -61,7 +62,7 @@ namespace XML_GLContext {
 
         for (auto it=glc->getChilds().cbegin();it!=glc->getChilds().cend();it++) {
             gl::BaseVisualModel * vm = *it;
-            auto child = currXmlElem->createChild(vm->getClassName());
+            auto child = currXmlElem->addChild(vm->getClassName());
             xml::XMLSaveFactory::invoke(vm, child);  // Call the non-member function
 
             // if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) {
