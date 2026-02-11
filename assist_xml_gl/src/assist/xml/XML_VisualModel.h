@@ -10,7 +10,7 @@ namespace assist::xml {
 namespace XML_BaseVisualModel {
 
     bool save(assist::gl::BaseVisualModel * bvm, TreeElement * currXmlElem) {
-        currXmlElem->setAttribute("name",bvm->getName());
+        currXmlElem->writeAttribute("name",bvm->getName());
         XML_ParamsContainer::save(bvm,currXmlElem);
 
 
