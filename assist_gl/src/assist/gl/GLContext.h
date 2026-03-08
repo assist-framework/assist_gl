@@ -69,12 +69,12 @@ private:
     std::set<BaseInteraction*> m_avail_interaction;
 
     void update_child_models() override {
-        for(auto it = core::Context::getRootContext()->getNodes().cbegin(); it!=core::Context::getRootContext()->getNodes().cend(); ++it) {
-            auto w = (*it)->internalData().get<BaseVisualModel>();
+        for(auto n : core::Context::getRootContext()->getNodes()) {
+            auto w = n->internalData().get<BaseVisualModel>();
             if (w==NULL) {
-                auto widget = VisualFactory::invoke((*it),this);
+                auto widget = VisualFactory::invoke(n,this);
                 if (widget != NULL) {
-                    (*it)->internalData().set<BaseVisualModel>(std::shared_ptr<BaseVisualModel>(widget));
+                    n->internalData().set<BaseVisualModel>(std::shared_ptr<BaseVisualModel>(widget));
                 }
             }
         }
