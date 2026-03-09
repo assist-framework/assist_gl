@@ -78,8 +78,8 @@ public:
     , m_object(obj) {
         // Vérification à la compilation si OBJECT hérite de core::ParamsContainer
         if constexpr (std::is_base_of_v<core::ParamsContainer, OBJECT>) {
-            for (auto it = m_object->getParams().cbegin(); it != m_object->getParams().cend(); ++it) {
-                auto v = VisualFactory::invoke(*it, this);
+            for (auto p : m_object->getParams()) {
+                auto v = VisualFactory::invoke(p, this);
                 if (v) v->d_show.setValue(false);
             }
         }

@@ -57,8 +57,8 @@ namespace XML_GLContext {
     bool save(assist::gl::GLContext * glc, TreeElement * currXmlElem) {
         // TreeElement::SPtr internalDataXml = TreeElement::create(glc->getClassName());
 
-        for (auto itdp = glc->getParams().cbegin(); itdp != glc->getParams().cend(); itdp++)
-            currXmlElem->writeAttribute((*itdp)->getName(), (*itdp)->getValueString());
+        for (auto p : glc->getParams())
+            currXmlElem->writeAttribute(p->getName(), p->getValueString());
 
         for (auto it=glc->getChilds().cbegin();it!=glc->getChilds().cend();it++) {
             gl::BaseVisualModel * vm = *it;
