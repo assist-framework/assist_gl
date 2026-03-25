@@ -1,0 +1,875 @@
+{
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/GLContext.h": {
+        "classes": {
+            "GLContext": {
+                "bases": [
+                    "BaseVisualModel"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "BaseVisualModel(NULL)"
+                        ],
+                        "initializers": []
+                    }
+                ],
+                "members": {
+                    "m_avail_camera": {
+                        "type": "std::set<BaseCamera*>"
+                    },
+                    "m_avail_interaction": {
+                        "type": "std::set<BaseInteraction*>"
+                    }
+                },
+                "methods": [
+                    "GLContext()",
+                    "~GLContext()",
+                    "GLContext * getGlContext()",
+                    "char * getName() const override",
+                    "std::string getGlClassName() const",
+                    "void draw(VisualFlags * flag)",
+                    "double getSimulationSize() const",
+                    "std::set<BaseCamera*> & getAvailCamera()",
+                    "std::set<BaseInteraction*> & getAvailInteraction()",
+                    "void update_scene()",
+                    "void updateBBox()",
+                    "void update_child_models() override"
+                ],
+                "namespace": "assist::gl"
+            }
+        },
+        "file_timestamp": 1773217253,
+        "include_path": "assist/gl/GLContext.h",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/AbsoluteCamera.cpp": {
+        "factory": {
+            "add": {
+                "AbsoluteCamera": {
+                    "docs": [
+                        "AbsoluteCamera"
+                    ]
+                }
+            }
+        },
+        "file_timestamp": 1750403887,
+        "include_path": "assist/gl/camera/AbsoluteCamera.cpp",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/AbsoluteCamera.h": {
+        "classes": {
+            "AbsoluteCamera": {
+                "bases": [
+                    "BaseCamera"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "BaseCamera()"
+                        ],
+                        "initializers": [
+                            "d_name(_init(std::string(\"AbsoluteCamera\"),\"name\", \"Name of the camera\"))",
+                            "d_fovy(_init(40.00, \"fovy\", \"fovy of camera\"))",
+                            "d_position(_init(\"position\", \"fovy of camera\"))",
+                            "d_orientation(_init(\"orientation\", \"fovy of camera\"))"
+                        ]
+                    }
+                ],
+                "members": {
+                    "d_fovy": {
+                        "type": "Params<double>"
+                    },
+                    "d_name": {
+                        "type": "Params<std::string>"
+                    },
+                    "d_orientation": {
+                        "type": "Params<Quatd>"
+                    },
+                    "d_position": {
+                        "type": "Params<Vec3d>"
+                    },
+                    "m_camera_mode": {
+                        "type": "int"
+                    },
+                    "m_clicked_orientation": {
+                        "type": "Quat"
+                    },
+                    "m_clicked_position": {
+                        "type": "Vector3"
+                    },
+                    "m_x": {
+                        "type": "int"
+                    },
+                    "m_y": {
+                        "type": "int"
+                    }
+                },
+                "methods": [
+                    "AbsoluteCamera()",
+                    "~AbsoluteCamera()",
+                    "char * getName() const override",
+                    "std::string getClassName() const override",
+                    "std::string getGlClassName() const override",
+                    "void renderCamera(unsigned w,unsigned h) override",
+                    "void mouseLeftPressed(int x, int y) override",
+                    "void mouseRightPressed(int x, int y) override",
+                    "void mouseLeftReleased() override",
+                    "void mouseRightReleased() override",
+                    "void wheelEvent(double delta,bool ctrlPressed) override",
+                    "void mouseMoveEvent(int x, int y) override",
+                    "void rotateCamera(int dx, int dy)",
+                    "void translateCamera(int dx, int dy)",
+                    "void zoomCamera(int dy)",
+                    "void resetCamera() override",
+                    "Vector3 getPosition() const",
+                    "Quat getOrientation() const",
+                    "double getFovy() const",
+                    "void setFovy(double _fovy)",
+                    "void zoomFovy(int dw)"
+                ],
+                "namespace": "assist::gl"
+            }
+        },
+        "file_timestamp": 1769519746,
+        "include_path": "assist/gl/camera/AbsoluteCamera.h",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/BaseCamera.cpp": {
+        "file_timestamp": 1765200507,
+        "include_path": "assist/gl/camera/BaseCamera.cpp",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/BaseCamera.h": {
+        "classes": {
+            "BaseCamera": {
+                "bases": [
+                    "BaseVisualModel"
+                ],
+                "methods": [
+                    "void window_size_changed(int , int )",
+                    "void mouseLeftPressed(int , int )",
+                    "void mouseRightPressed(int , int )",
+                    "void mouseMiddlePressed(int , int )",
+                    "void mouseLeftReleased()",
+                    "void mouseRightReleased()",
+                    "void mouseMiddleReleased()",
+                    "void mouseMoveEvent(int , int )",
+                    "void wheelEvent(double ,bool )",
+                    "std::string getFullName() const"
+                ],
+                "namespace": "assist::gl"
+            }
+        },
+        "file_timestamp": 1770883574,
+        "include_path": "assist/gl/camera/BaseCamera.h",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/CameraFactory.cpp": {
+        "file_timestamp": 1750403887,
+        "include_path": "assist/gl/camera/CameraFactory.cpp",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/CameraFactory.h": {
+        "classes": {
+            "BaseCreator": {
+                "internal-class": "CameraFactory",
+                "namespace": "assist::gl"
+            },
+            "CameraFactory": {
+                "bases": [
+                    "BaseCreator"
+                ],
+                "members": {
+                    "m_camera_creator": {
+                        "type": "std::vector<std::function<BaseCamera::SPtr()>>"
+                    },
+                    "m_camera_key": {
+                        "type": "std::vector<std::string>"
+                    }
+                },
+                "methods": [
+                    "Creator()",
+                    "BaseCamera::SPtr create() override",
+                    "BaseCamera::SPtr create()",
+                    "RegisterClass add(std::string typeName)",
+                    "operator int()",
+                    "BaseCamera::SPtr create(std::string cam_type)",
+                    "BaseCamera::SPtr createCamera(unsigned id)",
+                    "std::vector<std::string> & getCameraKeys()"
+                ],
+                "namespace": "assist::gl"
+            },
+            "Creator": {
+                "bases": [
+                    "BaseCreator"
+                ],
+                "internal-class": "CameraFactory",
+                "methods": [
+                    "Creator()",
+                    "BaseCamera::SPtr create() override"
+                ],
+                "namespace": "assist::gl"
+            },
+            "RegisterClass": {
+                "internal-class": "CameraFactory",
+                "methods": [
+                    "BaseCamera::SPtr create()",
+                    "RegisterClass add(std::string typeName)",
+                    "operator int()"
+                ],
+                "namespace": "assist::gl"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1750403887,
+        "include_path": "assist/gl/camera/CameraFactory.h",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/RelativeCamera.cpp": {
+        "factory": {
+            "add": {
+                "RelativeCamera": {
+                    "docs": [
+                        "RelativeCamera"
+                    ]
+                }
+            }
+        },
+        "file_timestamp": 1750403887,
+        "include_path": "assist/gl/camera/RelativeCamera.cpp",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/RelativeCamera.h": {
+        "classes": {
+            "RelativeCamera": {
+                "bases": [
+                    "BaseCamera"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "BaseCamera()"
+                        ],
+                        "initializers": [
+                            "d_name(_init(std::string(\"AbsoluteCamera\"),\"name\", \"Name of the camera\"))",
+                            "d_fovy(_init(40.00, \"fovy\", \"fovy of camera\"))"
+                        ]
+                    }
+                ],
+                "members": {
+                    "d_fovy": {
+                        "type": "Params<double>"
+                    },
+                    "d_name": {
+                        "type": "Params<std::string>"
+                    },
+                    "m_camera_mode": {
+                        "type": "int"
+                    },
+                    "m_clicked_orientation": {
+                        "type": "Quat"
+                    },
+                    "m_distance": {
+                        "type": "double"
+                    },
+                    "m_lookAt": {
+                        "type": "Vector3"
+                    },
+                    "m_orientation": {
+                        "type": "Quat"
+                    },
+                    "m_position": {
+                        "type": "Vec3d"
+                    },
+                    "m_saved_lookAt": {
+                        "type": "Vector3"
+                    },
+                    "m_x": {
+                        "type": "int"
+                    },
+                    "m_y": {
+                        "type": "int"
+                    }
+                },
+                "methods": [
+                    "RelativeCamera()",
+                    "~RelativeCamera()",
+                    "char * getName() const override",
+                    "std::string getGlClassName() const override",
+                    "void renderCamera(unsigned ,unsigned ) override",
+                    "Vector3 computeLookAt()",
+                    "Vector3 computeCameraPose(Vector3 _lookAt)",
+                    "void mouseLeftPressed(int x, int y) override",
+                    "void mouseRightPressed(int x, int y) override",
+                    "void mouseLeftReleased() override",
+                    "void mouseRightReleased() override",
+                    "void wheelEvent(double delta,bool ctrlPressed) override",
+                    "std::string getClassName() const override",
+                    "void mouseMoveEvent(int x, int y) override",
+                    "void rotateCamera(int dx, int dy)",
+                    "void translateCamera(int dx, int dy)",
+                    "void zoomCamera(int dy)",
+                    "void resetCamera() override",
+                    "Vector3 getPosition() const",
+                    "Quat getOrientation() const",
+                    "double getFovy() const",
+                    "void setFovy(double _fovy)",
+                    "void zoomFovy(int dw)"
+                ],
+                "namespace": "assist::gl"
+            }
+        },
+        "file_timestamp": 1769519510,
+        "include_path": "assist/gl/camera/RelativeCamera.h",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/initPlugin.cpp": {
+        "file_timestamp": 1769092035,
+        "include_path": "assist/gl/initPlugin.cpp",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/interaction/BaseInteraction.cpp": {
+        "file_timestamp": 1764927457,
+        "include_path": "assist/gl/interaction/BaseInteraction.cpp",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/interaction/BaseInteraction.h": {
+        "classes": {
+            "BaseInteraction": {
+                "methods": [
+                    "std::string getName() const",
+                    "void mouseLeftPressed(int , int )",
+                    "void mouseRightPressed(int , int )",
+                    "void mouseMiddlePressed(int , int )",
+                    "void mouseLeftReleased()",
+                    "void mouseRightReleased()",
+                    "void mouseMiddleReleased()",
+                    "void mouseMoveEvent(int , int )",
+                    "void wheelEvent(double ,bool )",
+                    "void draw()"
+                ],
+                "namespace": "assist::gl"
+            }
+        },
+        "file_timestamp": 1773217253,
+        "include_path": "assist/gl/interaction/BaseInteraction.h",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/interaction/InteractionFactory.cpp": {
+        "file_timestamp": 1750403887,
+        "include_path": "assist/gl/interaction/InteractionFactory.cpp",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/interaction/InteractionFactory.h": {
+        "classes": {
+            "BaseCreator": {
+                "internal-class": "InteractionFactory",
+                "namespace": "assist::gl"
+            },
+            "Creator": {
+                "bases": [
+                    "BaseCreator"
+                ],
+                "internal-class": "InteractionFactory",
+                "methods": [
+                    "Creator()",
+                    "BaseInteraction::SPtr create() override"
+                ],
+                "namespace": "assist::gl"
+            },
+            "InteractionFactory": {
+                "bases": [
+                    "BaseCreator"
+                ],
+                "members": {
+                    "m_interaction_creator": {
+                        "type": "std::vector<std::function<BaseInteraction::SPtr()>>"
+                    },
+                    "m_registered_keys": {
+                        "type": "std::vector<std::string>"
+                    }
+                },
+                "methods": [
+                    "Creator()",
+                    "BaseInteraction::SPtr create() override",
+                    "BaseInteraction::SPtr create()",
+                    "RegisterClass add()",
+                    "operator int()",
+                    "BaseInteraction::SPtr create(std::string cam_type)",
+                    "std::vector<std::string> & getRegisteredKeys()",
+                    "BaseInteraction::SPtr createInteraction(unsigned id)"
+                ],
+                "namespace": "assist::gl"
+            },
+            "RegisterClass": {
+                "internal-class": "InteractionFactory",
+                "methods": [
+                    "BaseInteraction::SPtr create()",
+                    "RegisterClass add()",
+                    "operator int()"
+                ],
+                "namespace": "assist::gl"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1750403887,
+        "include_path": "assist/gl/interaction/InteractionFactory.h",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/type/BoundingBox.h": {
+        "classes": {
+            "BoundingBox": {
+                "methods": [
+                    "BoundingBox()",
+                    "BoundingBox(Vector3 min, Vector3 max)",
+                    "void clear()",
+                    "bool contains(double x, double y, double z) const",
+                    "bool contains(const double * ptr) const",
+                    "void include(double x, double y, double z)",
+                    "double norm() const",
+                    "void include(const T & p)",
+                    "void include(const BoundingBox & p)",
+                    "double * minBBoxPtr() const",
+                    "double * maxBBoxPtr() const",
+                    "double * minBBoxPtr()",
+                    "double * maxBBoxPtr()",
+                    "Vector3 minBBox() const",
+                    "Vector3 maxBBox() const",
+                    "Vector3 center() const",
+                    "double & operator[](int i) const",
+                    "double & operator[](int i)",
+                    "std::istream & operator >> ( std::istream& in, BoundingBox & v )",
+                    "std::ostream & operator << ( std::ostream& out, const BoundingBox & v )",
+                    "bool isValid() const"
+                ],
+                "namespace": "assist::gl"
+            }
+        },
+        "file_timestamp": 1750403887,
+        "include_path": "assist/gl/type/BoundingBox.h",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/visual/DrawTool.cpp": {
+        "file_timestamp": 1750403887,
+        "include_path": "assist/gl/visual/DrawTool.cpp",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/visual/DrawTool.h": {
+        "classes": {
+            "DrawTool": {
+                "namespace": "assist::gl"
+            }
+        },
+        "file_timestamp": 1750403887,
+        "include_path": "assist/gl/visual/DrawTool.h",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/visual/VisualFactory.cpp": {
+        "file_timestamp": 1769091864,
+        "include_path": "assist/gl/visual/VisualFactory.cpp",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/visual/VisualFactory.h": {
+        "classes": {
+            "RegisterClass": {
+                "internal-class": "VisualFactory",
+                "methods": [
+                    "RegisterClass()",
+                    "BaseVisualModel * create_gl(INTERNAL_OBJECT * d,BaseVisualModel * parent)",
+                    "RegisterClass add_gl()",
+                    "operator int()"
+                ],
+                "namespace": "assist::gl"
+            },
+            "VisualFactory": {
+                "bases": [
+                    "assist::core::TreeFactory<\n    struct VisualFactoryTag,    \n    BaseVisualModel*,           \n    BaseVisualModel*            \n>"
+                ],
+                "methods": [
+                    "RegisterClass()",
+                    "BaseVisualModel * create_gl(INTERNAL_OBJECT * d,BaseVisualModel * parent)",
+                    "RegisterClass add_gl()",
+                    "operator int()"
+                ],
+                "namespace": "assist::gl"
+            },
+            "VisualFactoryTag": {
+                "methods": [
+                    "BaseVisualModel * defaultHandler(void * , const std::type_info & , BaseVisualModel*)"
+                ],
+                "namespace": "assist::gl"
+            },
+            "VisualModel": {
+                "bases": [
+                    "BaseVisualModelOwner"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "BaseVisualModelOwner(parent)"
+                        ],
+                        "initializers": [
+                            "m_object(obj)"
+                        ]
+                    }
+                ],
+                "methods": [
+                    "VisualModel(OBJECT * obj, BaseVisualModel * parent)",
+                    "OBJECT * getThis()",
+                    "char * getName() const override",
+                    "core::InternalDataOwner * getOwner()",
+                    "std::string getClassName() const override",
+                    "std::string getGlClassName() const override"
+                ],
+                "namespace": "assist::gl"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1773217253,
+        "include_path": "assist/gl/visual/VisualFactory.h",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/visual/VisualFlags.h": {
+        "classes": {
+            "DisplayFlag": {
+                "bases": [
+                    "core::InternalData"
+                ],
+                "methods": [
+                    "std::istream & operator>>(std::istream& in, DisplayFlag & )",
+                    "std::ostream & operator<<(std::ostream& out, const DisplayFlag & )"
+                ],
+                "namespace": "assist::gl"
+            },
+            "GeneralFlags": {
+                "bases": [
+                    "DisplayFlag"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "d_show_axis(_init(false, \"show_axis\", \"Display coordinate axes in the scene\"))",
+                            "d_show_bbox(_init(false, \"show_bbox\", \"Display bounding boxes around scene objects\"))",
+                            "d_GL_CULL_FACE(_init(false, \"GL_CULL_FACE\", \"Enable back-face culling\"))",
+                            "d_GL_NORMALIZE(_init(true, \"GL_NORMALIZE\", \"Automatically normalize normal vectors\"))",
+                            "d_GL_BLEND(_init(false, \"GL_BLEND\", \"Enable blending (for transparency)\"))",
+                            "d_GL_DEPTH_TEST(_init(true, \"GL_DEPTH_TEST\", \"Enable depth testing\"))",
+                            "d_GL_COLOR_MATERIAL(_init(false, \"GL_COLOR_MATERIAL\", \"Allow material colors to be set via glColor\"))",
+                            "d_GL_LINE_SMOOTH(_init(false, \"GL_LINE_SMOOTH\", \"Enable anti-aliasing for lines\"))",
+                            "d_GL_MULTISAMPLE(_init(false, \"GL_MULTISAMPLE\", \"Enable multisampling for smoother rendering\"))",
+                            "d_WIREFRAME(_init(false, \"WIREFRAME\", \"Enable wireframe rendering\"))"
+                        ]
+                    }
+                ],
+                "members": {
+                    "d_GL_BLEND": {
+                        "type": "Params<bool>"
+                    },
+                    "d_GL_COLOR_MATERIAL": {
+                        "type": "Params<bool>"
+                    },
+                    "d_GL_CULL_FACE": {
+                        "type": "Params<bool>"
+                    },
+                    "d_GL_DEPTH_TEST": {
+                        "type": "Params<bool>"
+                    },
+                    "d_GL_LINE_SMOOTH": {
+                        "type": "Params<bool>"
+                    },
+                    "d_GL_MULTISAMPLE": {
+                        "type": "Params<bool>"
+                    },
+                    "d_GL_NORMALIZE": {
+                        "type": "Params<bool>"
+                    },
+                    "d_WIREFRAME": {
+                        "type": "Params<bool>"
+                    },
+                    "d_show_axis": {
+                        "type": "Params<bool>"
+                    },
+                    "d_show_bbox": {
+                        "type": "Params<bool>"
+                    }
+                },
+                "methods": [
+                    "GeneralFlags()",
+                    "char * getName() override",
+                    "void activateGlOptions()",
+                    "void preDraw()",
+                    "void postDraw(const BoundingBox & bbox)"
+                ],
+                "namespace": "assist::gl"
+            },
+            "LighParams": {
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "lightnum(e)",
+                            "use(false)",
+                            "draw(false)"
+                        ]
+                    }
+                ],
+                "internal-class": "SceneLights",
+                "members": {
+                    "ambientLight": {
+                        "type": "Vec4f"
+                    },
+                    "attenuation": {
+                        "type": "float"
+                    },
+                    "diffuseLight": {
+                        "type": "Vec4f"
+                    },
+                    "draw": {
+                        "type": "bool"
+                    },
+                    "lightPosition": {
+                        "type": "Vec4f"
+                    },
+                    "lightnum": {
+                        "type": "GLenum"
+                    },
+                    "specular": {
+                        "type": "Vec4f"
+                    },
+                    "use": {
+                        "type": "bool"
+                    }
+                },
+                "methods": [
+                    "LighParams(GLenum e)"
+                ],
+                "namespace": "assist::gl"
+            },
+            "LightFlags": {
+                "bases": [
+                    "DisplayFlag"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "d_lmodel_ambient(_init(Vec4f(0.f, 0.f, 0.f, 1.f), \"lmodel_ambient\", \"Global ambient light color\"))",
+                            "d_lmodel_twoside(_init(0.0f, \"lmodel_twoside\", \"Whether to apply lighting to both sides of surfaces\"))",
+                            "d_lmodel_local(_init(0.0f, \"lmodel_local\", \"Use local viewer model for specular reflection\"))",
+                            "d_GL_LIGHT_MODEL_TWO_SIDE(_init(false, \"GL_LIGHT_MODEL_TWO_SIDE\", \"Enable two-sided lighting\"))",
+                            "d_GL_LIGHT_MODEL_LOCAL_VIEWER(_init(false, \"GL_LIGHT_MODEL_LOCAL_VIEWER\", \"Use local viewer lighting model\"))",
+                            "d_scene_lights(_init(\"scene_lights\", \"Lighting configuration for the scene\"))"
+                        ]
+                    }
+                ],
+                "members": {
+                    "ambientLight": {
+                        "type": "Vec4f"
+                    },
+                    "attenuation": {
+                        "type": "float"
+                    },
+                    "d_GL_LIGHT_MODEL_LOCAL_VIEWER": {
+                        "type": "Params<bool>"
+                    },
+                    "d_GL_LIGHT_MODEL_TWO_SIDE": {
+                        "type": "Params<bool>"
+                    },
+                    "d_lmodel_ambient": {
+                        "type": "Params<Vec4f>"
+                    },
+                    "d_lmodel_local": {
+                        "type": "Params<float>"
+                    },
+                    "d_lmodel_twoside": {
+                        "type": "Params<float>"
+                    },
+                    "d_scene_lights": {
+                        "type": "Params<SceneLights>"
+                    },
+                    "diffuseLight": {
+                        "type": "Vec4f"
+                    },
+                    "draw": {
+                        "type": "bool"
+                    },
+                    "lightPosition": {
+                        "type": "Vec4f"
+                    },
+                    "lightnum": {
+                        "type": "GLenum"
+                    },
+                    "specular": {
+                        "type": "Vec4f"
+                    },
+                    "use": {
+                        "type": "bool"
+                    }
+                },
+                "methods": [
+                    "LighParams(GLenum e)",
+                    "SceneLights()",
+                    "LighParams & getLights(unsigned i) const",
+                    "LighParams & getLights(unsigned i)",
+                    "void add_light()",
+                    "std::istream & operator >> ( std::istream& in, SceneLights & )",
+                    "std::ostream & operator << (std::ostream& out, const SceneLights &)",
+                    "LightFlags()",
+                    "char * getName() override",
+                    "void preDraw()",
+                    "void postDraw()"
+                ],
+                "namespace": "assist::gl"
+            },
+            "SceneLights": {
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_lights{LighParams(GL_LIGHT0),LighParams(GL_LIGHT1),LighParams(GL_LIGHT2),LighParams(GL_LIGHT3),\n                   LighParams(GL_LIGHT4),LighParams(GL_LIGHT5),LighParams(GL_LIGHT6),LighParams(GL_LIGHT7)}"
+                        ]
+                    }
+                ],
+                "internal-class": "LightFlags",
+                "members": {
+                    "ambientLight": {
+                        "type": "Vec4f"
+                    },
+                    "attenuation": {
+                        "type": "float"
+                    },
+                    "diffuseLight": {
+                        "type": "Vec4f"
+                    },
+                    "draw": {
+                        "type": "bool"
+                    },
+                    "lightPosition": {
+                        "type": "Vec4f"
+                    },
+                    "lightnum": {
+                        "type": "GLenum"
+                    },
+                    "specular": {
+                        "type": "Vec4f"
+                    },
+                    "use": {
+                        "type": "bool"
+                    }
+                },
+                "methods": [
+                    "LighParams(GLenum e)",
+                    "SceneLights()",
+                    "LighParams & getLights(unsigned i) const",
+                    "LighParams & getLights(unsigned i)",
+                    "void add_light()",
+                    "std::istream & operator >> ( std::istream& in, SceneLights & )",
+                    "std::ostream & operator << (std::ostream& out, const SceneLights &)"
+                ],
+                "namespace": "assist::gl"
+            },
+            "VisualFlags": {
+                "bases": [
+                    "core::InternalDataOwner"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_internaData(this)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "m_internaData": {
+                        "type": "core::InternalDataContainer"
+                    }
+                },
+                "methods": [
+                    "VisualFlags()",
+                    "std::type_info & getTypeInfo() const override",
+                    "core::InternalDataContainer & internalData() override",
+                    "std::shared_ptr<T> get()",
+                    "std::shared_ptr<T> create(Args... args)"
+                ],
+                "namespace": "assist::gl"
+            }
+        },
+        "file_timestamp": 1769519233,
+        "include_path": "assist/gl/visual/VisualFlags.h",
+        "module": "assist_gl"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/visual/VisualModel.h": {
+        "classes": {
+            "BaseVisualModel": {
+                "bases": [
+                    "assist::core::InternalData"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "d_show(_init(true, \"show\",\"Show the object\"))",
+                            "m_parent(parent)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "d_show": {
+                        "type": "Params<bool>"
+                    },
+                    "m_bbox": {
+                        "type": "BoundingBox"
+                    },
+                    "m_childs": {
+                        "type": "std::set<BaseVisualModel*>"
+                    }
+                },
+                "methods": [
+                    "BaseVisualModel(BaseVisualModel * parent)",
+                    "~BaseVisualModel()",
+                    "void update_child_models()",
+                    "void computeBBox(assist::gl::BoundingBox &)",
+                    "void preDraw(VisualFlags * )",
+                    "void draw(VisualFlags * )",
+                    "void drawTransparent(VisualFlags * )",
+                    "void postDraw(VisualFlags * )",
+                    "void init()",
+                    "BoundingBox & getBBox()",
+                    "std::set<BaseVisualModel*> & getChilds()",
+                    "BaseVisualModel * getChild(const std::string & classname,const std::string & name)",
+                    "void do_computeBBox()",
+                    "void do_preDraw(VisualFlags * cam)",
+                    "void do_draw(VisualFlags * cam)",
+                    "void do_drawTransparent(VisualFlags * cam)",
+                    "void do_postDraw(VisualFlags * cam)",
+                    "void do_init()",
+                    "void do_update_child_models()"
+                ],
+                "namespace": "assist::gl"
+            },
+            "BaseVisualModelOwner": {
+                "bases": [
+                    "BaseVisualModel"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [
+                            "BaseVisualModel(parent)"
+                        ],
+                        "initializers": []
+                    }
+                ],
+                "methods": [
+                    "BaseVisualModelOwner(BaseVisualModel * parent)"
+                ],
+                "namespace": "assist::gl"
+            }
+        },
+        "factory": null,
+        "file_timestamp": 1769519239,
+        "include_path": "assist/gl/visual/VisualModel.h",
+        "module": "assist_gl"
+    }
+}
