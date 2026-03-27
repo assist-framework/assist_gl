@@ -2,7 +2,7 @@
     "dependencies": "assist_core",
     "module": "assist_gl",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/GLContext.h": {
+        "src/assist/gl/GLContext.h": {
             "classes": {
                 "GLContext": {
                     "bases": [
@@ -40,7 +40,7 @@
             "file_timestamp": 1773217253,
             "include_path": "assist/gl/GLContext.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/AbsoluteCamera.cpp": {
+        "src/assist/gl/camera/AbsoluteCamera.cpp": {
             "factory": {
                 "add": {
                     "AbsoluteCamera": {
@@ -53,7 +53,7 @@
             "file_timestamp": 1750403887,
             "include_path": "assist/gl/camera/AbsoluteCamera.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/AbsoluteCamera.h": {
+        "src/assist/gl/camera/AbsoluteCamera.h": {
             "classes": {
                 "AbsoluteCamera": {
                     "bases": [
@@ -112,11 +112,11 @@
             "file_timestamp": 1769519746,
             "include_path": "assist/gl/camera/AbsoluteCamera.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/BaseCamera.cpp": {
+        "src/assist/gl/camera/BaseCamera.cpp": {
             "file_timestamp": 1765200507,
             "include_path": "assist/gl/camera/BaseCamera.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/BaseCamera.h": {
+        "src/assist/gl/camera/BaseCamera.h": {
             "classes": {
                 "BaseCamera": {
                     "bases": [
@@ -140,11 +140,11 @@
             "file_timestamp": 1770883574,
             "include_path": "assist/gl/camera/BaseCamera.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/CameraFactory.cpp": {
+        "src/assist/gl/camera/CameraFactory.cpp": {
             "file_timestamp": 1750403887,
             "include_path": "assist/gl/camera/CameraFactory.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/CameraFactory.h": {
+        "src/assist/gl/camera/CameraFactory.h": {
             "classes": {
                 "BaseCreator": {
                     "internal-class": "CameraFactory",
@@ -194,7 +194,7 @@
             "file_timestamp": 1750403887,
             "include_path": "assist/gl/camera/CameraFactory.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/RelativeCamera.cpp": {
+        "src/assist/gl/camera/RelativeCamera.cpp": {
             "factory": {
                 "add": {
                     "RelativeCamera": {
@@ -207,7 +207,7 @@
             "file_timestamp": 1750403887,
             "include_path": "assist/gl/camera/RelativeCamera.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/camera/RelativeCamera.h": {
+        "src/assist/gl/camera/RelativeCamera.h": {
             "classes": {
                 "RelativeCamera": {
                     "bases": [
@@ -268,15 +268,15 @@
             "file_timestamp": 1769519510,
             "include_path": "assist/gl/camera/RelativeCamera.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/initPlugin.cpp": {
+        "src/assist/gl/initPlugin.cpp": {
             "file_timestamp": 1769092035,
             "include_path": "assist/gl/initPlugin.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/interaction/BaseInteraction.cpp": {
+        "src/assist/gl/interaction/BaseInteraction.cpp": {
             "file_timestamp": 1764927457,
             "include_path": "assist/gl/interaction/BaseInteraction.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/interaction/BaseInteraction.h": {
+        "src/assist/gl/interaction/BaseInteraction.h": {
             "classes": {
                 "BaseInteraction": {
                     "methods": [
@@ -297,11 +297,11 @@
             "file_timestamp": 1773217253,
             "include_path": "assist/gl/interaction/BaseInteraction.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/interaction/InteractionFactory.cpp": {
+        "src/assist/gl/interaction/InteractionFactory.cpp": {
             "file_timestamp": 1750403887,
             "include_path": "assist/gl/interaction/InteractionFactory.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/interaction/InteractionFactory.h": {
+        "src/assist/gl/interaction/InteractionFactory.h": {
             "classes": {
                 "BaseCreator": {
                     "internal-class": "InteractionFactory",
@@ -351,7 +351,7 @@
             "file_timestamp": 1750403887,
             "include_path": "assist/gl/interaction/InteractionFactory.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/type/BoundingBox.h": {
+        "src/assist/gl/type/BoundingBox.h": {
             "classes": {
                 "BoundingBox": {
                     "methods": [
@@ -383,11 +383,11 @@
             "file_timestamp": 1750403887,
             "include_path": "assist/gl/type/BoundingBox.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/visual/DrawTool.cpp": {
+        "src/assist/gl/visual/DrawTool.cpp": {
             "file_timestamp": 1750403887,
             "include_path": "assist/gl/visual/DrawTool.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/visual/DrawTool.h": {
+        "src/assist/gl/visual/DrawTool.h": {
             "classes": {
                 "DrawTool": {
                     "namespace": "assist::gl"
@@ -396,11 +396,11 @@
             "file_timestamp": 1750403887,
             "include_path": "assist/gl/visual/DrawTool.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/visual/VisualFactory.cpp": {
+        "src/assist/gl/visual/VisualFactory.cpp": {
             "file_timestamp": 1769091864,
             "include_path": "assist/gl/visual/VisualFactory.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/visual/VisualFactory.h": {
+        "src/assist/gl/visual/VisualFactory.h": {
             "classes": {
                 "RegisterClass": {
                     "internal-class": "VisualFactory",
@@ -458,7 +458,7 @@
             "file_timestamp": 1773217253,
             "include_path": "assist/gl/visual/VisualFactory.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/visual/VisualFlags.h": {
+        "src/assist/gl/visual/VisualFlags.h": {
             "classes": {
                 "DisplayFlag": {
                     "bases": [
@@ -646,7 +646,7 @@
             "file_timestamp": 1769519233,
             "include_path": "assist/gl/visual/VisualFlags.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_gl/assist_gl/src/assist/gl/visual/VisualModel.h": {
+        "src/assist/gl/visual/VisualModel.h": {
             "classes": {
                 "BaseVisualModel": {
                     "bases": [
