@@ -37,7 +37,7 @@ public:
         }
 
         template<class WIDGET>
-        RegisterClass add_gl() {
+        RegisterClass add() {
             typedef typename WIDGET::INTERNAL_OBJECT INTERNAL_OBJECT;
             VisualFactory::add<INTERNAL_OBJECT>(&create_gl<INTERNAL_OBJECT,WIDGET>);
             return RegisterClass();
