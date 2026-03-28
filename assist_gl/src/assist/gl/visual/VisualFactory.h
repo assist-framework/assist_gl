@@ -24,10 +24,10 @@ class VisualFactory : public assist::core::TreeFactory<
 > {
 public:
 
-    class RegisterClass {
+    class RegisterGL {
     public:
 
-        RegisterClass() {}
+        RegisterGL() {}
 
         template<class INTERNAL_OBJECT,class WIDGET>
         static BaseVisualModel* create_gl(INTERNAL_OBJECT * d,BaseVisualModel * parent) {
@@ -37,10 +37,10 @@ public:
         }
 
         template<class WIDGET>
-        RegisterClass add() {
+        RegisterGL add() {
             typedef typename WIDGET::INTERNAL_OBJECT INTERNAL_OBJECT;
             VisualFactory::add<INTERNAL_OBJECT>(&create_gl<INTERNAL_OBJECT,WIDGET>);
-            return RegisterClass();
+            return RegisterGL();
         }
 
         operator int() { return 0; }

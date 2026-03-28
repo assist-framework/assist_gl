@@ -37,20 +37,23 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1773217253,
+            "file_timestamp": 1772984436,
             "include_path": "assist/gl/GLContext.h"
         },
         "src/assist/gl/camera/AbsoluteCamera.cpp": {
-            "factory": {
-                "add": {
-                    "AbsoluteCamera": {
-                        "docs": [
-                            "AbsoluteCamera"
-                        ]
-                    }
+            "factories": {
+                "CameraFactory": {
+                    "RegisterClass": [
+                        {
+                            "class": "AbsoluteCamera",
+                            "params": [
+                                "\"AbsoluteCamera\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1750403887,
+            "file_timestamp": 1763160234,
             "include_path": "assist/gl/camera/AbsoluteCamera.cpp"
         },
         "src/assist/gl/camera/AbsoluteCamera.h": {
@@ -109,11 +112,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1769519746,
+            "file_timestamp": 1769587569,
             "include_path": "assist/gl/camera/AbsoluteCamera.h"
         },
         "src/assist/gl/camera/BaseCamera.cpp": {
-            "file_timestamp": 1765200507,
+            "file_timestamp": 1765220114,
             "include_path": "assist/gl/camera/BaseCamera.cpp"
         },
         "src/assist/gl/camera/BaseCamera.h": {
@@ -137,11 +140,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1770883574,
+            "file_timestamp": 1765544749,
             "include_path": "assist/gl/camera/BaseCamera.h"
         },
         "src/assist/gl/camera/CameraFactory.cpp": {
-            "file_timestamp": 1750403887,
+            "file_timestamp": 1763160234,
             "include_path": "assist/gl/camera/CameraFactory.cpp"
         },
         "src/assist/gl/camera/CameraFactory.h": {
@@ -191,20 +194,23 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1750403887,
+            "file_timestamp": 1763160234,
             "include_path": "assist/gl/camera/CameraFactory.h"
         },
         "src/assist/gl/camera/RelativeCamera.cpp": {
-            "factory": {
-                "add": {
-                    "RelativeCamera": {
-                        "docs": [
-                            "RelativeCamera"
-                        ]
-                    }
+            "factories": {
+                "CameraFactory": {
+                    "RegisterClass": [
+                        {
+                            "class": "RelativeCamera",
+                            "params": [
+                                "\"RelativeCamera\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1750403887,
+            "file_timestamp": 1763160234,
             "include_path": "assist/gl/camera/RelativeCamera.cpp"
         },
         "src/assist/gl/camera/RelativeCamera.h": {
@@ -265,15 +271,15 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1769519510,
+            "file_timestamp": 1769587569,
             "include_path": "assist/gl/camera/RelativeCamera.h"
         },
         "src/assist/gl/initPlugin.cpp": {
-            "file_timestamp": 1769092035,
+            "file_timestamp": 1769102206,
             "include_path": "assist/gl/initPlugin.cpp"
         },
         "src/assist/gl/interaction/BaseInteraction.cpp": {
-            "file_timestamp": 1764927457,
+            "file_timestamp": 1763160234,
             "include_path": "assist/gl/interaction/BaseInteraction.cpp"
         },
         "src/assist/gl/interaction/BaseInteraction.h": {
@@ -294,11 +300,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1773217253,
+            "file_timestamp": 1773059729,
             "include_path": "assist/gl/interaction/BaseInteraction.h"
         },
         "src/assist/gl/interaction/InteractionFactory.cpp": {
-            "file_timestamp": 1750403887,
+            "file_timestamp": 1763160234,
             "include_path": "assist/gl/interaction/InteractionFactory.cpp"
         },
         "src/assist/gl/interaction/InteractionFactory.h": {
@@ -348,7 +354,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1750403887,
+            "file_timestamp": 1763160234,
             "include_path": "assist/gl/interaction/InteractionFactory.h"
         },
         "src/assist/gl/type/BoundingBox.h": {
@@ -380,11 +386,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1750403887,
+            "file_timestamp": 1763160234,
             "include_path": "assist/gl/type/BoundingBox.h"
         },
         "src/assist/gl/visual/DrawTool.cpp": {
-            "file_timestamp": 1750403887,
+            "file_timestamp": 1763160234,
             "include_path": "assist/gl/visual/DrawTool.cpp"
         },
         "src/assist/gl/visual/DrawTool.h": {
@@ -393,21 +399,21 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1750403887,
+            "file_timestamp": 1763160234,
             "include_path": "assist/gl/visual/DrawTool.h"
         },
         "src/assist/gl/visual/VisualFactory.cpp": {
-            "file_timestamp": 1769091864,
+            "file_timestamp": 1769102206,
             "include_path": "assist/gl/visual/VisualFactory.cpp"
         },
         "src/assist/gl/visual/VisualFactory.h": {
             "classes": {
-                "RegisterClass": {
+                "RegisterGL": {
                     "internal-class": "VisualFactory",
                     "methods": [
-                        "RegisterClass()",
+                        "RegisterGL()",
                         "BaseVisualModel * create_gl(INTERNAL_OBJECT * d,BaseVisualModel * parent)",
-                        "RegisterClass add_gl()",
+                        "RegisterGL add()",
                         "operator int()"
                     ],
                     "namespace": "assist::gl"
@@ -417,9 +423,9 @@
                         "assist::core::TreeFactory<\n    struct VisualFactoryTag,    \n    BaseVisualModel*,           \n    BaseVisualModel*            \n>"
                     ],
                     "methods": [
-                        "RegisterClass()",
+                        "RegisterGL()",
                         "BaseVisualModel * create_gl(INTERNAL_OBJECT * d,BaseVisualModel * parent)",
-                        "RegisterClass add_gl()",
+                        "RegisterGL add()",
                         "operator int()"
                     ],
                     "namespace": "assist::gl"
@@ -455,7 +461,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1773217253,
+            "file_timestamp": 1774702154,
             "include_path": "assist/gl/visual/VisualFactory.h"
         },
         "src/assist/gl/visual/VisualFlags.h": {
@@ -643,7 +649,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1769519233,
+            "file_timestamp": 1769587569,
             "include_path": "assist/gl/visual/VisualFlags.h"
         },
         "src/assist/gl/visual/VisualModel.h": {
@@ -707,7 +713,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1769519239,
+            "file_timestamp": 1770654333,
             "include_path": "assist/gl/visual/VisualModel.h"
         }
     }
