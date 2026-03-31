@@ -37,7 +37,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1772984436,
+            "file_hash": "547c57dda8746a5c",
             "include_path": "assist/gl/GLContext.h"
         },
         "src/assist/gl/camera/AbsoluteCamera.cpp": {
@@ -53,7 +53,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1763160234,
+            "file_hash": "1157d7094e09277f",
             "include_path": "assist/gl/camera/AbsoluteCamera.cpp"
         },
         "src/assist/gl/camera/AbsoluteCamera.h": {
@@ -112,11 +112,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1769587569,
+            "file_hash": "33b991c302a23e95",
             "include_path": "assist/gl/camera/AbsoluteCamera.h"
         },
         "src/assist/gl/camera/BaseCamera.cpp": {
-            "file_timestamp": 1765220114,
+            "file_hash": "92885ad2370122b3",
             "include_path": "assist/gl/camera/BaseCamera.cpp"
         },
         "src/assist/gl/camera/BaseCamera.h": {
@@ -140,11 +140,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1765544749,
+            "file_hash": "2ccf540b88170663",
             "include_path": "assist/gl/camera/BaseCamera.h"
         },
         "src/assist/gl/camera/CameraFactory.cpp": {
-            "file_timestamp": 1763160234,
+            "file_hash": "816123816e8f6b51",
             "include_path": "assist/gl/camera/CameraFactory.cpp"
         },
         "src/assist/gl/camera/CameraFactory.h": {
@@ -194,7 +194,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1763160234,
+            "file_hash": "db0da44ffa453ddb",
             "include_path": "assist/gl/camera/CameraFactory.h"
         },
         "src/assist/gl/camera/RelativeCamera.cpp": {
@@ -210,7 +210,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1763160234,
+            "file_hash": "ad24a32e8a50c5ec",
             "include_path": "assist/gl/camera/RelativeCamera.cpp"
         },
         "src/assist/gl/camera/RelativeCamera.h": {
@@ -271,15 +271,15 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1769587569,
+            "file_hash": "8636a407d5c13ec",
             "include_path": "assist/gl/camera/RelativeCamera.h"
         },
         "src/assist/gl/initPlugin.cpp": {
-            "file_timestamp": 1769102206,
+            "file_hash": "531b31be8022cde2",
             "include_path": "assist/gl/initPlugin.cpp"
         },
         "src/assist/gl/interaction/BaseInteraction.cpp": {
-            "file_timestamp": 1763160234,
+            "file_hash": "1ad969eb23b3dcb7",
             "include_path": "assist/gl/interaction/BaseInteraction.cpp"
         },
         "src/assist/gl/interaction/BaseInteraction.h": {
@@ -300,11 +300,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1773059729,
+            "file_hash": "b4a9bd6b1fd34fda",
             "include_path": "assist/gl/interaction/BaseInteraction.h"
         },
         "src/assist/gl/interaction/InteractionFactory.cpp": {
-            "file_timestamp": 1763160234,
+            "file_hash": "f3e2055069346fad",
             "include_path": "assist/gl/interaction/InteractionFactory.cpp"
         },
         "src/assist/gl/interaction/InteractionFactory.h": {
@@ -354,7 +354,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1763160234,
+            "file_hash": "f79d53e39401e1c9",
             "include_path": "assist/gl/interaction/InteractionFactory.h"
         },
         "src/assist/gl/type/BoundingBox.h": {
@@ -386,11 +386,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1763160234,
+            "file_hash": "7bd46cba6b4f44e1",
             "include_path": "assist/gl/type/BoundingBox.h"
         },
         "src/assist/gl/visual/DrawTool.cpp": {
-            "file_timestamp": 1763160234,
+            "file_hash": "e186deccb9caa109",
             "include_path": "assist/gl/visual/DrawTool.cpp"
         },
         "src/assist/gl/visual/DrawTool.h": {
@@ -399,11 +399,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1763160234,
+            "file_hash": "194406162b6a243e",
             "include_path": "assist/gl/visual/DrawTool.h"
         },
         "src/assist/gl/visual/VisualFactory.cpp": {
-            "file_timestamp": 1769102206,
+            "file_hash": "bb4f10b9af4ccc2d",
             "include_path": "assist/gl/visual/VisualFactory.cpp"
         },
         "src/assist/gl/visual/VisualFactory.h": {
@@ -461,7 +461,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1774702154,
+            "file_hash": "14337232b3889729",
             "include_path": "assist/gl/visual/VisualFactory.h"
         },
         "src/assist/gl/visual/VisualFlags.h": {
@@ -649,7 +649,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1769587569,
+            "file_hash": "87116471622ba6eb",
             "include_path": "assist/gl/visual/VisualFlags.h"
         },
         "src/assist/gl/visual/VisualModel.h": {
@@ -713,7 +713,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_timestamp": 1770654333,
+            "file_hash": "935fceedd27e02f4",
             "include_path": "assist/gl/visual/VisualModel.h"
         }
     }

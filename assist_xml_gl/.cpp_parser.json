@@ -3,19 +3,19 @@
     "module": "assist_xml_gl",
     "sources": {
         "src/assist/xml/XML_DisplayFlag.h": {
-            "file_timestamp": 1770736473,
+            "file_hash": "86d62e74ccc9e59a",
             "include_path": "assist/xml/XML_DisplayFlag.h"
         },
         "src/assist/xml/XML_GLContext.h": {
-            "file_timestamp": 1773056279,
+            "file_hash": "308fa077392699c4",
             "include_path": "assist/xml/XML_GLContext.h"
         },
         "src/assist/xml/XML_VisualModel.h": {
-            "file_timestamp": 1770836835,
+            "file_hash": "fa91c139fab3a2d5",
             "include_path": "assist/xml/XML_VisualModel.h"
         },
         "src/assist/xml/initPlugin.cpp": {
-            "file_timestamp": 1770736473,
+            "file_hash": "5a66eb43f9844f66",
             "include_path": "assist/xml/initPlugin.cpp"
         }
     }
