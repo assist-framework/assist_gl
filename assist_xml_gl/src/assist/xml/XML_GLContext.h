@@ -7,7 +7,6 @@
 #include <assist/core/type/Vec.h>
 #include <assist/gl/visual/VisualFactory.h>
 #include <assist/core/model/Context.h>
-#include <assist/gl/camera/BaseCamera.h>
 #include <assist/gl/camera/CameraFactory.h>
 #include <assist/gl/interaction/BaseInteraction.h>
 #include <assist/gl/interaction/InteractionFactory.h>
