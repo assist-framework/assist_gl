@@ -37,8 +37,7 @@ public:
     std::string getGlClassName() const override { return "AbsoluteCamera"; }
 
     void renderCamera(unsigned w,unsigned h) override {
-        //Compute BBox
-        GLContext::getGlContext()->updateBBox();
+
 
 //        if (m_norm*10<GLContext::getGlContext()->getSimulationSize()) {
 //            resetCamera();
@@ -176,7 +175,6 @@ public:
 
     void resetCamera() override {
         //Compute BBox
-        GLContext::getGlContext()->updateBBox();
         const auto & bbox = GLContext::getGlContext()->getBBox();
 
         auto & pos = d_position.beginEdit();

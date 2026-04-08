@@ -14,8 +14,7 @@ namespace XML_BaseVisualModel {
         XML_ParamsContainer::save(bvm,currXmlElem);
 
 
-        for (auto it=bvm->getChilds().cbegin();it!=bvm->getChilds().cend();it++) {
-            gl::BaseVisualModel * vm = *it;
+        for (auto vm : bvm->getChilds()) {
             auto child = currXmlElem->addChild(vm->getClassName());
             xml::XMLSaveFactory::invoke(vm, child);  // Call the non-member function
         }

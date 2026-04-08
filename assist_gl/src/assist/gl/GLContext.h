@@ -3,9 +3,8 @@
 #include <GL/glew.h>
 #include <GL/gl.h>
 #include <GL/glu.h>
-
 #include <assist/core/type/Vec.h>
-#include <assist/gl/visual/VisualFactory.h>
+#include <assist/gl/visual/OpenglFactory.h>
 #include <assist/core/model/Context.h>
 #include <assist/gl/camera/BaseCamera.h>
 #include <assist/gl/camera/CameraFactory.h>
@@ -15,7 +14,7 @@
 
 namespace assist::gl {
 
-class GLContext : public BaseVisualModel {
+class GLContext  : public assist::core::InternalData {
     friend class BaseCamera;
     friend class BaseInteraction;
     friend class GLContextUpdate;
@@ -23,31 +22,28 @@ class GLContext : public BaseVisualModel {
 public:
 
     GLContext()
-    : BaseVisualModel(NULL) {
-        do_update_child_models();
-    }
-
-    virtual ~GLContext() {
-        core::helper::Scheduler::removeScheduler(this);
-    }
-
-    typedef std::shared_ptr<GLContext> SPtr;
+    : m_initialized(false)
+    {}
 
     static GLContext * getGlContext() {
         return core::Context::getRootContext()->internalData().get_or_create<GLContext>().get();
     }
 
-    const char * getName() const override { return "Context"; }
-
     std::string getGlClassName() const { return "GLContext"; }
 
     void draw(VisualFlags * flag) {
-        do_update_child_models();
+        if (!m_initialized) {
+            for(auto gl : getChilds()) gl->do_init();
+            m_initialized = true;
+        }
 
-        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) (*it)->do_preDraw(flag);
-        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) (*it)->do_draw(flag);
-        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) (*it)->do_drawTransparent(flag);
-        for(auto it = m_childs.cbegin(); it!=m_childs.cend(); ++it) (*it)->do_postDraw(flag);
+        m_bbox.clear();
+        for(auto gl : getChilds()) gl->do_computeBBox(m_bbox);
+
+        for(auto gl : getChilds()) gl->do_preDraw(flag);
+        for(auto gl : getChilds()) gl->do_draw(flag);
+        for(auto gl : getChilds()) gl->do_drawTransparent(flag);
+        for(auto gl : getChilds()) gl->do_postDraw(flag);
     }
 
     double getSimulationSize() const { return m_bbox.norm(); }
@@ -56,30 +52,29 @@ public:
 
     const std::set<BaseInteraction*> & getAvailInteraction() { return m_avail_interaction; }
 
-    void update_scene() {
-        BaseVisualModel::do_update_child_models();
+    const BoundingBox & getBBox() { return m_bbox; }
+
+    BaseVisualModel * getChild(const std::string & classname,const std::string & name) {
+        for(auto n : core::Context::getRootContext()->getNodes()) {
+            auto gl = to_gl(n);
+            if (gl->getClassName() == classname && name == gl->getName())            {
+                return gl;
+            }
+        }
+        return NULL;
     }
 
-    void updateBBox() {
-        do_computeBBox();
+    Iterable<BaseVisualModel> getChilds() {
+        return core::makeFilterIterable<BaseVisualModel>(core::Context::getRootContext()->getNodes(),[](auto n) {
+            return to_gl(n);
+        });
     }
 
 private:
     std::set<BaseCamera*> m_avail_camera;
     std::set<BaseInteraction*> m_avail_interaction;
-
-    void update_child_models() override {
-        for(auto n : core::Context::getRootContext()->getNodes()) {
-            auto w = n->internalData().get<BaseVisualModel>();
-            if (w==NULL) {
-                auto widget = VisualFactory::invoke(n,this);
-                if (widget != NULL) {
-                    n->internalData().set<BaseVisualModel>(std::shared_ptr<BaseVisualModel>(widget));
-                }
-            }
-        }
-    }
-
+    BoundingBox m_bbox;
+    bool m_initialized;
 };
 
 }

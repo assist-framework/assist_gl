@@ -6,8 +6,8 @@
 
 namespace assist::gl {
 
-class BaseVisualModel : public virtual assist::core::InternalData {
-    friend class VisulFactory;
+class BaseVisualModel : public assist::core::InternalData {
+    friend class OpenglFactoryTag;
     friend class GLContext;
 public:
 
@@ -16,28 +16,31 @@ public:
 
     Params<bool> d_show;
 
-    BaseVisualModel(BaseVisualModel * parent)
+    BaseVisualModel()
     : d_show(_init(true, "show","Show the object"))
-    , m_parent(parent)
     {
-        if (m_parent) {
-            m_parent->m_childs.insert(this);
-        }
-
         d_show.add_callback([this](){
-            for(auto * c : m_childs)
+            for(auto * c : getChilds())
                 c->d_show.setValue(d_show.getValue());
         });
     }
 
-    virtual ~BaseVisualModel() {
-        if (m_parent) {
-            m_parent->m_childs.erase(this);
+    virtual Iterable<BaseVisualModel> getChilds() = 0;
+
+    virtual const char * getName() const = 0;
+
+    virtual std::string getGlClassName() const = 0;
+
+    BaseVisualModel * getChild(const std::string & classname,const std::string & name) {
+        for (auto child : getChilds()) {
+           if (child->getClassName() == classname && name == child->getName())            {
+               return child;
+           }
         }
+        return NULL;
     }
 
-protected:
-    virtual void update_child_models() {}
+    virtual core::InternalDataOwner * getOwner() = 0;
 
     virtual void computeBBox(assist::gl::BoundingBox &) {}
 
@@ -51,90 +54,77 @@ protected:
 
     virtual void init() {}
 
-public:
-    const BoundingBox & getBBox() { return m_bbox; }
-
-    virtual const char * getName() const = 0;
-
-    virtual std::string getGlClassName() const = 0;
-
-    virtual const std::set<BaseVisualModel*> & getChilds() { return m_childs; }
-
-    BaseVisualModel * getChild(const std::string & classname,const std::string & name) {
-        for (BaseVisualModel* child : getChilds()) {
-           if (child->getClassName() == classname && name == child->getName())            {
-               return child;
-           }
-        }
-        return NULL;
-    }
-
 protected:
-    BoundingBox m_bbox;
-    std::set<BaseVisualModel*> m_childs;
-    BaseVisualModel * m_parent;
-
-protected:
-    void do_computeBBox() {
-        m_bbox.clear();
+    void do_computeBBox(BoundingBox & m_bbox) {
         computeBBox(m_bbox);
-        for (auto it=m_childs.cbegin();it!=m_childs.cend();it++) {
-            (*it)->do_computeBBox();
-            m_bbox.include((*it)->m_bbox);
+        for (auto c : getChilds()) {
+            c->do_computeBBox(m_bbox);
         }
     }
 
     void do_preDraw(VisualFlags * cam) {
         if (d_show.getValue()) preDraw(cam);
-        for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
-            (*it)->do_preDraw(cam);
+
+        for (auto c : getChilds()) {
+            c->do_preDraw(cam);
         }
     }
 
     void do_draw(VisualFlags * cam) {
         if (d_show.getValue()) draw(cam);
-        for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
-            (*it)->do_draw(cam);
+        for (auto c : getChilds()) {
+            c->do_draw(cam);
         }
     }
 
     void do_drawTransparent(VisualFlags * cam) {
         if (d_show.getValue()) drawTransparent(cam);
-        for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
-            (*it)->do_drawTransparent(cam);
+        for (auto c : getChilds()) {
+            c->do_drawTransparent(cam);
         }
     }
 
     void do_postDraw(VisualFlags * cam) {
         if (d_show.getValue()) postDraw(cam);
-        for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
-            (*it)->do_postDraw(cam);
+        for (auto c : getChilds()) {
+            c->do_postDraw(cam);
         }
     }
 
     void do_init() {
         init();
-        for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
-            (*it)->do_init();
-        }
-    }
-
-    void do_update_child_models() {
-        update_child_models();
-        for (auto it = m_childs.cbegin();it!=m_childs.cend();it++) {
-            (*it)->do_update_child_models();
+        for (auto c : getChilds()) {
+            c->do_init();
         }
     }
 };
 
-class BaseVisualModelOwner : public BaseVisualModel {
+
+template<class OBJECT>
+class VisualModel : public BaseVisualModel {
 public:
 
-    BaseVisualModelOwner(BaseVisualModel * parent)
-    : BaseVisualModel(parent) {}
+    typedef OBJECT INTERNAL_OBJECT;
 
-    virtual core::InternalDataOwner * getOwner() = 0;
+    VisualModel(OBJECT * obj)
+    : m_object(obj) {}
 
+    Iterable<BaseVisualModel> getChilds() override {
+        return core::makeEmptyIterable<BaseVisualModel>();
+    }
+
+    inline OBJECT * getThis() {  return m_object; }
+
+    const char * getName() const override { return m_object->getName(); }
+
+    core::InternalDataOwner * getOwner() override { return m_object; }
+
+    std::string getClassName() const override { return core::helper::NameDecoder::decodeClassName(typeid(OBJECT)); }
+
+    std::string getGlClassName() const override { return core::helper::NameDecoder::decodeClassName(typeid(*this)); }
+
+protected:
+    OBJECT * m_object;
 };
 
 

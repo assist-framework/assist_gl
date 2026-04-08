@@ -1,4 +1,4 @@
-//#include <assist/gl/visual/VisualFactory.h>
+//#include <assist/gl/visual/OpenglFactory.h>
 
 //namespace assist::gl {
 

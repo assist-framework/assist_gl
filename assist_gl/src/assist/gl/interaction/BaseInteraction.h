@@ -5,7 +5,7 @@
 #include <assist/core/type/Quat.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/type/Vec.h>
-#include <assist/gl/visual/VisualFactory.h>
+#include <assist/gl/visual/OpenglFactory.h>
 #include <assist/core/helper/NameDecoder.h>
 #include <memory>
 

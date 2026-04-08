@@ -5,7 +5,7 @@
 #include <GL/glu.h>
 
 #include <assist/core/type/Vec.h>
-#include <assist/gl/visual/VisualFactory.h>
+#include <assist/gl/visual/OpenglFactory.h>
 #include <assist/core/model/Context.h>
 #include <assist/gl/camera/CameraFactory.h>
 #include <assist/gl/interaction/BaseInteraction.h>
@@ -28,8 +28,6 @@ namespace XML_GLContext {
         for (auto attr : loadedInternalData->attributes()) {
             glc->setParam(attr->Value(), attr->get());
         }
-
-        glc->update_scene();
 
         for (auto c : loadedInternalData->childs()) {
             if (! c->Attribute("name")) {
@@ -59,8 +57,8 @@ namespace XML_GLContext {
         for (auto p : glc->getParams())
             currXmlElem->writeAttribute(p->getName(), p->getValueString());
 
-        for (auto it=glc->getChilds().cbegin();it!=glc->getChilds().cend();it++) {
-            gl::BaseVisualModel * vm = *it;
+        for (auto c : glc->getChilds()) {
+            gl::BaseVisualModel * vm = c;
             auto child = currXmlElem->addChild(vm->getClassName());
             xml::XMLSaveFactory::invoke(vm, child);  // Call the non-member function
 

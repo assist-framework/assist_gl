@@ -6,13 +6,13 @@
 #include <assist/core/type/Vec.h>
 #include <assist/core/type/Quat.h>
 #include <assist/core/type/Vec.h>
-#include <assist/gl/visual/VisualFactory.h>
+#include <assist/gl/visual/OpenglFactory.h>
 
 namespace assist::gl {
 
 class GLContext;
 
-class BaseCamera : public BaseVisualModel {
+class BaseCamera : public BaseVisualModel, public core::InternalDataOwner {
     friend class CameraFactory;
 public:
 
@@ -49,6 +49,16 @@ public:
 
     std::string getFullName() const { return getName(); }
 
+    Iterable<BaseVisualModel> getChilds() override {
+        return core::makeEmptyIterable<BaseVisualModel>();
+    }
+
+    core::InternalDataOwner * getOwner() override { return this; }
+
+    core::InternalDataContainer & internalData() override { return m_internal_data; }
+
+private:
+    core::InternalDataContainer m_internal_data;
 };
 
 
