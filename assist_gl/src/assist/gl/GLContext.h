@@ -55,8 +55,7 @@ public:
     const BoundingBox & getBBox() { return m_bbox; }
 
     BaseVisualModel * getChild(const std::string & classname,const std::string & name) {
-        for(auto n : core::Context::getRootContext()->getNodes()) {
-            auto gl = to_gl(n);
+        for(auto gl : getChilds()) {
             if (gl->getClassName() == classname && name == gl->getName())            {
                 return gl;
             }
