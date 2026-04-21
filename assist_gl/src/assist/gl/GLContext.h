@@ -34,12 +34,17 @@ public:
     void draw(VisualFlags * flag) {
         if (!m_initialized) {
             for(auto gl : getChilds()) gl->do_init();
+            
+            m_bbox.clear();
+            for(auto gl : getChilds()) gl->do_computeBBox(m_bbox);
+
+            for(auto & cam : getAvailCamera()) cam->do_init();
             m_initialized = true;
         }
 
         m_bbox.clear();
         for(auto gl : getChilds()) gl->do_computeBBox(m_bbox);
-
+        
         for(auto gl : getChilds()) gl->do_preDraw(flag);
         for(auto gl : getChilds()) gl->do_draw(flag);
         for(auto gl : getChilds()) gl->do_drawTransparent(flag);
