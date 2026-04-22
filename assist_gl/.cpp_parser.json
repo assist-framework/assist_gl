@@ -6,38 +6,38 @@
             "classes": {
                 "GLContext": {
                     "bases": [
-                        "BaseVisualModel"
+                        "assist::core::InternalData"
                     ],
                     "constructors": [
                         {
-                            "base_calls": [
-                                "BaseVisualModel(NULL)"
-                            ],
-                            "initializers": []
+                            "base_calls": [],
+                            "initializers": [
+                                "m_initialized(false)"
+                            ]
                         }
                     ],
                     "members": {
                         "m_avail_camera": "std::set<BaseCamera*>",
-                        "m_avail_interaction": "std::set<BaseInteraction*>"
+                        "m_avail_interaction": "std::set<BaseInteraction*>",
+                        "m_bbox": "BoundingBox",
+                        "m_initialized": "bool"
                     },
                     "methods": [
                         "GLContext()",
-                        "~GLContext()",
                         "GLContext * getGlContext()",
-                        "char * getName() const override",
                         "std::string getGlClassName() const",
                         "void draw(VisualFlags * flag)",
                         "double getSimulationSize() const",
                         "std::set<BaseCamera*> & getAvailCamera()",
                         "std::set<BaseInteraction*> & getAvailInteraction()",
-                        "void update_scene()",
-                        "void updateBBox()",
-                        "void update_child_models() override"
+                        "BoundingBox & getBBox()",
+                        "BaseVisualModel * getChild(const std::string & classname,const std::string & name)",
+                        "Iterable<BaseVisualModel> getChilds()"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "547c57dda8746a5c",
+            "file_hash": "e0b386223d7477e1",
             "include_path": "assist/gl/GLContext.h"
         },
         "src/assist/gl/camera/AbsoluteCamera.cpp": {
@@ -69,25 +69,27 @@
                             ],
                             "initializers": [
                                 "d_name(_init(std::string(\"AbsoluteCamera\"),\"name\", \"Name of the camera\"))",
-                                "d_fovy(_init(40.00, \"fovy\", \"fovy of camera\"))",
-                                "d_position(_init(\"position\", \"fovy of camera\"))",
-                                "d_orientation(_init(\"orientation\", \"fovy of camera\"))"
+                                "d_fovy(_init(40.00, \"fovy\", \"fovy of the camera\"))",
+                                "d_origin(_init(\"position\", \"Origin around which the camera turns\"))",
+                                "d_distance(_init(\"distance\", \"Distance from the origin\"))",
+                                "d_orientation(_init(\"orientation\", \"Orientation of the camera\"))"
                             ]
                         }
                     ],
                     "members": {
+                        "d_distance": "Params<double>",
                         "d_fovy": "Params<double>",
                         "d_name": "Params<std::string>",
                         "d_orientation": "Params<Quatd>",
-                        "d_position": "Params<Vec3d>",
+                        "d_origin": "Params<Vec3d>",
                         "m_camera_mode": "int",
                         "m_clicked_orientation": "Quat",
-                        "m_clicked_position": "Vector3",
-                        "m_x": "int",
-                        "m_y": "int"
+                        "m_clicked_pos": "Vec2i",
+                        "m_clicked_position": "Vector3"
                     },
                     "methods": [
                         "AbsoluteCamera()",
+                        "void init() override",
                         "~AbsoluteCamera()",
                         "char * getName() const override",
                         "std::string getClassName() const override",
@@ -99,8 +101,8 @@
                         "void mouseRightReleased() override",
                         "void wheelEvent(double delta,bool ctrlPressed) override",
                         "void mouseMoveEvent(int x, int y) override",
-                        "void rotateCamera(int dx, int dy)",
-                        "void translateCamera(int dx, int dy)",
+                        "void rotateCamera(Vec2i dp)",
+                        "void translateCamera(Vec2i dp)",
                         "void zoomCamera(int dy)",
                         "void resetCamera() override",
                         "Vector3 getPosition() const",
@@ -112,19 +114,23 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "33b991c302a23e95",
+            "file_hash": "3e5a01b9cdb282c3",
             "include_path": "assist/gl/camera/AbsoluteCamera.h"
         },
         "src/assist/gl/camera/BaseCamera.cpp": {
-            "file_hash": "92885ad2370122b3",
+            "file_hash": "4f46449ec599febc",
             "include_path": "assist/gl/camera/BaseCamera.cpp"
         },
         "src/assist/gl/camera/BaseCamera.h": {
             "classes": {
                 "BaseCamera": {
                     "bases": [
-                        "BaseVisualModel"
+                        "BaseVisualModel",
+                        "core::InternalDataOwner"
                     ],
+                    "members": {
+                        "m_internal_data": "core::InternalDataContainer"
+                    },
                     "methods": [
                         "void window_size_changed(int , int )",
                         "void mouseLeftPressed(int , int )",
@@ -135,12 +141,15 @@
                         "void mouseMiddleReleased()",
                         "void mouseMoveEvent(int , int )",
                         "void wheelEvent(double ,bool )",
-                        "std::string getFullName() const"
+                        "std::string getFullName() const",
+                        "Iterable<BaseVisualModel> getChilds() override",
+                        "core::InternalDataOwner * getOwner() override",
+                        "core::InternalDataContainer & internalData() override"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "2ccf540b88170663",
+            "file_hash": "1871294e4b0d3d3c",
             "include_path": "assist/gl/camera/BaseCamera.h"
         },
         "src/assist/gl/camera/CameraFactory.cpp": {
@@ -300,7 +309,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "b4a9bd6b1fd34fda",
+            "file_hash": "6594b13fcc7b8090",
             "include_path": "assist/gl/interaction/BaseInteraction.h"
         },
         "src/assist/gl/interaction/InteractionFactory.cpp": {
@@ -401,6 +410,104 @@
             },
             "file_hash": "194406162b6a243e",
             "include_path": "assist/gl/visual/DrawTool.h"
+        },
+        "src/assist/gl/visual/OpenglFactory.cpp": {
+            "classes": {
+                "BlockGLDrawer": {
+                    "bases": [
+                        "gl::VisualModel<core::BlockNode>"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "gl::VisualModel<core::BlockNode>(p)"
+                            ]
+                        }
+                    ],
+                    "methods": [
+                        "BlockGLDrawer(core::BlockNode * p)",
+                        "Iterable<BaseVisualModel> getChilds() override"
+                    ],
+                    "namespace": "assist::gl"
+                },
+                "GroupGLDrawer": {
+                    "bases": [
+                        "gl::VisualModel<core::GroupNode>"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "gl::VisualModel<core::GroupNode>(p)"
+                            ]
+                        }
+                    ],
+                    "methods": [
+                        "GroupGLDrawer(core::GroupNode * p)",
+                        "Iterable<BaseVisualModel> getChilds() override"
+                    ],
+                    "namespace": "assist::gl"
+                }
+            },
+            "factories": {
+                "assist::gl::OpenglFactory": {
+                    "RegisterGL": [
+                        {
+                            "class": "GroupGLDrawer",
+                            "params": []
+                        },
+                        {
+                            "class": "BlockGLDrawer",
+                            "params": []
+                        }
+                    ]
+                }
+            },
+            "file_hash": "bdf4b8274220a025",
+            "include_path": "assist/gl/visual/OpenglFactory.cpp"
+        },
+        "src/assist/gl/visual/OpenglFactory.h": {
+            "classes": {
+                "Factory": {
+                    "bases": [
+                        "assist::core::TreeFactory<\n        OpenglFactoryTag,    \n        BaseVisualModel*           \n    >"
+                    ],
+                    "internal-class": "OpenglFactoryTag",
+                    "methods": [
+                        "RegisterGL()",
+                        "BaseVisualModel * create_gl(INTERNAL_OBJECT * d)",
+                        "RegisterGL add()",
+                        "operator int()"
+                    ],
+                    "namespace": "assist::gl"
+                },
+                "OpenglFactoryTag": {
+                    "bases": [
+                        "assist::core::TreeFactory<\n        OpenglFactoryTag,    \n        BaseVisualModel*           \n    >"
+                    ],
+                    "methods": [
+                        "BaseVisualModel * defaultHandler(void * , const std::type_info & )",
+                        "RegisterGL()",
+                        "BaseVisualModel * create_gl(INTERNAL_OBJECT * d)",
+                        "RegisterGL add()",
+                        "operator int()"
+                    ],
+                    "namespace": "assist::gl"
+                },
+                "RegisterGL": {
+                    "internal-class": "Factory",
+                    "methods": [
+                        "RegisterGL()",
+                        "BaseVisualModel * create_gl(INTERNAL_OBJECT * d)",
+                        "RegisterGL add()",
+                        "operator int()"
+                    ],
+                    "namespace": "assist::gl"
+                }
+            },
+            "file_hash": "5323d4fcf06af0b7",
+            "include_path": "assist/gl/visual/OpenglFactory.h"
         },
         "src/assist/gl/visual/VisualFactory.cpp": {
             "file_hash": "bb4f10b9af4ccc2d",
@@ -662,58 +769,56 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "d_show(_init(true, \"show\",\"Show the object\"))",
-                                "m_parent(parent)"
+                                "d_show(_init(true, \"show\",\"Show the object\"))"
                             ]
                         }
                     ],
                     "members": {
-                        "d_show": "Params<bool>",
-                        "m_bbox": "BoundingBox",
-                        "m_childs": "std::set<BaseVisualModel*>"
+                        "d_show": "Params<bool>"
                     },
                     "methods": [
-                        "BaseVisualModel(BaseVisualModel * parent)",
-                        "~BaseVisualModel()",
-                        "void update_child_models()",
+                        "BaseVisualModel()",
+                        "BaseVisualModel * getChild(const std::string & classname,const std::string & name)",
                         "void computeBBox(assist::gl::BoundingBox &)",
                         "void preDraw(VisualFlags * )",
                         "void draw(VisualFlags * )",
                         "void drawTransparent(VisualFlags * )",
                         "void postDraw(VisualFlags * )",
                         "void init()",
-                        "BoundingBox & getBBox()",
-                        "std::set<BaseVisualModel*> & getChilds()",
-                        "BaseVisualModel * getChild(const std::string & classname,const std::string & name)",
-                        "void do_computeBBox()",
+                        "void do_computeBBox(BoundingBox & m_bbox)",
                         "void do_preDraw(VisualFlags * cam)",
                         "void do_draw(VisualFlags * cam)",
                         "void do_drawTransparent(VisualFlags * cam)",
                         "void do_postDraw(VisualFlags * cam)",
-                        "void do_init()",
-                        "void do_update_child_models()"
+                        "void do_init()"
                     ],
                     "namespace": "assist::gl"
                 },
-                "BaseVisualModelOwner": {
+                "VisualModel": {
                     "bases": [
                         "BaseVisualModel"
                     ],
                     "constructors": [
                         {
-                            "base_calls": [
-                                "BaseVisualModel(parent)"
-                            ],
-                            "initializers": []
+                            "base_calls": [],
+                            "initializers": [
+                                "m_object(obj)"
+                            ]
                         }
                     ],
                     "methods": [
-                        "BaseVisualModelOwner(BaseVisualModel * parent)"
+                        "VisualModel(OBJECT * obj)",
+                        "Iterable<BaseVisualModel> getChilds() override",
+                        "OBJECT * getThis()",
+                        "char * getName() const override",
+                        "core::InternalDataOwner * getOwner() override",
+                        "std::string getClassName() const override",
+                        "std::string getGlClassName() const override"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "935fceedd27e02f4",
+            "file_hash": "ea0d48fbead72fe1",
             "include_path": "assist/gl/visual/VisualModel.h"
         }
     }
