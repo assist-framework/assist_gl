@@ -90,7 +90,7 @@ public:
         if(ctrlPressed)
             zoomFovy(delta);
         else
-            zoomCamera(delta);
+            zoomCamera(-delta);
 	}
 
     virtual void mouseMoveEvent(int x, int y) override {
