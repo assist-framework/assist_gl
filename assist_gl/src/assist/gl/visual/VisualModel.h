@@ -7,7 +7,7 @@
 namespace assist::gl {
 
 class BaseVisualModel : public assist::core::InternalData {
-    friend class OpenglFactoryTag;
+    friend struct OpenglFactoryTag;
     friend class GLContext;
 public:
 

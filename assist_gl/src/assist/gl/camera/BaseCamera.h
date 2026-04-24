@@ -23,7 +23,7 @@ public:
 
     virtual ~BaseCamera();
 
-    virtual const char * getName() const  = 0;
+    virtual const char * getName() const override = 0;
 
     virtual void renderCamera(unsigned w,unsigned h) = 0;
 
