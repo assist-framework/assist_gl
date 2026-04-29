@@ -36,11 +36,11 @@ public:
     core::InternalDataContainer & internalData() override { return m_internaData; }
 
     template<class T>
-    inline std::shared_ptr<T> get() { return m_internaData.get<T>(); }
+    inline T * get() { return m_internaData.get<T>(); }
 
 
     template<class T,class... Args>
-    inline std::shared_ptr<T> create(Args... args) { return m_internaData.get_or_create<T>(args...); }
+    inline T * create(Args... args) { return m_internaData.get_or_create<T>(args...); }
 
 private:
     core::InternalDataContainer m_internaData;

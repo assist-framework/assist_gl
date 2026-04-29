@@ -48,16 +48,12 @@ struct OpenglFactoryTag {
 using OpenglFactory = OpenglFactoryTag::Factory;
 
 inline BaseVisualModel * to_gl(core::InternalDataOwner * d) {
-   auto w = d->internalData().template get<BaseVisualModel>();
-   if (w!=NULL) return w.get();
+   if (auto w = d->internalData().template get<BaseVisualModel>()) return w;
 
    auto widget = OpenglFactory::invoke(d);
    if (widget == NULL) return NULL;
-
-   BaseVisualModel::SPtr sptr(widget);
-   d->internalData().set<BaseVisualModel>(sptr);
-
-   return sptr.get();
+   d->internalData().set<BaseVisualModel>(widget);
+   return widget;
 }
 
 template<class T>

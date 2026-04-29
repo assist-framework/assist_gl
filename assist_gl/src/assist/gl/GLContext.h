@@ -26,7 +26,7 @@ public:
     {}
 
     static GLContext * getGlContext() {
-        return core::Context::getRootContext()->internalData().get_or_create<GLContext>().get();
+        return core::Context::getRootContext()->internalData().get_or_create<GLContext>();
     }
 
     std::string getGlClassName() const { return "GLContext"; }
