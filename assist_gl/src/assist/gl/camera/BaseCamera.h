@@ -12,7 +12,7 @@ namespace assist::gl {
 
 class GLContext;
 
-class BaseCamera : public BaseVisualModel, public core::InternalDataOwner {
+class BaseCamera : public BaseVisualModel {
     friend class CameraFactory;
 public:
 
@@ -53,12 +53,6 @@ public:
         return core::makeEmptyIterable<BaseVisualModel>();
     }
 
-    core::InternalDataOwner * getOwner() override { return this; }
-
-    core::InternalDataContainer & internalData() override { return m_internal_data; }
-
-private:
-    core::InternalDataContainer m_internal_data;
 };
 
 

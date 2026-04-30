@@ -40,8 +40,6 @@ public:
         return NULL;
     }
 
-    virtual core::InternalDataOwner * getOwner() = 0;
-
     virtual void computeBBox(assist::gl::BoundingBox &) {}
 
     virtual void preDraw(VisualFlags * /*cam*/) {}
@@ -100,8 +98,15 @@ protected:
 };
 
 
+class OwnerVisualModel : public BaseVisualModel {
+public:
+
+    virtual core::InternalDataOwner * getOwner() = 0;
+
+};
+
 template<class OBJECT>
-class VisualModel : public BaseVisualModel {
+class VisualModel : public OwnerVisualModel {
 public:
 
     typedef OBJECT INTERNAL_OBJECT;
@@ -117,7 +122,7 @@ public:
 
     const char * getName() const override { return m_object->getName(); }
 
-    core::InternalDataOwner * getOwner() override { return m_object; }
+    core::InternalDataOwner * getOwner() { return m_object; }
 
     std::string getClassName() const override { return core::helper::NameDecoder::decodeClassName(typeid(OBJECT)); }
 
