@@ -122,7 +122,7 @@ public:
 
     const char * getName() const override { return m_object->getName(); }
 
-    core::InternalDataOwner * getOwner() { return m_object; }
+    core::InternalDataOwner * getOwner() override { return m_object; }
 
     std::string getClassName() const override { return core::helper::NameDecoder::decodeClassName(typeid(OBJECT)); }
 
