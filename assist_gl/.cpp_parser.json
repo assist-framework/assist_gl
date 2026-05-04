@@ -37,7 +37,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "e0b386223d7477e1",
+            "file_hash": "cb7eefe9352a76a2",
             "include_path": "assist/gl/GLContext.h"
         },
         "src/assist/gl/camera/AbsoluteCamera.cpp": {
@@ -114,23 +114,19 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "3e5a01b9cdb282c3",
+            "file_hash": "ff43cdfc45f1c874",
             "include_path": "assist/gl/camera/AbsoluteCamera.h"
         },
         "src/assist/gl/camera/BaseCamera.cpp": {
-            "file_hash": "4f46449ec599febc",
+            "file_hash": "5c9589beea88faa7",
             "include_path": "assist/gl/camera/BaseCamera.cpp"
         },
         "src/assist/gl/camera/BaseCamera.h": {
             "classes": {
                 "BaseCamera": {
                     "bases": [
-                        "BaseVisualModel",
-                        "core::InternalDataOwner"
+                        "BaseVisualModel"
                     ],
-                    "members": {
-                        "m_internal_data": "core::InternalDataContainer"
-                    },
                     "methods": [
                         "void window_size_changed(int , int )",
                         "void mouseLeftPressed(int , int )",
@@ -142,14 +138,12 @@
                         "void mouseMoveEvent(int , int )",
                         "void wheelEvent(double ,bool )",
                         "std::string getFullName() const",
-                        "Iterable<BaseVisualModel> getChilds() override",
-                        "core::InternalDataOwner * getOwner() override",
-                        "core::InternalDataContainer & internalData() override"
+                        "Iterable<BaseVisualModel> getChilds() override"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "1871294e4b0d3d3c",
+            "file_hash": "a40a5322e1f31c59",
             "include_path": "assist/gl/camera/BaseCamera.h"
         },
         "src/assist/gl/camera/CameraFactory.cpp": {
@@ -506,7 +500,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "5323d4fcf06af0b7",
+            "file_hash": "59efd4f689b33f42",
             "include_path": "assist/gl/visual/OpenglFactory.h"
         },
         "src/assist/gl/visual/VisualFactory.cpp": {
@@ -750,13 +744,13 @@
                         "VisualFlags()",
                         "std::type_info & getTypeInfo() const override",
                         "core::InternalDataContainer & internalData() override",
-                        "std::shared_ptr<T> get()",
-                        "std::shared_ptr<T> create(Args... args)"
+                        "T * get()",
+                        "T * create(Args... args)"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "87116471622ba6eb",
+            "file_hash": "6c24d7d658a41b15",
             "include_path": "assist/gl/visual/VisualFlags.h"
         },
         "src/assist/gl/visual/VisualModel.h": {
@@ -794,9 +788,15 @@
                     ],
                     "namespace": "assist::gl"
                 },
-                "VisualModel": {
+                "OwnerVisualModel": {
                     "bases": [
                         "BaseVisualModel"
+                    ],
+                    "namespace": "assist::gl"
+                },
+                "VisualModel": {
+                    "bases": [
+                        "OwnerVisualModel"
                     ],
                     "constructors": [
                         {
@@ -818,7 +818,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "ea0d48fbead72fe1",
+            "file_hash": "da9eb43383dadc51",
             "include_path": "assist/gl/visual/VisualModel.h"
         }
     }

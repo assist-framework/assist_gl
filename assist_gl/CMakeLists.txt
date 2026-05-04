@@ -21,6 +21,6 @@ find_package(GLEW REQUIRED)
 include_directories(${GLEW_INCLUDE_DIRS})
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} assist_core GL GLU GLEW)
+target_link_libraries(${PROJECT_NAME} assist_core PRIVATE GL GLU GLEW)
 
 assist_create_plugin(${PROJECT_NAME})
