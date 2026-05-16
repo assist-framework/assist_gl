@@ -270,10 +270,6 @@ public:
             }
         }
 
-        friend inline std::istream& operator >> ( std::istream& in, SceneLights & ) { return in; }
-
-        friend inline std::ostream& operator << (std::ostream& out, const SceneLights &) { return out; }
-
     private:
         LighParams m_lights[N_LIGHT];
     };
