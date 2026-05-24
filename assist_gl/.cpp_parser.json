@@ -685,8 +685,6 @@
                         "LighParams & getLights(unsigned i) const",
                         "LighParams & getLights(unsigned i)",
                         "void add_light()",
-                        "std::istream & operator >> ( std::istream& in, SceneLights & )",
-                        "std::ostream & operator << (std::ostream& out, const SceneLights &)",
                         "LightFlags()",
                         "char * getName() override",
                         "void preDraw()",
@@ -719,9 +717,7 @@
                         "SceneLights()",
                         "LighParams & getLights(unsigned i) const",
                         "LighParams & getLights(unsigned i)",
-                        "void add_light()",
-                        "std::istream & operator >> ( std::istream& in, SceneLights & )",
-                        "std::ostream & operator << (std::ostream& out, const SceneLights &)"
+                        "void add_light()"
                     ],
                     "namespace": "assist::gl"
                 },
@@ -750,7 +746,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "6c24d7d658a41b15",
+            "file_hash": "ca1be074faace0ae",
             "include_path": "assist/gl/visual/VisualFlags.h"
         },
         "src/assist/gl/visual/VisualModel.h": {
