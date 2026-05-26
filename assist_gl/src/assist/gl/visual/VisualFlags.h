@@ -31,8 +31,6 @@ public:
     VisualFlags()
     : m_internaData(this) {}
 
-    const std::type_info& getTypeInfo() const override { return typeid(*this); }
-
     core::InternalDataContainer & internalData() override { return m_internaData; }
 
     template<class T>
