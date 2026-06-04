@@ -34,11 +34,7 @@ public:
     core::InternalDataContainer & internalData() override { return m_internaData; }
 
     template<class T>
-    inline T * get() { return m_internaData.get<T>(); }
-
-
-    template<class T,class... Args>
-    inline T * create(Args... args) { return m_internaData.get_or_create<T>(args...); }
+    inline T * get() { return m_internaData.get_or_create<T>(); }
 
 private:
     core::InternalDataContainer m_internaData;
