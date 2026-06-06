@@ -33,12 +33,12 @@ public:
 
     void draw(VisualFlags * flag) {
         if (!m_initialized) {
-            for(auto gl : getChilds()) gl->do_init();
+            for(auto gl : getChilds()) gl->do_init(flag);
             
             m_bbox.clear();
             for(auto gl : getChilds()) gl->do_computeBBox(m_bbox);
 
-            for(auto & cam : getAvailCamera()) cam->do_init();
+            for(auto & cam : getAvailCamera()) cam->do_init(flag);
             m_initialized = true;
         }
 

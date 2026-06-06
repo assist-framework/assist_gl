@@ -50,7 +50,7 @@ public:
 
     virtual void postDraw(VisualFlags * /*cam*/) {}
 
-    virtual void init() {}
+    virtual void init(VisualFlags * /*cam*/) {}
 
 protected:
     void do_computeBBox(BoundingBox & m_bbox) {
@@ -89,10 +89,10 @@ protected:
         }
     }
 
-    void do_init() {
-        init();
+    void do_init(VisualFlags * cam) {
+        init(cam);
         for (auto c : getChilds()) {
-            c->do_init();
+            c->do_init(cam);
         }
     }
 };

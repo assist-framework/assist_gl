@@ -27,7 +27,7 @@ public:
     , d_orientation(_init("orientation", "Orientation of the camera"))
     {}
 
-    void init() override {
+    void init(VisualFlags * ) override {
         resetCamera();
     }
 
