@@ -37,7 +37,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "cb7eefe9352a76a2",
+            "file_hash": "dc7ca9d3cde3b902",
             "include_path": "assist/gl/GLContext.h"
         },
         "src/assist/gl/camera/AbsoluteCamera.cpp": {
@@ -89,7 +89,7 @@
                     },
                     "methods": [
                         "AbsoluteCamera()",
-                        "void init() override",
+                        "void init(VisualFlags * ) override",
                         "~AbsoluteCamera()",
                         "char * getName() const override",
                         "std::string getClassName() const override",
@@ -114,7 +114,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "ff43cdfc45f1c874",
+            "file_hash": "c11ca54d2f328a6c",
             "include_path": "assist/gl/camera/AbsoluteCamera.h"
         },
         "src/assist/gl/camera/BaseCamera.cpp": {
@@ -738,15 +738,13 @@
                     },
                     "methods": [
                         "VisualFlags()",
-                        "std::type_info & getTypeInfo() const override",
                         "core::InternalDataContainer & internalData() override",
-                        "T * get()",
-                        "T * create(Args... args)"
+                        "T * get()"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "ca1be074faace0ae",
+            "file_hash": "8955cfe08c6fa9e7",
             "include_path": "assist/gl/visual/VisualFlags.h"
         },
         "src/assist/gl/visual/VisualModel.h": {
@@ -774,13 +772,13 @@
                         "void draw(VisualFlags * )",
                         "void drawTransparent(VisualFlags * )",
                         "void postDraw(VisualFlags * )",
-                        "void init()",
+                        "void init(VisualFlags * )",
                         "void do_computeBBox(BoundingBox & m_bbox)",
                         "void do_preDraw(VisualFlags * cam)",
                         "void do_draw(VisualFlags * cam)",
                         "void do_drawTransparent(VisualFlags * cam)",
                         "void do_postDraw(VisualFlags * cam)",
-                        "void do_init()"
+                        "void do_init(VisualFlags * cam)"
                     ],
                     "namespace": "assist::gl"
                 },
@@ -814,7 +812,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "da9eb43383dadc51",
+            "file_hash": "6662256f2513bf31",
             "include_path": "assist/gl/visual/VisualModel.h"
         }
     }
