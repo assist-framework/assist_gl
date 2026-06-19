@@ -125,6 +125,9 @@ public:
 	}
 
     void resetCamera() override {
+        if (! needInit()) return;
+        set_need_init(false);
+
         const auto & bbox = GLContext::getGlContext()->getBBox();
 
         auto & pos = d_origin.beginEdit();

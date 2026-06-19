@@ -114,11 +114,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "c11ca54d2f328a6c",
+            "file_hash": "d59d221352ecf382",
             "include_path": "assist/gl/camera/AbsoluteCamera.h"
         },
         "src/assist/gl/camera/BaseCamera.cpp": {
-            "file_hash": "5c9589beea88faa7",
+            "file_hash": "c8ca1b18685160e",
             "include_path": "assist/gl/camera/BaseCamera.cpp"
         },
         "src/assist/gl/camera/BaseCamera.h": {
@@ -127,6 +127,9 @@
                     "bases": [
                         "BaseVisualModel"
                     ],
+                    "members": {
+                        "m_need_init": "bool"
+                    },
                     "methods": [
                         "void window_size_changed(int , int )",
                         "void mouseLeftPressed(int , int )",
@@ -138,12 +141,14 @@
                         "void mouseMoveEvent(int , int )",
                         "void wheelEvent(double ,bool )",
                         "std::string getFullName() const",
-                        "Iterable<BaseVisualModel> getChilds() override"
+                        "Iterable<BaseVisualModel> getChilds() override",
+                        "bool needInit()",
+                        "void set_need_init(bool b)"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "a40a5322e1f31c59",
+            "file_hash": "c43142ac8e79c815",
             "include_path": "assist/gl/camera/BaseCamera.h"
         },
         "src/assist/gl/camera/CameraFactory.cpp": {
