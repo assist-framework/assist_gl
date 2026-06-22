@@ -25,11 +25,12 @@ public:
     , d_origin(_init("position", "Origin around which the camera turns"))
     , d_distance(_init("distance", "Distance from the origin"))
     , d_orientation(_init("orientation", "Orientation of the camera"))
-    {}
-
-    void init(VisualFlags * ) override {
-        resetCamera();
+    {
+        AbsoluteCamera::resetCamera();
     }
+
+//    void init(VisualFlags * ) override {
+//    }
 
     virtual ~AbsoluteCamera() = default;
 
@@ -125,9 +126,6 @@ public:
 	}
 
     void resetCamera() override {
-        if (! needInit()) return;
-        set_need_init(false);
-
         const auto & bbox = GLContext::getGlContext()->getBBox();
 
         auto & pos = d_origin.beginEdit();

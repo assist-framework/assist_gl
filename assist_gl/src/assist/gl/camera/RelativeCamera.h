@@ -21,7 +21,7 @@ public:
     , d_fovy(_init(40.00, "fovy", "fovy of camera"))
 //    , m_initialized(false)
     {
-        resetCamera();
+        RelativeCamera::resetCamera();
     }
 
 	virtual ~RelativeCamera() = default;

@@ -53,13 +53,6 @@ public:
         return core::makeEmptyIterable<BaseVisualModel>();
     }
 
-    bool needInit() { return m_need_init; }
-
-    void set_need_init(bool b) { m_need_init = b; }
-
-private:
-    bool m_need_init;
-
 };
 
 

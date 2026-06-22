@@ -1,5 +1,5 @@
 {
-    "dependencies": "assist_core;assist_xml;assist_xml_core;assist_gl",
+    "dependencies": "assist_core;assist_gl",
     "module": "assist_xml_gl",
     "sources": {
         "src/assist/xml/XML_DisplayFlag.h": {

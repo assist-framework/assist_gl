@@ -5,8 +5,6 @@ namespace assist::gl {
 
 BaseCamera::BaseCamera()
 : BaseVisualModel()
-, m_need_init(true)
-//, m_internal_data(this)
 {
     GLContext::getGlContext()->m_avail_camera.insert(this);
 }
