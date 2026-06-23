@@ -85,7 +85,7 @@
                         "m_camera_mode": "int",
                         "m_clicked_orientation": "Quat",
                         "m_clicked_pos": "Vec2i",
-                        "m_clicked_position": "Vector3"
+                        "m_clicked_position": "Vec3d"
                     },
                     "methods": [
                         "AbsoluteCamera()",
@@ -104,7 +104,7 @@
                         "void translateCamera(Vec2i dp)",
                         "void zoomCamera(int dy)",
                         "void resetCamera() override",
-                        "Vector3 getPosition() const",
+                        "Vec3d getPosition() const",
                         "Quat getOrientation() const",
                         "double getFovy() const",
                         "void setFovy(double _fovy)",
@@ -113,7 +113,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "4404235619a3992c",
+            "file_hash": "1b3a6726c703d115",
             "include_path": "assist/gl/camera/AbsoluteCamera.h"
         },
         "src/assist/gl/camera/BaseCamera.cpp": {
@@ -238,10 +238,10 @@
                         "m_camera_mode": "int",
                         "m_clicked_orientation": "Quat",
                         "m_distance": "double",
-                        "m_lookAt": "Vector3",
+                        "m_lookAt": "Vec3d",
                         "m_orientation": "Quat",
                         "m_position": "Vec3d",
-                        "m_saved_lookAt": "Vector3",
+                        "m_saved_lookAt": "Vec3d",
                         "m_x": "int",
                         "m_y": "int"
                     },
@@ -251,8 +251,8 @@
                         "char * getName() const override",
                         "std::string getGlClassName() const override",
                         "void renderCamera(unsigned ,unsigned ) override",
-                        "Vector3 computeLookAt()",
-                        "Vector3 computeCameraPose(Vector3 _lookAt)",
+                        "Vec3d computeLookAt()",
+                        "Vec3d computeCameraPose(Vec3d _lookAt)",
                         "void mouseLeftPressed(int x, int y) override",
                         "void mouseRightPressed(int x, int y) override",
                         "void mouseLeftReleased() override",
@@ -264,7 +264,7 @@
                         "void translateCamera(int dx, int dy)",
                         "void zoomCamera(int dy)",
                         "void resetCamera() override",
-                        "Vector3 getPosition() const",
+                        "Vec3d getPosition() const",
                         "Quat getOrientation() const",
                         "double getFovy() const",
                         "void setFovy(double _fovy)",
@@ -273,7 +273,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "f8fb72849e920d8",
+            "file_hash": "27d9ed5d066a0ecb",
             "include_path": "assist/gl/camera/RelativeCamera.h"
         },
         "src/assist/gl/initPlugin.cpp": {
@@ -364,7 +364,7 @@
                 "BoundingBox": {
                     "methods": [
                         "BoundingBox()",
-                        "BoundingBox(Vector3 min, Vector3 max)",
+                        "BoundingBox(Vec3d min, Vec3d max)",
                         "void clear()",
                         "bool contains(double x, double y, double z) const",
                         "bool contains(const double * ptr) const",
@@ -376,9 +376,9 @@
                         "double * maxBBoxPtr() const",
                         "double * minBBoxPtr()",
                         "double * maxBBoxPtr()",
-                        "Vector3 minBBox() const",
-                        "Vector3 maxBBox() const",
-                        "Vector3 center() const",
+                        "Vec3d minBBox() const",
+                        "Vec3d maxBBox() const",
+                        "Vec3d center() const",
                         "double & operator[](int i) const",
                         "double & operator[](int i)",
                         "std::istream & operator >> ( std::istream& in, BoundingBox & v )",
@@ -388,11 +388,11 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "7bd46cba6b4f44e1",
+            "file_hash": "5c16bd610810bdd0",
             "include_path": "assist/gl/type/BoundingBox.h"
         },
         "src/assist/gl/visual/DrawTool.cpp": {
-            "file_hash": "e186deccb9caa109",
+            "file_hash": "c266834ccf705af5",
             "include_path": "assist/gl/visual/DrawTool.cpp"
         },
         "src/assist/gl/visual/DrawTool.h": {
@@ -401,7 +401,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "194406162b6a243e",
+            "file_hash": "16a93ee20545894a",
             "include_path": "assist/gl/visual/DrawTool.h"
         },
         "src/assist/gl/visual/OpenglFactory.cpp": {
@@ -743,7 +743,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "8955cfe08c6fa9e7",
+            "file_hash": "27c33b35c60b68f3",
             "include_path": "assist/gl/visual/VisualFlags.h"
         },
         "src/assist/gl/visual/VisualModel.h": {

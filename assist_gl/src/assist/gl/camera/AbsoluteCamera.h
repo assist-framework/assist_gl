@@ -49,11 +49,11 @@ public:
 
         const Quat & ori = getOrientation();
 
-        Vector3 up = ori.rotate(Vector3(0, 1, 0));
-        Vector3 front = ori.rotate(Vector3(0, 0, -1));
+        Vec3d up = ori.rotate(Vec3d(0, 1, 0));
+        Vec3d front = ori.rotate(Vec3d(0, 0, -1));
 
-        Vector3 camera_lookAt = getPosition();
-        Vector3 pos = camera_lookAt - front * d_distance.getValue();
+        Vec3d camera_lookAt = getPosition();
+        Vec3d pos = camera_lookAt - front * d_distance.getValue();
 
         gluLookAt(pos[0], pos[1], pos[2],
                   camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
@@ -102,17 +102,17 @@ public:
 	}
 
     virtual void rotateCamera(Vec2i dp) {
-        Quat qx = Quat(m_clicked_orientation.inverseRotate(Vector3(0, 1, 0)), dp.x() * -0.002);
-		Quat qy = Quat(Vector3(1, 0, 0), dp.y() * -0.002);
+        Quat qx = Quat(m_clicked_orientation.inverseRotate(Vec3d(0, 1, 0)), dp.x() * -0.002);
+        Quat qy = Quat(Vec3d(1, 0, 0), dp.y() * -0.002);
 
 		d_orientation.setValue(m_clicked_orientation * qx * qy);
 	}
 
     virtual void translateCamera(Vec2i dp) {
         auto coeff = 0.001 * (d_distance.getValue());
-        Vector3 right = d_orientation.getValue().rotate(Vector3(1, 0, 0)) * coeff;
-        Vector3 up = d_orientation.getValue().rotate(Vector3(0, 1, 0)) * coeff;
-        Vector3 displacement = right * dp.x() - up * dp.y();
+        Vec3d right = d_orientation.getValue().rotate(Vec3d(1, 0, 0)) * coeff;
+        Vec3d up = d_orientation.getValue().rotate(Vec3d(0, 1, 0)) * coeff;
+        Vec3d displacement = right * dp.x() - up * dp.y();
 
 		d_origin.setValue(m_clicked_position - displacement);
 	}
@@ -129,9 +129,9 @@ public:
         const auto & bbox = GLContext::getGlContext()->getBBox();
 
         auto & pos = d_origin.beginEdit();
-        pos = Vector3(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],
-                      bbox.minBBoxPtr()[1] + bbox.maxBBoxPtr()[1],
-                      bbox.minBBoxPtr()[2] + bbox.maxBBoxPtr()[2]) * 0.5f  ;
+        pos = Vec3d(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],
+                    bbox.minBBoxPtr()[1] + bbox.maxBBoxPtr()[1],
+                    bbox.minBBoxPtr()[2] + bbox.maxBBoxPtr()[2]) * 0.5f  ;
 
         pos[2] = bbox.maxBBoxPtr()[2];
         pos.end();
@@ -141,7 +141,7 @@ public:
         d_distance.setValue(GLContext::getGlContext()->getSimulationSize());
     }
     
-    virtual Vector3 getPosition() const {return d_origin.getValue();}
+    virtual Vec3d getPosition() const {return d_origin.getValue();}
 
     virtual Quat getOrientation() const {return d_orientation.getValue();}
 
@@ -157,7 +157,7 @@ public:
 
 private:
     int m_camera_mode;
-    Vector3 m_clicked_position;
+    Vec3d m_clicked_position;
     Quat    m_clicked_orientation;
     Vec2i m_clicked_pos;
 

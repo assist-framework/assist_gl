@@ -14,7 +14,7 @@ public:
         clear();
     }
 
-    BoundingBox(Vector3 min, Vector3 max) {
+    BoundingBox(Vec3d min, Vec3d max) {
         m_data[0] = min[0];
         m_data[1] = min[1];
         m_data[2] = min[2];
@@ -60,7 +60,7 @@ public:
         if (m_data[1]>m_data[4]) return 0.0;
         if (m_data[2]>m_data[5]) return 0.0;
 
-        return (Vector3(maxBBoxPtr()) - Vector3(minBBoxPtr())).norm();
+        return (Vec3d(maxBBoxPtr()) - Vec3d(minBBoxPtr())).norm();
     }
 
     template<class T>
@@ -90,15 +90,15 @@ public:
         return m_data+3;
     }
 
-    const Vector3 minBBox() const {
-        return Vector3(m_data);
+    const Vec3d minBBox() const {
+        return Vec3d(m_data);
     }
 
-    const Vector3 maxBBox() const {
-        return Vector3(m_data+3);
+    const Vec3d maxBBox() const {
+        return Vec3d(m_data+3);
     }
 
-    const Vector3 center() const {
+    const Vec3d center() const {
         return (minBBox()+maxBBox())*0.5;
     }
 

@@ -116,10 +116,10 @@ public:
         glDisable(GL_LIGHTING);
 
         if (d_show_axis.getValue()) {
-            Vector3 center(0,0,0);
-            Vector3 x(1,0,0);
-            Vector3 y(0,1,0);
-            Vector3 z(0,0,1);
+            Vec3d center(0,0,0);
+            Vec3d x(1,0,0);
+            Vec3d y(0,1,0);
+            Vec3d z(0,0,1);
 
             glLineWidth(4);
             glBegin(GL_LINES);

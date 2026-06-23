@@ -69,7 +69,7 @@ void DrawTool::resetMaterial() {
     glDepthMask(1);
 }
 
-void DrawTool::drawTriangleStrip(const std::vector<Vector3> &points, const std::vector<Vector3>  &normal, const Vec4f & colour) {
+void DrawTool::drawTriangleStrip(const std::vector<Vec3d> &points, const std::vector<Vec3d>  &normal, const Vec4f & colour) {
     setMaterial(colour);
     glBegin(GL_TRIANGLE_STRIP);
     {
@@ -101,7 +101,7 @@ void DrawTool::drawSphere( const Vec3d &center, float rad, const Vec4f & colour)
     glPopMatrix();
 }
 
-void DrawTool::drawTriangleFan(const std::vector<Vector3> &points, const std::vector<Vector3>  &normal, const Vec4f & colour) {
+void DrawTool::drawTriangleFan(const std::vector<Vec3d> &points, const std::vector<Vec3d>  &normal, const Vec4f & colour) {
     if (points.size() < 3) return;
     setMaterial(colour);
     glBegin(GL_TRIANGLE_FAN);
@@ -121,16 +121,16 @@ void DrawTool::drawTriangleFan(const std::vector<Vector3> &points, const std::ve
     resetMaterial(colour);
 }
 
-void DrawTool::drawCone(const Vector3& p1, const Vector3 &p2, double radius1, double radius2, const Vec4f & colour, int subd) {
-    Vector3 tmp = p2-p1;
+void DrawTool::drawCone(const Vec3d& p1, const Vec3d &p2, double radius1, double radius2, const Vec4f & colour, int subd) {
+    Vec3d tmp = p2-p1;
     setMaterial(colour);
     /* create Vectors p and q, co-planar with the cylinder's cross-sectional disk */
-    Vector3 p=tmp;
+    Vec3d p=tmp;
     if (fabs(p[0]) + fabs(p[1]) < 0.00001*tmp.norm())
         p[0] += 1.0;
     else
         p[2] += 1.0;
-    Vector3 q;
+    Vec3d q;
     q = p.cross(tmp);
     p = tmp.cross(q);
     /* do the normalization outside the segment loop */
@@ -140,15 +140,15 @@ void DrawTool::drawCone(const Vector3& p1, const Vector3 &p2, double radius1, do
     int i2;
 
     /* build the cylinder from rectangular subd */
-    std::vector<Vector3> points;
-    std::vector<Vector3> normals;
+    std::vector<Vec3d> points;
+    std::vector<Vec3d> normals;
 
-    std::vector<Vector3> pointsCloseCylinder1;
-    std::vector<Vector3> normalsCloseCylinder1;
-    std::vector<Vector3> pointsCloseCylinder2;
-    std::vector<Vector3> normalsCloseCylinder2;
+    std::vector<Vec3d> pointsCloseCylinder1;
+    std::vector<Vec3d> normalsCloseCylinder1;
+    std::vector<Vec3d> pointsCloseCylinder2;
+    std::vector<Vec3d> normalsCloseCylinder2;
 
-    Vector3 dir=p1-p2; dir.normalize();
+    Vec3d dir=p1-p2; dir.normalize();
     pointsCloseCylinder1.push_back(p1);
     normalsCloseCylinder1.push_back(dir);
     pointsCloseCylinder2.push_back(p2);
@@ -167,7 +167,7 @@ void DrawTool::drawCone(const Vector3& p1, const Vector3 &p2, double radius1, do
         normals.push_back(tmp);
 
         /* point on disk 1 */
-        Vector3 w(p1);
+        Vec3d w(p1);
         w += tmp*fabs(radius1);
         points.push_back(w);
         pointsCloseCylinder1.push_back(w);
@@ -193,18 +193,18 @@ void DrawTool::drawCone(const Vector3& p1, const Vector3 &p2, double radius1, do
     resetMaterial(colour);
 }
 
-void DrawTool::drawCylinder(const Vector3& p1, const Vector3 &p2, double radius, const Vec4f & colour, int subd) {
+void DrawTool::drawCylinder(const Vec3d& p1, const Vec3d &p2, double radius, const Vec4f & colour, int subd) {
     drawCone( p1,p2,radius,radius,colour,subd);
 }
 
 
-void DrawTool::drawArrow(const Vector3& p1, const Vector3 &p2, double radius, const Vec4f & colour, int subd) {
-    Vector3 p3 = p1*.2 + p2*.8;
+void DrawTool::drawArrow(const Vec3d& p1, const Vec3d &p2, double radius, const Vec4f & colour, int subd) {
+    Vec3d p3 = p1*.2 + p2*.8;
     drawCylinder( p1,p3,radius,colour,subd);
     drawCone( p3,p2,radius*2.5f,0,colour,subd);
 }
 
-void DrawTool::drawLine(const Vector3 &p1, const Vector3 &p2, const Vec4f& colour) {
+void DrawTool::drawLine(const Vec3d &p1, const Vec3d &p2, const Vec4f& colour) {
     setMaterial(colour);
     glBegin(GL_LINES);
     glVertex3dv(p1.data());
@@ -214,7 +214,7 @@ void DrawTool::drawLine(const Vector3 &p1, const Vector3 &p2, const Vec4f& colou
 }
 
 
-void DrawTool::draw3DText(const Vector3 &position, float scale, const Vec4f &color, const char* text) {
+void DrawTool::draw3DText(const Vec3d &position, float scale, const Vec4f &color, const char* text) {
     glColor4fv(color.data());
 
     core::Mat<4, 4, GLfloat> modelviewM;
@@ -229,8 +229,8 @@ void DrawTool::draw3DText(const Vector3 &position, float scale, const Vec4f &col
     std::string str = oss.str();
     std::size_t length = str.size();
 
-    std::vector<Vector3> vertices;
-    std::vector<Vector2> UVs;
+    std::vector<Vec3d> vertices;
+    std::vector<Vec2d> UVs;
 
     glPushAttrib(GL_TEXTURE_BIT);
     glEnable(GL_TEXTURE_2D);
@@ -260,10 +260,10 @@ void DrawTool::draw3DText(const Vector3 &position, float scale, const Vec4f &col
 
     for (std::size_t j = 0; j < length; j++)
     {
-        Vector3 vertex_up_left = Vector3(j*worldWidth, worldHeight, 0.0);
-        Vector3 vertex_up_right = Vector3(j*worldWidth + worldWidth, worldHeight, 0.0);
-        Vector3 vertex_down_right = Vector3(j*worldWidth + worldWidth, 0.0, 0.0);
-        Vector3 vertex_down_left = Vector3(j*worldWidth, 0.0, 0.0);
+        Vec3d vertex_up_left = Vec3d(j*worldWidth, worldHeight, 0.0);
+        Vec3d vertex_up_right = Vec3d(j*worldWidth + worldWidth, worldHeight, 0.0);
+        Vec3d vertex_down_right = Vec3d(j*worldWidth + worldWidth, 0.0, 0.0);
+        Vec3d vertex_down_left = Vec3d(j*worldWidth, 0.0, 0.0);
 
         vertices.push_back(vertex_up_left);
         vertices.push_back(vertex_down_left);
@@ -278,10 +278,10 @@ void DrawTool::draw3DText(const Vector3 &position, float scale, const Vec4f &col
         float uv_x = (character % nb_char_width) / (float)nb_char_width;
         float uv_y = 1.0f - ((character / nb_char_height) / (float)nb_char_height);
 
-        Vector2 uv_up_left = Vector2(uv_x, (uv_y - (1.0f / (float)nb_char_height)));
-        Vector2 uv_up_right = Vector2(uv_x + (1.0f / (float)nb_char_width), (uv_y - (1.0f / (float)nb_char_height)));
-        Vector2 uv_down_right = Vector2(uv_x + (1.0f / (float)nb_char_width), uv_y);
-        Vector2 uv_down_left = Vector2(uv_x, uv_y);
+        Vec2d uv_up_left = Vec2d(uv_x, (uv_y - (1.0f / (float)nb_char_height)));
+        Vec2d uv_up_right = Vec2d(uv_x + (1.0f / (float)nb_char_width), (uv_y - (1.0f / (float)nb_char_height)));
+        Vec2d uv_down_right = Vec2d(uv_x + (1.0f / (float)nb_char_width), uv_y);
+        Vec2d uv_down_left = Vec2d(uv_x, uv_y);
 
         UVs.push_back(uv_up_left);
         UVs.push_back(uv_down_left);

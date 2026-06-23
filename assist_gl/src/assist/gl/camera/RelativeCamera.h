@@ -32,27 +32,27 @@ public:
 
     void renderCamera(unsigned /*w*/,unsigned /*h*/) override {
         const Quat & ori = getOrientation();
-        const Vector3 & pos = getPosition();
+        const Vec3d & pos = getPosition();
 
-        Vector3 Y = ori.rotate(Vector3(0, 1, 0));
-        Vector3 Z = ori.rotate(Vector3(0, 0, -1));
+        Vec3d Y = ori.rotate(Vec3d(0, 1, 0));
+        Vec3d Z = ori.rotate(Vec3d(0, 0, -1));
 
-        Vector3 camera_lookAt = pos + Z;
+        Vec3d camera_lookAt = pos + Z;
 
         gluLookAt(pos[0], pos[1], pos[2],
                   camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
                   Y[0], Y[1], Y[2]);
     }
 
-	Vector3 computeLookAt()
+    Vec3d computeLookAt()
 	{
-		Vector3 Z = m_orientation.rotate(Vector3(0, 0, -1));
+        Vec3d Z = m_orientation.rotate(Vec3d(0, 0, -1));
 		return  m_position + Z * m_distance;
 	}
 
-	Vector3 computeCameraPose(Vector3 _lookAt)
+    Vec3d computeCameraPose(Vec3d _lookAt)
 	{
-		Vector3 Z = m_orientation.rotate(Vector3(0, 0, -1));
+        Vec3d Z = m_orientation.rotate(Vec3d(0, 0, -1));
 		return  _lookAt - Z * m_distance;
 	}
 
@@ -110,8 +110,8 @@ public:
 	}
 
     void rotateCamera(int dx, int dy) {
-		Quat qx = Quat(Vector3(0, 1, 0), dx * -0.005);
-		Quat qy = Quat(Vector3(1, 0, 0), dy * -0.005);
+        Quat qx = Quat(Vec3d(0, 1, 0), dx * -0.005);
+        Quat qy = Quat(Vec3d(1, 0, 0), dy * -0.005);
 
 		m_orientation = m_clicked_orientation * qx * qy;
 		m_position = computeCameraPose(m_lookAt);
@@ -121,8 +121,8 @@ public:
 
     void translateCamera(int dx, int dy) {
         double simulation_size = GLContext::getGlContext()->getSimulationSize();
-        Vector3 X = m_orientation.rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
-        Vector3 Y = m_orientation.rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
+        Vec3d X = m_orientation.rotate(Vec3d(1, 0, 0)) * 0.001 * simulation_size;
+        Vec3d Y = m_orientation.rotate(Vec3d(0, 1, 0)) * 0.001 * simulation_size;
 
 		m_lookAt = m_saved_lookAt- X * dx + Y * dy;
 		m_position = computeCameraPose(m_lookAt);
@@ -136,12 +136,12 @@ public:
 
 //    void update_gl_matrices(const Vec2i & viewPort, const BoundingBox &simu_boox) override {
 //        const Quat & ori = getOrientation();
-//        const Vector3 & pos = getPosition();
+//        const Vec3d & pos = getPosition();
 
-//        Vector3 Y = ori.rotate(Vector3(0, 1, 0));
-//        Vector3 Z = ori.rotate(Vector3(0, 0, -1));
+//        Vec3d Y = ori.rotate(Vec3d(0, 1, 0));
+//        Vec3d Z = ori.rotate(Vec3d(0, 0, -1));
 
-//        Vector3 camera_lookAt = pos + Z;
+//        Vec3d camera_lookAt = pos + Z;
 
 //        glViewport(0, 0, viewPort[0],viewPort[1]);
 //        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
@@ -165,7 +165,7 @@ public:
     virtual void resetCamera() override {
         const auto & bbox = GLContext::getGlContext()->getBBox();
 
-        m_position = Vector3(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],
+        m_position = Vec3d(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],
                              bbox.minBBoxPtr()[1] + bbox.maxBBoxPtr()[1],
                              bbox.minBBoxPtr()[2] + bbox.maxBBoxPtr()[2]) * 0.5f  ;
         m_position[2] = bbox.maxBBoxPtr()[2];
@@ -179,9 +179,9 @@ public:
 
 //    virtual void setOrientation(const Quat & _orientation) { m_orientation = _orientation; }
 
-//    virtual void setPosition(const Vector3 & _position) { m_position = _position; }
+//    virtual void setPosition(const Vec3d & _position) { m_position = _position; }
 
-    virtual Vector3 getPosition() const {return m_position;}
+    virtual Vec3d getPosition() const {return m_position;}
 
     virtual Quat getOrientation() const {return m_orientation;}
 
@@ -201,8 +201,8 @@ public:
 private:
 //    bool m_initialized;
 	int m_camera_mode;
-	Vector3 m_saved_lookAt;
-	Vector3 m_lookAt;
+    Vec3d m_saved_lookAt;
+    Vec3d m_lookAt;
 	Quat    m_clicked_orientation;
 
 	double m_distance;
