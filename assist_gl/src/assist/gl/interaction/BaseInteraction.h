@@ -49,10 +49,6 @@ public:
 
     virtual void draw() {}
 
-    // virtual void loadFromXml(TreeElement::SPtr ) {}
-
-    // virtual void saveToXml(TreeElement::SPtr ) {}
-
 };
 
 }

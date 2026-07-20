@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(assist_xml_gl)
+project(assist_treeio_gl)
 
 set(CMAKE_CXX_STANDARD 17)
 add_compile_options(-Wall -Wextra -Wpedantic)
@@ -16,12 +16,11 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 find_package(assist_core REQUIRED)
-find_package(assist_xml REQUIRED)
-find_package(assist_xml_core REQUIRED)
+find_package(assist_treeio REQUIRED)
 find_package(assist_gl REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 
-target_link_libraries(${PROJECT_NAME} assist_core assist_xml assist_xml_core assist_gl)
+target_link_libraries(${PROJECT_NAME} assist_core assist_treeio assist_gl)
 
-assist_create_autoload(${PROJECT_NAME} assist_core assist_xml assist_xml_core assist_gl)
+assist_create_autoload(${PROJECT_NAME} assist_core assist_treeio assist_gl)

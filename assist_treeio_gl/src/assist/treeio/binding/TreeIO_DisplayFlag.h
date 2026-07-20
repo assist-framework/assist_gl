@@ -1,8 +1,8 @@
 #include <assist/core/model/Base.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
 #include <assist/gl/GLContext.h>
 
-namespace assist::xml {
+namespace assist::treeio {
 
 // bool save(gl::GLRenderingFrame * frame, TreeElement::SPtr e) {
 //     save((core::ParamsContainer*) frame,e);
@@ -11,7 +11,7 @@ namespace assist::xml {
 
 //     if (frame->getCamera()) {
 //         auto c = TreeElement::create(frame->getCamera()->getClassName());
-//         xml::XMLFactory::save(frame->getCamera(),c);
+//         TreeIOFactory::save(frame->getCamera(),c);
 //         e->insertEndChild(c);
 //     }
 // }

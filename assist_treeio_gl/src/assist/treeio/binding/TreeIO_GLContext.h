@@ -10,19 +10,15 @@
 #include <assist/gl/camera/CameraFactory.h>
 #include <assist/gl/interaction/BaseInteraction.h>
 #include <assist/gl/interaction/InteractionFactory.h>
-#include <assist/xml/XMLFactory.h>
+#include <assist/treeio/TreeIOFactory.h>
 #include <assist/gl/GLContext.h>
 
+namespace assist::treeio {
 
-namespace assist::xml {
-
-
-namespace XML_GLContext {
-    // Forward declaration of the XML functions for BaseVisualModel
-    // void loadFromXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
-    // void saveToXml(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
-
-
+namespace TreeIO_GLContext {
+    // Forward declaration of the TreeIO functions for BaseVisualModel
+    // void loadFromTreeIO(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
+    // void saveToTreeIO(BaseVisualModel* vm, core::helper::TreeElement::SPtr elem);
 
     bool load(assist::gl::GLContext * glc, TreeElement * loadedInternalData) {
         for (auto attr : loadedInternalData->attributes()) {
@@ -45,49 +41,49 @@ namespace XML_GLContext {
                 continue;
             }
 
-            xml::XMLLoadFactory::invoke(vm, c);  // Call the non-member function
+            TreeIOLoadFactory::invoke(vm, c);  // Call the non-member function
         }
 
         return true;
     }
 
-    bool save(assist::gl::GLContext * glc, TreeElement * currXmlElem) {
-        // TreeElement::SPtr internalDataXml = TreeElement::create(glc->getClassName());
+    bool save(assist::gl::GLContext * glc, TreeElement * currElem) {
+        // TreeElement::SPtr internalData = TreeElement::create(glc->getClassName());
 
         for (auto p : glc->getParams())
-            currXmlElem->writeAttribute(p->getName(), p->getValueString());
+            currElem->writeAttribute(p->getName(), p->getValueString());
 
         for (auto c : glc->getChilds()) {
             gl::BaseVisualModel * vm = c;
-            auto child = currXmlElem->addChild(vm->getClassName());
-            xml::XMLSaveFactory::invoke(vm, child);  // Call the non-member function
+            auto child = currElem->addChild(vm->getClassName());
+            TreeIOSaveFactory::invoke(vm, child);  // Call the non-member function
 
             // if (std::dynamic_pointer_cast<core::BaseDataNode>(*it)) {
-            //     TreeElement * _elem = currXmlElem->createChild("DataNode");
+            //     TreeElement * _elem = currElem->createChild("DataNode");
             //     _elem->setAttribute("className", (*it)->getClassName());
 
             //     _elem->setAttribute("name", (*it)->getName());
             //     if (! std::string((*it)->getTemplateName()).empty()) _elem->setAttribute("template", (*it)->getTemplateName());
 
-            //     xml::XMLSaveFactory::invoke(vm, _elem);  // Call the non-member function
+            //     TreeIOSaveFactory::invoke(vm, _elem);  // Call the non-member function
             // } else {
-            //     TreeElement * _elem = currXmlElem->createChild((*it)->getClassName());
+            //     TreeElement * _elem = currElem->createChild((*it)->getClassName());
             //     _elem->setAttribute("name", (*it)->getName());
             //     if (! std::string((*it)->getTemplateName()).empty()) _elem->setAttribute("template", (*it)->getTemplateName());
 
-            //     xml::XMLSaveFactory::invoke(vm, _elem);  // Call the non-member function
+            //     TreeIOSaveFactory::invoke(vm, _elem);  // Call the non-member function
             // }
         }
 
-        // currXmlElem->insertEndChild(internalDataXml);
+        // currElem->insertEndChild(internalData);
 
         return true;
     }
 
     static void initPlugin(void) __attribute__((constructor));
     static void initPlugin(void) {
-        xml::XMLLoadFactory::add<gl::GLContext>(&load);
-        xml::XMLSaveFactory::add<gl::GLContext>(&save);
+        TreeIOLoadFactory::add<gl::GLContext>(&load);
+        TreeIOSaveFactory::add<gl::GLContext>(&save);
     }
 
 }
