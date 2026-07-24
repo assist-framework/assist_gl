@@ -31,13 +31,8 @@ namespace AST_GLContext {
 
         for (auto c : loadedInternalData->getChilds()) {
             auto attr_name  = c->getAttribute("name");
-            if (! attr_name) {
-                std::cerr << "[AST Loader] Cannot load a visual model without name" << std::endl;
-                continue;
-            }
-
-            if (! attr_name->hasValue()) {
-                std::cerr << "[AST Loader] Cannot load a visual model with value on name" << std::endl;
+            if (! attr_name || ! attr_name->hasValue()) {
+                std::cerr << "[AST Loader] Cannot load a visual model without name : className = " << c->getClassName() << std::endl;
                 continue;
             }
 

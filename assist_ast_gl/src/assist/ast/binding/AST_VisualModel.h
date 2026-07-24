@@ -37,7 +37,7 @@ namespace AST_BaseVisualModel {
         for (auto c : currElem->getChilds()) {
             auto attr_name = c->getAttribute("name");
             if (! attr_name || attr_name->hasValue()) {
-                std::cerr << "[AST Loader] Cannot load a visual model without name" << std::endl;
+                std::cerr << "[AST Loader] Cannot load a visual model without name classname : " << c->getClassName() << std::endl;
                 continue;
             }
 

@@ -7,11 +7,11 @@
             "include_path": "assist/ast/binding/AST_DisplayFlag.h"
         },
         "src/assist/ast/binding/AST_GLContext.h": {
-            "file_hash": "9826f8473acd2d22",
+            "file_hash": "cd22feb1cf192164",
             "include_path": "assist/ast/binding/AST_GLContext.h"
         },
         "src/assist/ast/binding/AST_VisualModel.h": {
-            "file_hash": "686f62ccc4f220b0",
+            "file_hash": "b72bf63056cd0f17",
             "include_path": "assist/ast/binding/AST_VisualModel.h"
         },
         "src/assist/ast/initPlugin.cpp": {
