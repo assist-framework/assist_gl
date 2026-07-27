@@ -1,7 +1,23 @@
 {
-    "dependencies": "assist_core;assist_treeio;assist_gl",
-    "module": "assist_treeio_gl",
+    "dependencies": "assist_core;assist_ast;assist_gl",
+    "module": "assist_ast_gl",
     "sources": {
+        "src/assist/ast/binding/AST_DisplayFlag.h": {
+            "file_hash": "b397b968c3ce6d88",
+            "include_path": "assist/ast/binding/AST_DisplayFlag.h"
+        },
+        "src/assist/ast/binding/AST_GLContext.h": {
+            "file_hash": "cd22feb1cf192164",
+            "include_path": "assist/ast/binding/AST_GLContext.h"
+        },
+        "src/assist/ast/binding/AST_VisualModel.h": {
+            "file_hash": "aabb545cb9ef1bb1",
+            "include_path": "assist/ast/binding/AST_VisualModel.h"
+        },
+        "src/assist/ast/initPlugin.cpp": {
+            "file_hash": "d490a05568ac3b43",
+            "include_path": "assist/ast/initPlugin.cpp"
+        },
         "src/assist/treeio/binding/TreeIO_DisplayFlag.h": {
             "file_hash": "9a45fa5a1200e03d",
             "include_path": "assist/treeio/binding/TreeIO_DisplayFlag.h"
