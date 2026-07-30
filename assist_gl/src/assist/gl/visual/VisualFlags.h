@@ -28,16 +28,9 @@ public:
 class VisualFlags : public core::InternalDataOwner {
 public:
 
-    VisualFlags()
-    : m_internaData(this) {}
-
-    core::InternalDataContainer & internalData() override { return m_internaData; }
-
     template<class T>
-    inline T * get() { return m_internaData.get_or_create<T>(); }
+    inline T * get() { return m_internal_data.get_or_create<T>(); }
 
-private:
-    core::InternalDataContainer m_internaData;
 };
 
 

@@ -724,26 +724,13 @@
                     "bases": [
                         "core::InternalDataOwner"
                     ],
-                    "constructors": [
-                        {
-                            "base_calls": [],
-                            "initializers": [
-                                "m_internaData(this)"
-                            ]
-                        }
-                    ],
-                    "members": {
-                        "m_internaData": "core::InternalDataContainer"
-                    },
                     "methods": [
-                        "VisualFlags()",
-                        "core::InternalDataContainer & internalData() override",
                         "T * get()"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "27c33b35c60b68f3",
+            "file_hash": "fa5302d0ac457a81",
             "include_path": "assist/gl/visual/VisualFlags.h"
         },
         "src/assist/gl/visual/VisualModel.h": {
