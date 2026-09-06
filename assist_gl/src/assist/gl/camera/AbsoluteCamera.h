@@ -58,12 +58,12 @@ public:
 
     void renderCamera(unsigned w, unsigned h) override
     {
-        /*
-         * Keep BaseCamera informed even if the GUI did not send a resize
-         * event before this frame.
-         */
-        window_size_changed(static_cast<int>(w),
-                            static_cast<int>(h));
+        window_size_changed(
+            static_cast<int>(w),
+            static_cast<int>(h));
+
+        glMatrixMode(GL_PROJECTION);
+        glLoadIdentity();
 
         gluPerspective(
             getFovy(),
@@ -72,14 +72,23 @@ public:
             0.001 * GLContext::getGlContext()->getSimulationSize(),
             100.0 * GLContext::getGlContext()->getSimulationSize());
 
+        glMatrixMode(GL_MODELVIEW);
+        glLoadIdentity();
+
         const Quat &ori = getOrientation();
 
-        Vec3d up = ori.rotate(Vec3d(0, 1, 0));
-        Vec3d front = ori.rotate(Vec3d(0, 0, -1));
+        Vec3d up =
+            ori.rotate(Vec3d(0, 1, 0));
 
-        Vec3d camera_lookAt = getPosition();
+        Vec3d front =
+            ori.rotate(Vec3d(0, 0, -1));
+
+        Vec3d camera_lookAt =
+            getPosition();
+
         Vec3d pos =
-            camera_lookAt - front * d_distance.getValue();
+            camera_lookAt -
+            front * d_distance.getValue();
 
         gluLookAt(
             pos[0], pos[1], pos[2],
@@ -87,6 +96,8 @@ public:
             camera_lookAt[1],
             camera_lookAt[2],
             up[0], up[1], up[2]);
+
+        glMatrixMode(GL_MODELVIEW);
     }
 
     void fitBoundingBox(const BoundingBox &bbox) override

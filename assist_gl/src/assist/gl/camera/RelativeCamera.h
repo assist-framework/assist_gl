@@ -49,16 +49,34 @@ public:
 
     void renderCamera(unsigned w, unsigned h) override
     {
-        window_size_changed(static_cast<int>(w),
-                            static_cast<int>(h));
+        window_size_changed(
+            static_cast<int>(w),
+            static_cast<int>(h));
+
+        glMatrixMode(GL_PROJECTION);
+        glLoadIdentity();
+
+        gluPerspective(
+            getFovy(),
+            static_cast<GLdouble>(w) /
+                static_cast<GLdouble>(std::max(1u, h)),
+            0.001 * GLContext::getGlContext()->getSimulationSize(),
+            100.0 * GLContext::getGlContext()->getSimulationSize());
+
+        glMatrixMode(GL_MODELVIEW);
+        glLoadIdentity();
 
         const Quat &ori = getOrientation();
         const Vec3d &pos = getPosition();
 
-        Vec3d Y = ori.rotate(Vec3d(0, 1, 0));
-        Vec3d Z = ori.rotate(Vec3d(0, 0, -1));
+        Vec3d Y =
+            ori.rotate(Vec3d(0, 1, 0));
 
-        Vec3d camera_lookAt = pos + Z;
+        Vec3d Z =
+            ori.rotate(Vec3d(0, 0, -1));
+
+        Vec3d camera_lookAt =
+            pos + Z;
 
         gluLookAt(
             pos[0], pos[1], pos[2],
@@ -66,6 +84,8 @@ public:
             camera_lookAt[1],
             camera_lookAt[2],
             Y[0], Y[1], Y[2]);
+
+        glMatrixMode(GL_MODELVIEW);
     }
 
     void fitBoundingBox(const BoundingBox &bbox) override

@@ -7,6 +7,7 @@
 #include <GL/gl.h>
 #include <GL/glu.h>
 
+#include <cmath>
 #include <vector>
 
 namespace assist::gl {
@@ -226,9 +227,9 @@ public:
                 lightPosition[2] = 0.0f;
                 lightPosition[3] = 0.0f;
 
-                ambientLight[0] = 0.5f;
-                ambientLight[1] = 0.5f;
-                ambientLight[2] = 0.5f;
+                ambientLight[0] = 1.0f;
+                ambientLight[1] = 1.0f;
+                ambientLight[2] = 1.0f;
                 ambientLight[3] = 1.0f;
 
                 diffuseLight[0] = 0.9f;
@@ -241,6 +242,7 @@ public:
                 specular[2] = 1.0f;
                 specular[3] = 1.0f;
 
+                ambientIntensity = 0.0f;
                 attenuation = 0.0;
             }
 
@@ -248,6 +250,7 @@ public:
             Vec4f diffuseLight;
             Vec4f specular;
             Vec4f lightPosition;
+            float ambientIntensity;
             float attenuation;
             GLenum lightnum;
             bool use;
@@ -258,10 +261,10 @@ public:
             : m_lights{LighParams(GL_LIGHT0),LighParams(GL_LIGHT1),LighParams(GL_LIGHT2),LighParams(GL_LIGHT3),
                        LighParams(GL_LIGHT4),LighParams(GL_LIGHT5),LighParams(GL_LIGHT6),LighParams(GL_LIGHT7)} {
             m_lights[0].use = true;
-            m_lights[0].lightPosition[0] = 0.0f;
-            m_lights[0].lightPosition[1] = 0.0f;
-            m_lights[0].lightPosition[2] = 0.0f;
-            m_lights[0].lightPosition[3] = 1.0f;
+            m_lights[0].lightPosition[0] = -0.7f;
+            m_lights[0].lightPosition[1] =  0.3f;
+            m_lights[0].lightPosition[2] =  1.0f;
+            m_lights[0].lightPosition[3] =  0.0f;
         }
 
         const LighParams & getLights(unsigned i) const { return m_lights[i]; }
@@ -285,6 +288,7 @@ public:
     // Params<bool> d_camera_light;
 
     Params<Vec4f> d_lmodel_ambient;
+    Params<float> d_lmodel_ambient_intensity;
     Params<float> d_lmodel_twoside;
     Params<float> d_lmodel_local;
     Params<bool> d_GL_LIGHT_MODEL_TWO_SIDE;
@@ -294,7 +298,8 @@ public:
     Params<SceneLights> d_scene_lights;
 
     LightFlags()
-        : d_lmodel_ambient(_init(Vec4f(0.f, 0.f, 0.f, 1.f), "lmodel_ambient", "Global ambient light color"))
+        : d_lmodel_ambient(_init(Vec4f(1.f, 1.f, 1.f, 1.f), "lmodel_ambient", "Global ambient light color"))
+        , d_lmodel_ambient_intensity(_init(0.15f, "lmodel_ambient_intensity", "Global ambient light intensity"))
         , d_lmodel_twoside(_init(0.0f, "lmodel_twoside", "Whether to apply lighting to both sides of surfaces"))
         , d_lmodel_local(_init(0.0f, "lmodel_local", "Use local viewer model for specular reflection"))
         //    , d_lmodel_specref(_init(Vec4f(1.f, 1.f, 1.f, 1.f), "lmodel_specref", "Global specular reflection color"))
@@ -312,8 +317,19 @@ public:
             glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_FALSE);
         }
 
-        // std::cout << d_lmodel_ambient.getValue() << std::endl;
-        glLightModelfv(GL_LIGHT_MODEL_AMBIENT, d_lmodel_ambient.getValue().data());
+        if (d_GL_LIGHT_MODEL_LOCAL_VIEWER.getValue()) {
+            glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_TRUE);
+        } else {
+            glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, GL_FALSE);
+        }
+
+        // Global ambient = selected color * intensity.
+        Vec4f globalAmbient = d_lmodel_ambient.getValue();
+        const float globalAmbientIntensity = d_lmodel_ambient_intensity.getValue();
+        globalAmbient[0] *= globalAmbientIntensity;
+        globalAmbient[1] *= globalAmbientIntensity;
+        globalAmbient[2] *= globalAmbientIntensity;
+        glLightModelfv(GL_LIGHT_MODEL_AMBIENT, globalAmbient.data());
 
         // if (d_camera_light.getValue()) {
         //     glEnable(GL_LIGHT0);     // Activer une lumière (LIGHT0)
@@ -348,14 +364,19 @@ public:
             auto light_pos = d_scene_lights.getValue().getLights(i).lightPosition.data();
             // if (light_pos[3] != 1.0) continue;
 
-            auto ambient = d_scene_lights.getValue().getLights(i).ambientLight.data();
+            Vec4f ambient = d_scene_lights.getValue().getLights(i).ambientLight;
+            const float ambientIntensity = d_scene_lights.getValue().getLights(i).ambientIntensity;
+            ambient[0] *= ambientIntensity;
+            ambient[1] *= ambientIntensity;
+            ambient[2] *= ambientIntensity;
+
             auto diffuse = d_scene_lights.getValue().getLights(i).diffuseLight.data();
             auto specular = d_scene_lights.getValue().getLights(i).specular.data();
             auto attenuation = d_scene_lights.getValue().getLights(i).attenuation;
 
             auto light = d_scene_lights.getValue().getLights(i).lightnum;
             glLightfv(light, GL_POSITION, light_pos);
-            glLightfv(light, GL_AMBIENT, ambient);
+            glLightfv(light, GL_AMBIENT, ambient.data());
             glLightfv(light, GL_DIFFUSE, diffuse);
             glLightfv(light, GL_SPECULAR, specular);
             glLightf( light, GL_LINEAR_ATTENUATION, attenuation);
@@ -365,14 +386,62 @@ public:
     void postDraw() {
         glDisable(GL_LIGHTING);
 
-        for (unsigned i=0;i<8;i++) {
-            if (d_scene_lights.getValue().getLights(i).draw) {
-                glPointSize(10.0);
-                glColor4f(1.0f,0.0f,0.0f,1.0f);
+        for (unsigned i = 0; i < N_LIGHT; ++i) {
+            const auto &light =
+                d_scene_lights.getValue().getLights(i);
+
+            if (!light.use || !light.draw)
+                continue;
+
+            const auto &p = light.lightPosition;
+            const bool directional = std::abs(p[3]) < 0.5f;
+
+            glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
+
+            if (!directional) {
+                // Positional light: draw its world-space position.
+                glPointSize(10.0f);
                 glBegin(GL_POINTS);
-                glVertex3fv(d_scene_lights.getValue().getLights(i).lightPosition.data());
+                glVertex3f(p[0], p[1], p[2]);
                 glEnd();
+                continue;
             }
+
+            // Directional light: draw a direction vector instead of a point.
+            float x = p[0];
+            float y = p[1];
+            float z = p[2];
+
+            const float n = std::sqrt(x*x + y*y + z*z);
+            if (n < 1e-6f)
+                continue;
+
+            x /= n;
+            y /= n;
+            z /= n;
+
+            /*
+             * OpenGL directional light convention:
+             * (x,y,z,0) points toward the light source.
+             * Illumination therefore propagates in the opposite direction.
+             *
+             * Draw a unit-size debug segment centered on the origin.
+             * This keeps postDraw() compatible with the current caller
+             * (no BoundingBox argument required).
+             */
+            const float s = 1.0f;
+
+            glLineWidth(3.0f);
+            glBegin(GL_LINES);
+            glVertex3f(-x * s, -y * s, -z * s);
+            glVertex3f( x * s,  y * s,  z * s);
+            glEnd();
+
+            // Mark the "light-source side" of the direction.
+            glPointSize(8.0f);
+            glBegin(GL_POINTS);
+            glVertex3f(x * s, y * s, z * s);
+            glEnd();
         }
     }
 };

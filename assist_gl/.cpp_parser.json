@@ -117,7 +117,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "16eedb07b1c72c5c",
+            "file_hash": "28e5eef9c3184388",
             "include_path": "assist/gl/camera/AbsoluteCamera.h"
         },
         "src/assist/gl/camera/BaseCamera.cpp": {
@@ -285,7 +285,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "ef33bb6028cf5346",
+            "file_hash": "78bf611f578e2280",
             "include_path": "assist/gl/camera/RelativeCamera.h"
         },
         "src/assist/gl/initPlugin.cpp": {
@@ -484,6 +484,20 @@
             "file_hash": "12d7a71e374ed499",
             "include_path": "assist/gl/visual/OpenglFactory.h"
         },
+        "src/assist/gl/visual/SelectionOutline.h": {
+            "classes": {
+                "OutlineRun": {
+                    "members": {
+                        "width": "int",
+                        "x": "int",
+                        "y": "int"
+                    },
+                    "namespace": "assist::gl"
+                }
+            },
+            "file_hash": "3168ad7cc69ce737",
+            "include_path": "assist/gl/visual/SelectionOutline.h"
+        },
         "src/assist/gl/visual/VisualFactory.cpp": {
             "file_hash": "bb4f10b9af4ccc2d",
             "include_path": "assist/gl/visual/VisualFactory.cpp"
@@ -613,6 +627,7 @@
                     ],
                     "internal-class": "SceneLights",
                     "members": {
+                        "ambientIntensity": "float",
                         "ambientLight": "Vec4f",
                         "attenuation": "float",
                         "diffuseLight": "Vec4f",
@@ -635,7 +650,8 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "d_lmodel_ambient(_init(Vec4f(0.f, 0.f, 0.f, 1.f), \"lmodel_ambient\", \"Global ambient light color\"))",
+                                "d_lmodel_ambient(_init(Vec4f(1.f, 1.f, 1.f, 1.f), \"lmodel_ambient\", \"Global ambient light color\"))",
+                                "d_lmodel_ambient_intensity(_init(0.15f, \"lmodel_ambient_intensity\", \"Global ambient light intensity\"))",
                                 "d_lmodel_twoside(_init(0.0f, \"lmodel_twoside\", \"Whether to apply lighting to both sides of surfaces\"))",
                                 "d_lmodel_local(_init(0.0f, \"lmodel_local\", \"Use local viewer model for specular reflection\"))",
                                 "d_GL_LIGHT_MODEL_TWO_SIDE(_init(false, \"GL_LIGHT_MODEL_TWO_SIDE\", \"Enable two-sided lighting\"))",
@@ -645,11 +661,13 @@
                         }
                     ],
                     "members": {
+                        "ambientIntensity": "float",
                         "ambientLight": "Vec4f",
                         "attenuation": "float",
                         "d_GL_LIGHT_MODEL_LOCAL_VIEWER": "Params<bool>",
                         "d_GL_LIGHT_MODEL_TWO_SIDE": "Params<bool>",
                         "d_lmodel_ambient": "Params<Vec4f>",
+                        "d_lmodel_ambient_intensity": "Params<float>",
                         "d_lmodel_local": "Params<float>",
                         "d_lmodel_twoside": "Params<float>",
                         "d_scene_lights": "Params<SceneLights>",
@@ -684,6 +702,7 @@
                     ],
                     "internal-class": "LightFlags",
                     "members": {
+                        "ambientIntensity": "float",
                         "ambientLight": "Vec4f",
                         "attenuation": "float",
                         "diffuseLight": "Vec4f",
@@ -715,7 +734,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "431e6bc8e715edc3",
+            "file_hash": "4caff3eaa076cc7e",
             "include_path": "assist/gl/visual/VisualFlags.h"
         },
         "src/assist/gl/visual/VisualModel.h": {
