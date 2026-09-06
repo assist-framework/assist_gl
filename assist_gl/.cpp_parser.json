@@ -669,7 +669,7 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "m_lights{LighParams(GL_LIGHT0),LighParams(GL_LIGHT1),LighParams(GL_LIGHT2),LighParams(GL_LIGHT3),\n                   LighParams(GL_LIGHT4),LighParams(GL_LIGHT5),LighParams(GL_LIGHT6),LighParams(GL_LIGHT7)}"
+                                "m_lights{LighParams(GL_LIGHT0),LighParams(GL_LIGHT1),LighParams(GL_LIGHT2),LighParams(GL_LIGHT3),\n                       LighParams(GL_LIGHT4),LighParams(GL_LIGHT5),LighParams(GL_LIGHT6),LighParams(GL_LIGHT7)}"
                             ]
                         }
                     ],
@@ -698,7 +698,7 @@
                         "core::InternalDataOwner"
                     ],
                     "members": {
-                        "selectionOutline": "bool"
+                        "captureSelectedMask": "std::function<void(GLuint)>"
                     },
                     "methods": [
                         "T * get()"
@@ -706,7 +706,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "bd27ed42cc88bffd",
+            "file_hash": "26afcde7e4b1acbc",
             "include_path": "assist/gl/visual/VisualFlags.h"
         },
         "src/assist/gl/visual/VisualModel.h": {
@@ -719,7 +719,7 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "d_show(_init(true, \"show\",\"Show the object\"))"
+                                "d_show(_init(true, \"show\", \"Show the object\"))"
                             ]
                         }
                     ],
@@ -733,20 +733,21 @@
                         "BaseVisualModel()",
                         "bool hasChild()",
                         "bool isEmpty() const",
-                        "BaseVisualModel * getChild(const std::string & classname,const std::string & name)",
+                        "BaseVisualModel *getChild(const std::string &classname,\n                              const std::string &name)",
                         "void computeBBox(assist::gl::BoundingBox &)",
                         "void preDraw(VisualFlags * )",
                         "void draw(VisualFlags * )",
                         "void drawTransparent(VisualFlags * )",
                         "void postDraw(VisualFlags * )",
                         "void init(VisualFlags * )",
-                        "void prepareSelection(VisualFlags * flags, bool parentSelected)",
-                        "void do_computeBBox(BoundingBox & m_bbox)",
-                        "void do_preDraw(VisualFlags * cam)",
-                        "void do_draw(VisualFlags * cam, bool parentSelected = false)",
-                        "void do_drawTransparent(VisualFlags * cam, bool parentSelected = false)",
-                        "void do_postDraw(VisualFlags * cam)",
-                        "void do_init(VisualFlags * cam)"
+                        "GLuint prepareSelection(VisualFlags *flags)",
+                        "void captureSelectionIfNeeded(VisualFlags *flags, GLuint id)",
+                        "void do_computeBBox(BoundingBox &m_bbox)",
+                        "void do_preDraw(VisualFlags *cam)",
+                        "void do_draw(VisualFlags *cam)",
+                        "void do_drawTransparent(VisualFlags *cam)",
+                        "void do_postDraw(VisualFlags *cam)",
+                        "void do_init(VisualFlags *cam)"
                     ],
                     "namespace": "assist::gl"
                 },
@@ -769,17 +770,17 @@
                         }
                     ],
                     "methods": [
-                        "VisualModel(OBJECT * obj)",
-                        "OBJECT * getThis()",
-                        "char * getName() const override",
-                        "core::InternalDataOwner * getOwner() override",
+                        "VisualModel(OBJECT *obj)",
+                        "OBJECT *getThis()",
+                        "char *getName() const override",
+                        "core::InternalDataOwner *getOwner() override",
                         "std::string getClassName() const override",
                         "std::string getGlClassName() const override"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "ee901b1dc6aba228",
+            "file_hash": "93c2ac2580b2b73f",
             "include_path": "assist/gl/visual/VisualModel.h"
         }
     }

@@ -5,6 +5,8 @@
 #include <GL/glew.h>
 #include <GL/gl.h>
 #include <GL/glu.h>
+#include <functional>
+#include <vector>
 
 namespace assist::gl {
 
@@ -29,12 +31,20 @@ class BaseVisualModel;
 
 class VisualFlags : public core::InternalDataOwner {
 public:
-    bool selectionOutline = false;
+    // During the normal rendering pass, each rendered BaseVisualModel gets
+    // a stencil ID in [1, 255]. ID 0 is reserved for the background.
     std::vector<BaseVisualModel *> * pickModels = nullptr;
+
+    // Called immediately after a selected model has rendered, while its own
+    // stencil ID is still active. GLRenderingFrame uses this to snapshot the
+    // selected model mask BEFORE later objects can punch holes into it.
+    //
+    // No additional rendering is performed: this only reads the stencil
+    // produced by the normal scene draw.
+    std::function<void(GLuint)> captureSelectedMask;
 
     template<class T>
     inline T * get() { return m_internal_data.get_or_create<T>(); }
-
 };
 
 
@@ -52,21 +62,21 @@ public:
     Params<bool> d_GL_LINE_SMOOTH;
     Params<bool> d_GL_MULTISAMPLE;
     Params<bool> d_WIREFRAME;
-//    Params<bool> d_GL_LIGHT_MODEL_AMBIENT;
+    //    Params<bool> d_GL_LIGHT_MODEL_AMBIENT;
 
     GeneralFlags()
-    : d_show_axis(_init(false, "show_axis", "Display coordinate axes in the scene"))
-    , d_show_bbox(_init(false, "show_bbox", "Display bounding boxes around scene objects"))
-    // , d_camera_light(_init(true, "camera_light", "Activate of not lighting"))
-    , d_GL_CULL_FACE(_init(false, "GL_CULL_FACE", "Enable back-face culling"))
-    , d_GL_NORMALIZE(_init(true, "GL_NORMALIZE", "Automatically normalize normal vectors"))
-    , d_GL_BLEND(_init(false, "GL_BLEND", "Enable blending (for transparency)"))
-    , d_GL_DEPTH_TEST(_init(true, "GL_DEPTH_TEST", "Enable depth testing"))
-    , d_GL_COLOR_MATERIAL(_init(false, "GL_COLOR_MATERIAL", "Allow material colors to be set via glColor"))
-    , d_GL_LINE_SMOOTH(_init(false, "GL_LINE_SMOOTH", "Enable anti-aliasing for lines"))
-    , d_GL_MULTISAMPLE(_init(false, "GL_MULTISAMPLE", "Enable multisampling for smoother rendering"))
+        : d_show_axis(_init(false, "show_axis", "Display coordinate axes in the scene"))
+        , d_show_bbox(_init(false, "show_bbox", "Display bounding boxes around scene objects"))
+        // , d_camera_light(_init(true, "camera_light", "Activate of not lighting"))
+        , d_GL_CULL_FACE(_init(false, "GL_CULL_FACE", "Enable back-face culling"))
+        , d_GL_NORMALIZE(_init(true, "GL_NORMALIZE", "Automatically normalize normal vectors"))
+        , d_GL_BLEND(_init(false, "GL_BLEND", "Enable blending (for transparency)"))
+        , d_GL_DEPTH_TEST(_init(true, "GL_DEPTH_TEST", "Enable depth testing"))
+        , d_GL_COLOR_MATERIAL(_init(false, "GL_COLOR_MATERIAL", "Allow material colors to be set via glColor"))
+        , d_GL_LINE_SMOOTH(_init(false, "GL_LINE_SMOOTH", "Enable anti-aliasing for lines"))
+        , d_GL_MULTISAMPLE(_init(false, "GL_MULTISAMPLE", "Enable multisampling for smoother rendering"))
 
-    , d_WIREFRAME(_init(false, "WIREFRAME", "Enable wireframe rendering"))
+        , d_WIREFRAME(_init(false, "WIREFRAME", "Enable wireframe rendering"))
     {}
 
     const char * getName() override { return "General"; }
@@ -195,16 +205,16 @@ public:
 class LightFlags : public DisplayFlag {
 public:
 
-    #define N_LIGHT 8
+#define N_LIGHT 8
 
     class SceneLights {
     public:
 
         struct LighParams {
             LighParams(GLenum e)
-            : lightnum(e)
-            , use(false)
-            , draw(false) {
+                : lightnum(e)
+                , use(false)
+                , draw(false) {
                 lightPosition[0] = -0.7f;
                 lightPosition[1] = 0.3f;
                 lightPosition[2] = 0.0f;
@@ -239,8 +249,8 @@ public:
         };
 
         SceneLights()
-        : m_lights{LighParams(GL_LIGHT0),LighParams(GL_LIGHT1),LighParams(GL_LIGHT2),LighParams(GL_LIGHT3),
-                   LighParams(GL_LIGHT4),LighParams(GL_LIGHT5),LighParams(GL_LIGHT6),LighParams(GL_LIGHT7)} {
+            : m_lights{LighParams(GL_LIGHT0),LighParams(GL_LIGHT1),LighParams(GL_LIGHT2),LighParams(GL_LIGHT3),
+                       LighParams(GL_LIGHT4),LighParams(GL_LIGHT5),LighParams(GL_LIGHT6),LighParams(GL_LIGHT7)} {
             m_lights[0].use = true;
             m_lights[0].lightPosition[0] = 0.0f;
             m_lights[0].lightPosition[1] = 0.0f;
@@ -272,19 +282,19 @@ public:
     Params<float> d_lmodel_twoside;
     Params<float> d_lmodel_local;
     Params<bool> d_GL_LIGHT_MODEL_TWO_SIDE;
-//    Params<Vec4f> d_lmodel_specref;
+    //    Params<Vec4f> d_lmodel_specref;
     Params<bool> d_GL_LIGHT_MODEL_LOCAL_VIEWER;
 
     Params<SceneLights> d_scene_lights;
 
     LightFlags()
-    : d_lmodel_ambient(_init(Vec4f(0.f, 0.f, 0.f, 1.f), "lmodel_ambient", "Global ambient light color"))
-    , d_lmodel_twoside(_init(0.0f, "lmodel_twoside", "Whether to apply lighting to both sides of surfaces"))
-    , d_lmodel_local(_init(0.0f, "lmodel_local", "Use local viewer model for specular reflection"))
-//    , d_lmodel_specref(_init(Vec4f(1.f, 1.f, 1.f, 1.f), "lmodel_specref", "Global specular reflection color"))
-    , d_GL_LIGHT_MODEL_TWO_SIDE(_init(false, "GL_LIGHT_MODEL_TWO_SIDE", "Enable two-sided lighting"))
-    , d_GL_LIGHT_MODEL_LOCAL_VIEWER(_init(false, "GL_LIGHT_MODEL_LOCAL_VIEWER", "Use local viewer lighting model"))
-    , d_scene_lights(_init("scene_lights", "Lighting configuration for the scene"))
+        : d_lmodel_ambient(_init(Vec4f(0.f, 0.f, 0.f, 1.f), "lmodel_ambient", "Global ambient light color"))
+        , d_lmodel_twoside(_init(0.0f, "lmodel_twoside", "Whether to apply lighting to both sides of surfaces"))
+        , d_lmodel_local(_init(0.0f, "lmodel_local", "Use local viewer model for specular reflection"))
+        //    , d_lmodel_specref(_init(Vec4f(1.f, 1.f, 1.f, 1.f), "lmodel_specref", "Global specular reflection color"))
+        , d_GL_LIGHT_MODEL_TWO_SIDE(_init(false, "GL_LIGHT_MODEL_TWO_SIDE", "Enable two-sided lighting"))
+        , d_GL_LIGHT_MODEL_LOCAL_VIEWER(_init(false, "GL_LIGHT_MODEL_LOCAL_VIEWER", "Use local viewer lighting model"))
+        , d_scene_lights(_init("scene_lights", "Lighting configuration for the scene"))
     {}
 
     const char * getName() override { return "Light"; }
