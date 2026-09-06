@@ -2,10 +2,11 @@
 
 #include <assist/core/model/nodes/DataNode.h>
 #include <assist/gl/type/BoundingBox.h>
+
 #include <GL/glew.h>
 #include <GL/gl.h>
 #include <GL/glu.h>
-#include <functional>
+
 #include <vector>
 
 namespace assist::gl {
@@ -31,17 +32,22 @@ class BaseVisualModel;
 
 class VisualFlags : public core::InternalDataOwner {
 public:
-    // During the normal rendering pass, each rendered BaseVisualModel gets
-    // a stencil ID in [1, 255]. ID 0 is reserved for the background.
+
+    /*
+     * Normal rendering pass:
+     * every rendered BaseVisualModel gets a stencil ID in [1,255].
+     * 0 is reserved for the background.
+     */
     std::vector<BaseVisualModel *> * pickModels = nullptr;
 
-    // Called immediately after a selected model has rendered, while its own
-    // stencil ID is still active. GLRenderingFrame uses this to snapshot the
-    // selected model mask BEFORE later objects can punch holes into it.
-    //
-    // No additional rendering is performed: this only reads the stencil
-    // produced by the normal scene draw.
-    std::function<void(GLuint)> captureSelectedMask;
+    /*
+     * Selection-mask pass:
+     * only selected BaseVisualModels render and they all write stencil value 1.
+     *
+     * The pass deliberately ignores the depth buffer. It is used only to build
+     * the 2D silhouette from which the outline is extracted.
+     */
+    bool selectionMaskPass = false;
 
     template<class T>
     inline T * get() { return m_internal_data.get_or_create<T>(); }
@@ -282,7 +288,7 @@ public:
     Params<float> d_lmodel_twoside;
     Params<float> d_lmodel_local;
     Params<bool> d_GL_LIGHT_MODEL_TWO_SIDE;
-    //    Params<Vec4f> d_lmodel_specref;
+    //    Params<bool> d_lmodel_specref;
     Params<bool> d_GL_LIGHT_MODEL_LOCAL_VIEWER;
 
     Params<SceneLights> d_scene_lights;
@@ -372,4 +378,3 @@ public:
 };
 
 }
-

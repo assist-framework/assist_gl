@@ -61,15 +61,27 @@ public:
     virtual void postDraw(VisualFlags * /*cam*/) {}
     virtual void init(VisualFlags * /*cam*/) {}
 
-protected:
     /*
-     * Assign an independent stencil ID to THIS BaseVisualModel.
+     * Return the complete bounding box of this visual model, including all
+     * its visual children. This is what camera framing should use.
+     */
+    BoundingBox getBoundingBox()
+    {
+        BoundingBox bbox;
+        do_computeBBox(bbox);
+        return bbox;
+    }
+
+protected:
+
+    /*
+     * Normal rendering / picking pass.
      *
      * 0      : background
      * 1..255 : model IDs
      *
-     * There is deliberately no parentSelected logic. Every child returned
-     * by getChilds() is treated as a different selectable object.
+     * The stencil follows the normal depth visibility:
+     * a fragment that fails the depth test MUST NOT steal the picking ID.
      */
     GLuint prepareSelection(VisualFlags *flags)
     {
@@ -100,18 +112,34 @@ protected:
         glStencilMask(0xff);
         glStencilFunc(GL_ALWAYS, static_cast<GLint>(id), 0xff);
 
-        // Picking must follow normal depth visibility.
-        // IMPORTANT: keep on depth failure. GL_REPLACE on depth failure would
-        // allow a hidden object drawn later to steal the picking ID.
+        // Correct behavior for PICKING:
+        // hidden fragments keep the ID of the visible object.
         glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
 
         return id;
     }
 
-    void captureSelectionIfNeeded(VisualFlags *flags, GLuint id)
+    /*
+     * Outline pass.
+     *
+     * All selected objects write the same stencil value (1).
+     * Depth is deliberately ignored: we want the complete 2D projection of
+     * the selected object, without holes caused by objects in front of it.
+     */
+    void prepareSelectionMask()
     {
-        if (id != 0 && isSelected() && flags->captureSelectedMask)
-            flags->captureSelectedMask(id);
+        glEnable(GL_STENCIL_TEST);
+        glStencilMask(0xff);
+        glStencilFunc(GL_ALWAYS, 1, 0xff);
+
+        // Replace even if a renderer happens to re-enable the depth test.
+        glStencilOp(GL_REPLACE, GL_REPLACE, GL_REPLACE);
+
+        glDisable(GL_DEPTH_TEST);
+        glDepthMask(GL_FALSE);
+
+        // The outline pass must never modify the rendered image.
+        glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
     }
 
     void do_computeBBox(BoundingBox &m_bbox)
@@ -123,8 +151,30 @@ protected:
 
     void do_preDraw(VisualFlags *cam)
     {
-        if (d_show.getValue())
-            preDraw(cam);
+        if (d_show.getValue()) {
+            if (cam->selectionMaskPass) {
+                /*
+                 * preDraw/fwdDraw may be required for renderer state
+                 * (SOFA shaders, transforms, etc.), but it must not write the
+                 * selection stencil by itself.
+                 */
+                glPushAttrib(
+                    GL_STENCIL_BUFFER_BIT |
+                    GL_DEPTH_BUFFER_BIT |
+                    GL_COLOR_BUFFER_BIT |
+                    GL_ENABLE_BIT);
+
+                glStencilMask(0x00);
+                glDepthMask(GL_FALSE);
+                glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+
+                preDraw(cam);
+
+                glPopAttrib();
+            } else {
+                preDraw(cam);
+            }
+        }
 
         for (auto c : getChilds())
             c->do_preDraw(cam);
@@ -133,21 +183,24 @@ protected:
     void do_draw(VisualFlags *cam)
     {
         if (d_show.getValue() && !isEmpty()) {
-            glPushAttrib(
-                GL_STENCIL_BUFFER_BIT |
-                GL_DEPTH_BUFFER_BIT |
-                GL_COLOR_BUFFER_BIT |
-                GL_ENABLE_BIT);
 
-            const GLuint id = prepareSelection(cam);
-            draw(cam);
+            // In the mask pass, unselected models do not render at all.
+            if (!cam->selectionMaskPass || isSelected()) {
+                glPushAttrib(
+                    GL_STENCIL_BUFFER_BIT |
+                    GL_DEPTH_BUFFER_BIT |
+                    GL_COLOR_BUFFER_BIT |
+                    GL_ENABLE_BIT);
 
-            // Snapshot the selected object's mask NOW, before any object drawn
-            // afterwards can overwrite its stencil pixels and create false
-            // internal contours.
-            captureSelectionIfNeeded(cam, id);
+                if (cam->selectionMaskPass)
+                    prepareSelectionMask();
+                else
+                    prepareSelection(cam);
 
-            glPopAttrib();
+                draw(cam);
+
+                glPopAttrib();
+            }
         }
 
         for (auto c : getChilds())
@@ -157,19 +210,24 @@ protected:
     void do_drawTransparent(VisualFlags *cam)
     {
         if (d_show.getValue() && !isEmpty()) {
-            glPushAttrib(
-                GL_STENCIL_BUFFER_BIT |
-                GL_DEPTH_BUFFER_BIT |
-                GL_COLOR_BUFFER_BIT |
-                GL_ENABLE_BIT);
 
-            const GLuint id = prepareSelection(cam);
-            drawTransparent(cam);
+            // Same policy as the opaque pass.
+            if (!cam->selectionMaskPass || isSelected()) {
+                glPushAttrib(
+                    GL_STENCIL_BUFFER_BIT |
+                    GL_DEPTH_BUFFER_BIT |
+                    GL_COLOR_BUFFER_BIT |
+                    GL_ENABLE_BIT);
 
-            // OR-ed into the same selection mask by GLRenderingFrame.
-            captureSelectionIfNeeded(cam, id);
+                if (cam->selectionMaskPass)
+                    prepareSelectionMask();
+                else
+                    prepareSelection(cam);
 
-            glPopAttrib();
+                drawTransparent(cam);
+
+                glPopAttrib();
+            }
         }
 
         for (auto c : getChilds())
@@ -179,12 +237,28 @@ protected:
     void do_postDraw(VisualFlags *cam)
     {
         /*
-         * postDraw is intentionally NOT part of the ID/stencil picking pass.
-         * Helpers, overlays, grids, debug drawings, etc. must not inherit or
-         * overwrite a model's picking ID.
+         * postDraw is never allowed to contribute to picking or to the
+         * selection silhouette. Helpers, overlays, grids, debug drawings,
+         * bwdDraw(), etc. are outside both masks.
          */
-        if (d_show.getValue())
+        if (d_show.getValue()) {
+            glPushAttrib(
+                GL_STENCIL_BUFFER_BIT |
+                GL_DEPTH_BUFFER_BIT |
+                GL_COLOR_BUFFER_BIT |
+                GL_ENABLE_BIT);
+
+            glStencilMask(0x00);
+
+            if (cam->selectionMaskPass) {
+                glDepthMask(GL_FALSE);
+                glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+            }
+
             postDraw(cam);
+
+            glPopAttrib();
+        }
 
         for (auto c : getChilds())
             c->do_postDraw(cam);

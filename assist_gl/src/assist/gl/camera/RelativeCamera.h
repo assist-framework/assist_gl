@@ -1,5 +1,8 @@
 #pragma once
 
+#include <algorithm>
+#include <cmath>
+
 #include <assist/gl/type/BoundingBox.h>
 #include <assist/core/type/Vec.h>
 #include <assist/core/type/Quat.h>
@@ -16,202 +19,288 @@ public:
     Params<double> d_fovy;
 
     RelativeCamera()
-    : BaseCamera()
-    , d_name(_init(std::string("AbsoluteCamera"),"name", "Name of the camera"))
-    , d_fovy(_init(40.00, "fovy", "fovy of camera"))
-//    , m_initialized(false)
+        : BaseCamera()
+        , d_name(_init(std::string("RelativeCamera"),
+                       "name",
+                       "Name of the camera"))
+        , d_fovy(_init(40.00,
+                       "fovy",
+                       "fovy of camera"))
     {
         RelativeCamera::resetCamera();
     }
 
-	virtual ~RelativeCamera() = default;
+    virtual ~RelativeCamera() = default;
 
-    const char * getName() const override { return d_name.getValue().c_str(); }
+    const char * getName() const override
+    {
+        return d_name.getValue().c_str();
+    }
 
-    std::string getGlClassName() const override { return "RelativeCamera"; }
+    std::string getGlClassName() const override
+    {
+        return "RelativeCamera";
+    }
 
-    void renderCamera(unsigned /*w*/,unsigned /*h*/) override {
-        const Quat & ori = getOrientation();
-        const Vec3d & pos = getPosition();
+    std::string getClassName() const override
+    {
+        return "RelativeCamera";
+    }
+
+    void renderCamera(unsigned w, unsigned h) override
+    {
+        window_size_changed(static_cast<int>(w),
+                            static_cast<int>(h));
+
+        const Quat &ori = getOrientation();
+        const Vec3d &pos = getPosition();
 
         Vec3d Y = ori.rotate(Vec3d(0, 1, 0));
         Vec3d Z = ori.rotate(Vec3d(0, 0, -1));
 
         Vec3d camera_lookAt = pos + Z;
 
-        gluLookAt(pos[0], pos[1], pos[2],
-                  camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
-                  Y[0], Y[1], Y[2]);
+        gluLookAt(
+            pos[0], pos[1], pos[2],
+            camera_lookAt[0],
+            camera_lookAt[1],
+            camera_lookAt[2],
+            Y[0], Y[1], Y[2]);
     }
 
-    Vec3d computeLookAt()
-	{
-        Vec3d Z = m_orientation.rotate(Vec3d(0, 0, -1));
-		return  m_position + Z * m_distance;
-	}
+    void fitBoundingBox(const BoundingBox &bbox) override
+    {
+        const auto *bmin = bbox.minBBoxPtr();
+        const auto *bmax = bbox.maxBBoxPtr();
 
-    Vec3d computeCameraPose(Vec3d _lookAt)
-	{
-        Vec3d Z = m_orientation.rotate(Vec3d(0, 0, -1));
-		return  _lookAt - Z * m_distance;
-	}
+        m_lookAt = Vec3d(
+            0.5 * (bmin[0] + bmax[0]),
+            0.5 * (bmin[1] + bmax[1]),
+            0.5 * (bmin[2] + bmax[2]));
 
-    void mouseLeftPressed(int x, int y) override {
+        /*
+         * Preserve the current orientation and choose only a new distance.
+         */
+        m_distance =
+            computeFitDistance(bbox, getFovy());
+
+        m_position =
+            computeCameraPose(m_lookAt);
+
+        /*
+         * Keep drag state coherent if Alt+C is pressed after an interaction.
+         */
+        m_saved_lookAt = m_lookAt;
+        m_clicked_orientation = m_orientation;
+        m_camera_mode = 0;
+    }
+
+    Vec3d computeLookAt() const
+    {
+        Vec3d Z =
+            m_orientation.rotate(
+                Vec3d(0, 0, -1));
+
+        return m_position + Z * m_distance;
+    }
+
+    Vec3d computeCameraPose(const Vec3d &lookAt) const
+    {
+        Vec3d Z =
+            m_orientation.rotate(
+                Vec3d(0, 0, -1));
+
+        return lookAt - Z * m_distance;
+    }
+
+    void mouseLeftPressed(int x, int y) override
+    {
         m_x = x;
         m_y = y;
 
-		m_saved_lookAt =  computeLookAt();
-		m_clicked_orientation = m_orientation;
+        m_saved_lookAt = computeLookAt();
+        m_clicked_orientation = m_orientation;
 
-		m_camera_mode = 1;
-	}
+        m_camera_mode = 1;
+    }
 
-    void mouseRightPressed(int x, int y) override {
+    void mouseRightPressed(int x, int y) override
+    {
         m_x = x;
         m_y = y;
 
-		m_saved_lookAt =  computeLookAt();
-		m_clicked_orientation = m_orientation;
+        m_saved_lookAt = computeLookAt();
+        m_clicked_orientation = m_orientation;
 
-		m_camera_mode = 2;
-	}
+        m_camera_mode = 2;
+    }
 
-    void mouseLeftReleased() override {
+    void mouseLeftReleased() override
+    {
         m_camera_mode = 0;
         m_lookAt = computeLookAt();
     }
 
-    void mouseRightReleased() override {
+    void mouseRightReleased() override
+    {
         m_camera_mode = 0;
         m_lookAt = computeLookAt();
     }
 
-    void wheelEvent(double delta,bool ctrlPressed) override {
-		m_camera_mode = 0;
-		if(!ctrlPressed)
-		{
+    void wheelEvent(double delta, bool ctrlPressed) override
+    {
+        m_camera_mode = 0;
+
+        if (!ctrlPressed)
             zoomCamera(delta * 50);
-		}
-		else
-		{
+        else
             zoomFovy(delta);
-		}
-	}
+    }
 
-    std::string getClassName() const override { return "RelativeCamera"; }
+    void mouseMoveEvent(int x, int y) override
+    {
+        const int dx = x - m_x;
+        const int dy = y - m_y;
 
-    void mouseMoveEvent(int x, int y) override {
-        int dx = x-m_x;
-        int dy = y-m_y;
+        if (m_camera_mode == 1)
+            rotateCamera(dx, dy);
+        else if (m_camera_mode == 2)
+            translateCamera(dx, dy);
+        else if (m_camera_mode == 3)
+            zoomCamera(dy);
+    }
 
-		if (m_camera_mode == 1) rotateCamera(dx, dy);
-		else if (m_camera_mode == 2) translateCamera(dx, dy);
-		else if (m_camera_mode == 3) zoomCamera(dy);
-	}
+    void rotateCamera(int dx, int dy)
+    {
+        Quat qx =
+            Quat(Vec3d(0, 1, 0),
+                 dx * -0.005);
 
-    void rotateCamera(int dx, int dy) {
-        Quat qx = Quat(Vec3d(0, 1, 0), dx * -0.005);
-        Quat qy = Quat(Vec3d(1, 0, 0), dy * -0.005);
+        Quat qy =
+            Quat(Vec3d(1, 0, 0),
+                 dy * -0.005);
 
-		m_orientation = m_clicked_orientation * qx * qy;
-		m_position = computeCameraPose(m_lookAt);
+        m_orientation =
+            m_clicked_orientation * qx * qy;
 
-//		std::cout<<m_distance<<std::endl;
-	}
+        /*
+         * Rotate around the saved look-at point.
+         */
+        m_lookAt = m_saved_lookAt;
+        m_position = computeCameraPose(m_lookAt);
+    }
 
-    void translateCamera(int dx, int dy) {
-        double simulation_size = GLContext::getGlContext()->getSimulationSize();
-        Vec3d X = m_orientation.rotate(Vec3d(1, 0, 0)) * 0.001 * simulation_size;
-        Vec3d Y = m_orientation.rotate(Vec3d(0, 1, 0)) * 0.001 * simulation_size;
+    void translateCamera(int dx, int dy)
+    {
+        const double simulation_size =
+            GLContext::getGlContext()->getSimulationSize();
 
-		m_lookAt = m_saved_lookAt- X * dx + Y * dy;
-		m_position = computeCameraPose(m_lookAt);
+        Vec3d X =
+            m_orientation.rotate(
+                Vec3d(1, 0, 0)) *
+            0.001 * simulation_size;
 
-	}
+        Vec3d Y =
+            m_orientation.rotate(
+                Vec3d(0, 1, 0)) *
+            0.001 * simulation_size;
 
-    void zoomCamera(int dy) {
-		m_distance = m_distance * pow(0.99, dy * 0.1);
-		m_position = computeCameraPose(m_lookAt);
-	}
+        m_lookAt =
+            m_saved_lookAt -
+            X * dx +
+            Y * dy;
 
-//    void update_gl_matrices(const Vec2i & viewPort, const BoundingBox &simu_boox) override {
-//        const Quat & ori = getOrientation();
-//        const Vec3d & pos = getPosition();
+        m_position =
+            computeCameraPose(m_lookAt);
+    }
 
-//        Vec3d Y = ori.rotate(Vec3d(0, 1, 0));
-//        Vec3d Z = ori.rotate(Vec3d(0, 0, -1));
+    void zoomCamera(int dy)
+    {
+        m_distance =
+            m_distance *
+            std::pow(0.99, dy * 0.1);
 
-//        Vec3d camera_lookAt = pos + Z;
+        m_distance =
+            std::max(1e-6, m_distance);
 
-//        glViewport(0, 0, viewPort[0],viewPort[1]);
-//        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
-//        glLoadIdentity();                // Reset The Projection Matrix
-//        gluPerspective(getFovy(),
-//                       (GLdouble) viewPort[0] / (GLdouble) viewPort[1],
-//                       0.001 * simu_boox.norm(),
-//                       100.0 * simu_boox.norm());
+        m_position =
+            computeCameraPose(m_lookAt);
+    }
 
-//        glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
-//        glLoadIdentity();               // Reset The Model View Matrix
-//        gluLookAt(pos[0], pos[1], pos[2],
-//                  camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
-//                  Y[0], Y[1], Y[2]);
+    void resetCamera() override
+    {
+        const auto &bbox =
+            GLContext::getGlContext()->getBBox();
 
-//        glGetDoublev(GL_MODELVIEW_MATRIX,m_viewmatrix);
-//        glGetDoublev(GL_PROJECTION_MATRIX,m_projmatrix);
-//        glGetIntegerv(GL_VIEWPORT,m_viewport);
-//    }
+        const auto *bmin = bbox.minBBoxPtr();
+        const auto *bmax = bbox.maxBBoxPtr();
 
-    virtual void resetCamera() override {
-        const auto & bbox = GLContext::getGlContext()->getBBox();
-
-        m_position = Vec3d(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],
-                             bbox.minBBoxPtr()[1] + bbox.maxBBoxPtr()[1],
-                             bbox.minBBoxPtr()[2] + bbox.maxBBoxPtr()[2]) * 0.5f  ;
-        m_position[2] = bbox.maxBBoxPtr()[2];
+        m_lookAt = Vec3d(
+            0.5 * (bmin[0] + bmax[0]),
+            0.5 * (bmin[1] + bmax[1]),
+            0.5 * (bmin[2] + bmax[2]));
 
         m_orientation = Quat::identity();
 
-        m_distance = GLContext::getGlContext()->getSimulationSize() * 0.5;
+        m_distance =
+            GLContext::getGlContext()->getSimulationSize() *
+            0.5;
 
-//        m_initialized = true;
+        /*
+         * With identity orientation, front is (0,0,-1), so this places the
+         * camera in front of m_lookAt at exactly m_distance.
+         */
+        m_position =
+            computeCameraPose(m_lookAt);
+
+        m_saved_lookAt = m_lookAt;
+        m_clicked_orientation = m_orientation;
+        m_camera_mode = 0;
     }
 
-//    virtual void setOrientation(const Quat & _orientation) { m_orientation = _orientation; }
-
-//    virtual void setPosition(const Vec3d & _position) { m_position = _position; }
-
-    virtual Vec3d getPosition() const {return m_position;}
-
-    virtual Quat getOrientation() const {return m_orientation;}
-
-    virtual double getFovy() const { return d_fovy.getValue(); }
-
-    virtual void setFovy(double _fovy) {
-        d_fovy.setValue(fmin(_fovy,100.0));
+    virtual Vec3d getPosition() const
+    {
+        return m_position;
     }
 
-    void zoomFovy(int dw) {
-        setFovy(d_fovy.getValue()*pow(1.1,-dw));
+    virtual Quat getOrientation() const
+    {
+        return m_orientation;
     }
 
-    //no node associated to this camera
-//    inline core::BaseNode::WPtr getNode() override { return core::BaseNode::WPtr();}
+    virtual double getFovy() const
+    {
+        return d_fovy.getValue();
+    }
+
+    virtual void setFovy(double fovy)
+    {
+        d_fovy.setValue(
+            std::clamp(fovy, 1.0, 100.0));
+    }
+
+    void zoomFovy(int dw)
+    {
+        setFovy(
+            d_fovy.getValue() *
+            std::pow(1.1, -dw));
+    }
 
 private:
-//    bool m_initialized;
-	int m_camera_mode;
+    int m_camera_mode = 0;
+
     Vec3d m_saved_lookAt;
     Vec3d m_lookAt;
-	Quat    m_clicked_orientation;
 
-	double m_distance;
+    Quat m_clicked_orientation;
+
+    double m_distance = 1.0;
 
     Quat m_orientation;
     Vec3d m_position;
 
-    int m_x,m_y;
+    int m_x = 0;
+    int m_y = 0;
 };
-
 
 }

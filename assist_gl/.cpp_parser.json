@@ -71,11 +71,11 @@
                                 "BaseCamera()"
                             ],
                             "initializers": [
-                                "d_name(_init(std::string(\"AbsoluteCamera\"),\"name\", \"Name of the camera\"))",
-                                "d_fovy(_init(40.00, \"fovy\", \"fovy of the camera\"))",
-                                "d_origin(_init(\"position\", \"Origin around which the camera turns\"))",
-                                "d_distance(_init(\"distance\", \"Distance from the origin\"))",
-                                "d_orientation(_init(\"orientation\", \"Orientation of the camera\"))"
+                                "d_name(_init(std::string(\"AbsoluteCamera\"),\n                       \"name\",\n                       \"Name of the camera\"))",
+                                "d_fovy(_init(40.00,\n                       \"fovy\",\n                       \"fovy of the camera\"))",
+                                "d_origin(_init(\"position\",\n                         \"Origin around which the camera turns\"))",
+                                "d_distance(_init(\"distance\",\n                           \"Distance from the origin\"))",
+                                "d_orientation(_init(\"orientation\",\n                              \"Orientation of the camera\"))"
                             ]
                         }
                     ],
@@ -96,12 +96,13 @@
                         "char * getName() const override",
                         "std::string getClassName() const override",
                         "std::string getGlClassName() const override",
-                        "void renderCamera(unsigned w,unsigned h) override",
+                        "void renderCamera(unsigned w, unsigned h) override",
+                        "void fitBoundingBox(const BoundingBox &bbox) override",
                         "void mouseLeftPressed(int x, int y) override",
                         "void mouseRightPressed(int x, int y) override",
                         "void mouseLeftReleased() override",
                         "void mouseRightReleased() override",
-                        "void wheelEvent(double delta,bool ctrlPressed) override",
+                        "void wheelEvent(double delta, bool ctrlPressed) override",
                         "void mouseMoveEvent(int x, int y) override",
                         "void rotateCamera(Vec2i dp)",
                         "void translateCamera(Vec2i dp)",
@@ -110,13 +111,13 @@
                         "Vec3d getPosition() const",
                         "Quat getOrientation() const",
                         "double getFovy() const",
-                        "void setFovy(double _fovy)",
+                        "void setFovy(double fovy)",
                         "void zoomFovy(int dw)"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "1b3a6726c703d115",
+            "file_hash": "16eedb07b1c72c5c",
             "include_path": "assist/gl/camera/AbsoluteCamera.h"
         },
         "src/assist/gl/camera/BaseCamera.cpp": {
@@ -129,8 +130,13 @@
                     "bases": [
                         "BaseVisualModel"
                     ],
+                    "members": {
+                        "m_viewportHeight": "int",
+                        "m_viewportWidth": "int"
+                    },
                     "methods": [
-                        "void window_size_changed(int , int )",
+                        "void fitBoundingBox(const BoundingBox & )",
+                        "void window_size_changed(int x, int y)",
                         "void mouseLeftPressed(int , int )",
                         "void mouseRightPressed(int , int )",
                         "void mouseMiddlePressed(int , int )",
@@ -138,14 +144,16 @@
                         "void mouseRightReleased()",
                         "void mouseMiddleReleased()",
                         "void mouseMoveEvent(int , int )",
-                        "void wheelEvent(double ,bool )",
+                        "void wheelEvent(double , bool )",
                         "std::string getFullName() const",
-                        "Iterable<BaseVisualModel> getChilds() override"
+                        "Iterable<BaseVisualModel> getChilds() override",
+                        "double getAspectRatio() const",
+                        "double computeFitDistance(const BoundingBox &bbox,\n                              double fovyDegrees,\n                              double margin = 1.15) const"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "a40a5322e1f31c59",
+            "file_hash": "7b6cf2bfc9aa47c7",
             "include_path": "assist/gl/camera/BaseCamera.h"
         },
         "src/assist/gl/camera/CameraFactory.cpp": {
@@ -230,8 +238,8 @@
                                 "BaseCamera()"
                             ],
                             "initializers": [
-                                "d_name(_init(std::string(\"AbsoluteCamera\"),\"name\", \"Name of the camera\"))",
-                                "d_fovy(_init(40.00, \"fovy\", \"fovy of camera\"))"
+                                "d_name(_init(std::string(\"RelativeCamera\"),\n                       \"name\",\n                       \"Name of the camera\"))",
+                                "d_fovy(_init(40.00,\n                       \"fovy\",\n                       \"fovy of camera\"))"
                             ]
                         }
                     ],
@@ -253,15 +261,16 @@
                         "~RelativeCamera()",
                         "char * getName() const override",
                         "std::string getGlClassName() const override",
-                        "void renderCamera(unsigned ,unsigned ) override",
-                        "Vec3d computeLookAt()",
-                        "Vec3d computeCameraPose(Vec3d _lookAt)",
+                        "std::string getClassName() const override",
+                        "void renderCamera(unsigned w, unsigned h) override",
+                        "void fitBoundingBox(const BoundingBox &bbox) override",
+                        "Vec3d computeLookAt() const",
+                        "Vec3d computeCameraPose(const Vec3d &lookAt) const",
                         "void mouseLeftPressed(int x, int y) override",
                         "void mouseRightPressed(int x, int y) override",
                         "void mouseLeftReleased() override",
                         "void mouseRightReleased() override",
-                        "void wheelEvent(double delta,bool ctrlPressed) override",
-                        "std::string getClassName() const override",
+                        "void wheelEvent(double delta, bool ctrlPressed) override",
                         "void mouseMoveEvent(int x, int y) override",
                         "void rotateCamera(int dx, int dy)",
                         "void translateCamera(int dx, int dy)",
@@ -270,13 +279,13 @@
                         "Vec3d getPosition() const",
                         "Quat getOrientation() const",
                         "double getFovy() const",
-                        "void setFovy(double _fovy)",
+                        "void setFovy(double fovy)",
                         "void zoomFovy(int dw)"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "27d9ed5d066a0ecb",
+            "file_hash": "ef33bb6028cf5346",
             "include_path": "assist/gl/camera/RelativeCamera.h"
         },
         "src/assist/gl/initPlugin.cpp": {
@@ -698,7 +707,7 @@
                         "core::InternalDataOwner"
                     ],
                     "members": {
-                        "captureSelectedMask": "std::function<void(GLuint)>"
+                        "selectionMaskPass": "bool"
                     },
                     "methods": [
                         "T * get()"
@@ -706,7 +715,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "26afcde7e4b1acbc",
+            "file_hash": "431e6bc8e715edc3",
             "include_path": "assist/gl/visual/VisualFlags.h"
         },
         "src/assist/gl/visual/VisualModel.h": {
@@ -740,8 +749,9 @@
                         "void drawTransparent(VisualFlags * )",
                         "void postDraw(VisualFlags * )",
                         "void init(VisualFlags * )",
+                        "BoundingBox getBoundingBox()",
                         "GLuint prepareSelection(VisualFlags *flags)",
-                        "void captureSelectionIfNeeded(VisualFlags *flags, GLuint id)",
+                        "void prepareSelectionMask()",
                         "void do_computeBBox(BoundingBox &m_bbox)",
                         "void do_preDraw(VisualFlags *cam)",
                         "void do_draw(VisualFlags *cam)",
@@ -780,7 +790,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "93c2ac2580b2b73f",
+            "file_hash": "21ec41f46a896cf1",
             "include_path": "assist/gl/visual/VisualModel.h"
         }
     }

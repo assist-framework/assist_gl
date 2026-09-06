@@ -1,5 +1,8 @@
 #pragma once
 
+#include <algorithm>
+#include <cmath>
+
 #include <assist/gl/type/BoundingBox.h>
 #include <assist/core/type/Vec.h>
 #include <assist/core/type/Quat.h>
@@ -19,149 +22,248 @@ public:
     Params<Quatd> d_orientation;
 
     AbsoluteCamera()
-    : BaseCamera()
-    , d_name(_init(std::string("AbsoluteCamera"),"name", "Name of the camera"))
-    , d_fovy(_init(40.00, "fovy", "fovy of the camera"))
-    , d_origin(_init("position", "Origin around which the camera turns"))
-    , d_distance(_init("distance", "Distance from the origin"))
-    , d_orientation(_init("orientation", "Orientation of the camera"))
+        : BaseCamera()
+        , d_name(_init(std::string("AbsoluteCamera"),
+                       "name",
+                       "Name of the camera"))
+        , d_fovy(_init(40.00,
+                       "fovy",
+                       "fovy of the camera"))
+        , d_origin(_init("position",
+                         "Origin around which the camera turns"))
+        , d_distance(_init("distance",
+                           "Distance from the origin"))
+        , d_orientation(_init("orientation",
+                              "Orientation of the camera"))
     {
         AbsoluteCamera::resetCamera();
     }
 
-//    void init(VisualFlags * ) override {
-//    }
-
     virtual ~AbsoluteCamera() = default;
 
-    const char * getName() const override { return d_name.getValue().c_str(); }
+    const char * getName() const override
+    {
+        return d_name.getValue().c_str();
+    }
 
-    std::string getClassName() const override { return "AbsoluteCamera"; }
+    std::string getClassName() const override
+    {
+        return "AbsoluteCamera";
+    }
 
-    std::string getGlClassName() const override { return "AbsoluteCamera"; }
+    std::string getGlClassName() const override
+    {
+        return "AbsoluteCamera";
+    }
 
-    void renderCamera(unsigned w,unsigned h) override {
-        gluPerspective(getFovy(),
-                       (GLdouble) w / (GLdouble) h,
-                       0.001 * GLContext::getGlContext()->getSimulationSize(),
-                       100.0 * GLContext::getGlContext()->getSimulationSize());
+    void renderCamera(unsigned w, unsigned h) override
+    {
+        /*
+         * Keep BaseCamera informed even if the GUI did not send a resize
+         * event before this frame.
+         */
+        window_size_changed(static_cast<int>(w),
+                            static_cast<int>(h));
 
+        gluPerspective(
+            getFovy(),
+            static_cast<GLdouble>(w) /
+                static_cast<GLdouble>(std::max(1u, h)),
+            0.001 * GLContext::getGlContext()->getSimulationSize(),
+            100.0 * GLContext::getGlContext()->getSimulationSize());
 
-        const Quat & ori = getOrientation();
+        const Quat &ori = getOrientation();
 
         Vec3d up = ori.rotate(Vec3d(0, 1, 0));
         Vec3d front = ori.rotate(Vec3d(0, 0, -1));
 
         Vec3d camera_lookAt = getPosition();
-        Vec3d pos = camera_lookAt - front * d_distance.getValue();
+        Vec3d pos =
+            camera_lookAt - front * d_distance.getValue();
 
-        gluLookAt(pos[0], pos[1], pos[2],
-                  camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
-                  up[0], up[1], up[2]);
+        gluLookAt(
+            pos[0], pos[1], pos[2],
+            camera_lookAt[0],
+            camera_lookAt[1],
+            camera_lookAt[2],
+            up[0], up[1], up[2]);
     }
 
-    void mouseLeftPressed(int x, int y) override {
-        m_clicked_pos = {x, y};
+    void fitBoundingBox(const BoundingBox &bbox) override
+    {
+        const auto *bmin = bbox.minBBoxPtr();
+        const auto *bmax = bbox.maxBBoxPtr();
 
-		m_clicked_position = d_origin.getValue();
-		m_clicked_orientation = d_orientation.getValue();
+        const Vec3d center(
+            0.5 * (bmin[0] + bmax[0]),
+            0.5 * (bmin[1] + bmax[1]),
+            0.5 * (bmin[2] + bmax[2]));
 
-		m_camera_mode = 1;
-	}
+        /*
+         * d_origin is the look-at point of AbsoluteCamera.
+         * Keep the current orientation and simply move the orbit center.
+         */
+        d_origin.setValue(center);
 
-    void mouseRightPressed(int x, int y) override {
+        /*
+         * Use the bounding sphere so the complete object remains visible
+         * whatever the current orientation is.
+         */
+        d_distance.setValue(
+            computeFitDistance(bbox, getFovy()));
+    }
+
+    void mouseLeftPressed(int x, int y) override
+    {
         m_clicked_pos = {x, y};
 
         m_clicked_position = d_origin.getValue();
-		m_clicked_orientation = d_orientation.getValue();
+        m_clicked_orientation = d_orientation.getValue();
 
-		m_camera_mode = 2;
-	}
+        m_camera_mode = 1;
+    }
 
-    void mouseLeftReleased() override {
+    void mouseRightPressed(int x, int y) override
+    {
+        m_clicked_pos = {x, y};
+
+        m_clicked_position = d_origin.getValue();
+        m_clicked_orientation = d_orientation.getValue();
+
+        m_camera_mode = 2;
+    }
+
+    void mouseLeftReleased() override
+    {
         m_camera_mode = 0;
     }
 
-    void mouseRightReleased() override {
+    void mouseRightReleased() override
+    {
         m_camera_mode = 0;
     }
 
-    void wheelEvent(double delta,bool ctrlPressed) override {
-		m_camera_mode = 0;
-        if(ctrlPressed)
+    void wheelEvent(double delta, bool ctrlPressed) override
+    {
+        m_camera_mode = 0;
+
+        if (ctrlPressed)
             zoomFovy(delta);
         else
             zoomCamera(-delta);
-	}
+    }
 
-    virtual void mouseMoveEvent(int x, int y) override {
+    void mouseMoveEvent(int x, int y) override
+    {
         Vec2i dp = Vec2i{x, y} - m_clicked_pos;
 
-		if (m_camera_mode == 1) rotateCamera(dp);
-		else if (m_camera_mode == 2) translateCamera(dp);
-	}
+        if (m_camera_mode == 1)
+            rotateCamera(dp);
+        else if (m_camera_mode == 2)
+            translateCamera(dp);
+    }
 
-    virtual void rotateCamera(Vec2i dp) {
-        Quat qx = Quat(m_clicked_orientation.inverseRotate(Vec3d(0, 1, 0)), dp.x() * -0.002);
-        Quat qy = Quat(Vec3d(1, 0, 0), dp.y() * -0.002);
+    virtual void rotateCamera(Vec2i dp)
+    {
+        Quat qx = Quat(
+            m_clicked_orientation.inverseRotate(
+                Vec3d(0, 1, 0)),
+            dp.x() * -0.002);
 
-		d_orientation.setValue(m_clicked_orientation * qx * qy);
-	}
+        Quat qy = Quat(
+            Vec3d(1, 0, 0),
+            dp.y() * -0.002);
 
-    virtual void translateCamera(Vec2i dp) {
-        auto coeff = 0.001 * (d_distance.getValue());
-        Vec3d right = d_orientation.getValue().rotate(Vec3d(1, 0, 0)) * coeff;
-        Vec3d up = d_orientation.getValue().rotate(Vec3d(0, 1, 0)) * coeff;
-        Vec3d displacement = right * dp.x() - up * dp.y();
+        d_orientation.setValue(
+            m_clicked_orientation * qx * qy);
+    }
 
-		d_origin.setValue(m_clicked_position - displacement);
-	}
+    virtual void translateCamera(Vec2i dp)
+    {
+        const auto coeff =
+            0.001 * d_distance.getValue();
 
-    virtual void zoomCamera(int dy) {
-        auto& d = d_distance.beginEdit();
-        d += 0.1f * dy * d;
-        if(d < 1)
-            d = 1;
+        Vec3d right =
+            d_orientation.getValue().rotate(
+                Vec3d(1, 0, 0)) * coeff;
+
+        Vec3d up =
+            d_orientation.getValue().rotate(
+                Vec3d(0, 1, 0)) * coeff;
+
+        Vec3d displacement =
+            right * dp.x() - up * dp.y();
+
+        d_origin.setValue(
+            m_clicked_position - displacement);
+    }
+
+    virtual void zoomCamera(int dy)
+    {
+        auto &d = d_distance.beginEdit();
+
+        d += 0.1 * dy * d;
+
+        if (d < 1e-6)
+            d = 1e-6;
+
         d_distance.endEdit();
-	}
+    }
 
-    void resetCamera() override {
-        const auto & bbox = GLContext::getGlContext()->getBBox();
+    void resetCamera() override
+    {
+        const auto &bbox =
+            GLContext::getGlContext()->getBBox();
 
-        auto & pos = d_origin.beginEdit();
-        pos = Vec3d(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],
-                    bbox.minBBoxPtr()[1] + bbox.maxBBoxPtr()[1],
-                    bbox.minBBoxPtr()[2] + bbox.maxBBoxPtr()[2]) * 0.5f  ;
+        const auto *bmin = bbox.minBBoxPtr();
+        const auto *bmax = bbox.maxBBoxPtr();
 
-        pos[2] = bbox.maxBBoxPtr()[2];
-        pos.end();
+        d_origin.setValue(
+            Vec3d(
+                0.5 * (bmin[0] + bmax[0]),
+                0.5 * (bmin[1] + bmax[1]),
+                0.5 * (bmin[2] + bmax[2])));
 
         d_orientation.setValue(Quat::identity());
-        
-        d_distance.setValue(GLContext::getGlContext()->getSimulationSize());
-    }
-    
-    virtual Vec3d getPosition() const {return d_origin.getValue();}
 
-    virtual Quat getOrientation() const {return d_orientation.getValue();}
-
-    virtual double getFovy() const { return d_fovy.getValue(); }
-
-    virtual void setFovy(double _fovy) {
-        d_fovy.setValue(fmin(_fovy,100.0));
+        d_distance.setValue(
+            GLContext::getGlContext()->getSimulationSize());
     }
 
-    void zoomFovy(int dw) {
-        setFovy(d_fovy.getValue()*pow(1.1,-dw));
+    virtual Vec3d getPosition() const
+    {
+        return d_origin.getValue();
+    }
+
+    virtual Quat getOrientation() const
+    {
+        return d_orientation.getValue();
+    }
+
+    virtual double getFovy() const
+    {
+        return d_fovy.getValue();
+    }
+
+    virtual void setFovy(double fovy)
+    {
+        d_fovy.setValue(
+            std::clamp(fovy, 1.0, 100.0));
+    }
+
+    void zoomFovy(int dw)
+    {
+        setFovy(
+            d_fovy.getValue() *
+            std::pow(1.1, -dw));
     }
 
 private:
-    int m_camera_mode;
+    int m_camera_mode = 0;
+
     Vec3d m_clicked_position;
-    Quat    m_clicked_orientation;
+    Quat m_clicked_orientation;
     Vec2i m_clicked_pos;
-
 };
-
 
 }
