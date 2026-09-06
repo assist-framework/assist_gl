@@ -47,17 +47,42 @@ struct OpenglFactoryTag {
 
 using OpenglFactory = OpenglFactoryTag::Factory;
 
+// Cached placeholder preserving the owner and its graph without drawing geometry.
+class EmptyVisualModel : public OwnerVisualModel {
+public:
+    explicit EmptyVisualModel(core::InternalDataOwner * owner) : m_object(owner) {}
+
+    core::InternalDataOwner * getOwner() override { return m_object; }
+
+    const char * getName() const override {
+        if (auto * node = dynamic_cast<core::BaseNode *>(m_object)) return node->getName();
+        return "";
+    }
+
+    std::string getGlClassName() const override { return "EmptyVisualModel"; }
+
+    bool isEmpty() const override { return true; }
+
+    std::string getClassName() const override {
+        return core::helper::NameDecoder::decodeClassName(typeid(*m_object));
+    }
+
+private:
+    core::InternalDataOwner * m_object;
+};
+
 inline BaseVisualModel * to_gl(core::InternalDataOwner * d) {
+   if (!d) return nullptr;
    if (auto w = d->internalData().template get<BaseVisualModel>()) return w;
 
    auto widget = OpenglFactory::invoke(d);
-   if (widget == NULL) return NULL;
+   if (!widget) widget = new EmptyVisualModel(d);
    d->internalData().set<BaseVisualModel>(widget);
    return widget;
 }
 
 template<class T>
-inline BaseVisualModel * to_gl(std::shared_ptr<T> d) { return get_gl(d.get()); }
+inline BaseVisualModel * to_gl(std::shared_ptr<T> d) { return to_gl(d.get()); }
 
 
 

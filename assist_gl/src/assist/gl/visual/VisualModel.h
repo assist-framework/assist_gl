@@ -16,6 +16,14 @@ public:
 
     Params<bool> d_show;
 
+    bool isSelected() const { return m_selected; }
+    void setSelected(bool selected) { m_selected = selected; }
+
+private:
+    bool m_selected = false;
+
+public:
+
     BaseVisualModel()
     : d_show(_init(true, "show","Show the object"))
     {
@@ -26,6 +34,12 @@ public:
     }
 
     virtual Iterable<BaseVisualModel> getChilds() = 0;
+
+    // Structural children, including models without their own rendering.
+    virtual bool hasChild() { return !getChilds().empty(); }
+
+    // Whether this model has no rendering of its own (independent of children).
+    virtual bool isEmpty() const { return false; }
 
     virtual const char * getName() const = 0;
 
@@ -53,6 +67,19 @@ public:
     virtual void init(VisualFlags * /*cam*/) {}
 
 protected:
+    void prepareSelection(VisualFlags * flags, bool parentSelected) {
+        if (flags->selectionOutline) {
+            glEnable(GL_STENCIL_TEST);
+            glStencilMask(0xff);
+            glStencilFunc(GL_ALWAYS, (parentSelected || isSelected()) ? 1 : 0, 0xff);
+            glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+        }
+        if (flags->pickModels) {
+            flags->pickModels->push_back(this);
+            glLoadName(static_cast<GLuint>(flags->pickModels->size()));
+        }
+    }
+
     void do_computeBBox(BoundingBox & m_bbox) {
         computeBBox(m_bbox);
         for (auto c : getChilds()) {
@@ -68,17 +95,19 @@ protected:
         }
     }
 
-    void do_draw(VisualFlags * cam) {
+    void do_draw(VisualFlags * cam, bool parentSelected = false) {
+        prepareSelection(cam, parentSelected);
         if (d_show.getValue()) draw(cam);
         for (auto c : getChilds()) {
-            c->do_draw(cam);
+            c->do_draw(cam, parentSelected || isSelected());
         }
     }
 
-    void do_drawTransparent(VisualFlags * cam) {
+    void do_drawTransparent(VisualFlags * cam, bool parentSelected = false) {
+        prepareSelection(cam, parentSelected);
         if (d_show.getValue()) drawTransparent(cam);
         for (auto c : getChilds()) {
-            c->do_drawTransparent(cam);
+            c->do_drawTransparent(cam, parentSelected || isSelected());
         }
     }
 
@@ -103,6 +132,8 @@ public:
 
     virtual core::InternalDataOwner * getOwner() = 0;
 
+    Iterable<BaseVisualModel> getChilds() override;
+
 };
 
 template<class OBJECT>
@@ -113,10 +144,6 @@ public:
 
     VisualModel(OBJECT * obj)
     : m_object(obj) {}
-
-    Iterable<BaseVisualModel> getChilds() override {
-        return core::makeEmptyIterable<BaseVisualModel>();
-    }
 
     inline OBJECT * getThis() {  return m_object; }
 

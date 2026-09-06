@@ -26,6 +26,9 @@
                         "GLContext()",
                         "GLContext * getGlContext()",
                         "std::string getGlClassName() const",
+                        "void visitModels(const std::function<void(BaseVisualModel *)> & visitor)",
+                        "void select(BaseVisualModel * model, bool toggle = false)",
+                        "BaseVisualModel * selectedModel()",
                         "void draw(VisualFlags * flag)",
                         "double getSimulationSize() const",
                         "std::set<BaseCamera*> & getAvailCamera()",
@@ -37,7 +40,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "dc7ca9d3cde3b902",
+            "file_hash": "460320fbbdd3ae6a",
             "include_path": "assist/gl/GLContext.h"
         },
         "src/assist/gl/camera/AbsoluteCamera.cpp": {
@@ -405,63 +408,33 @@
             "include_path": "assist/gl/visual/DrawTool.h"
         },
         "src/assist/gl/visual/OpenglFactory.cpp": {
-            "classes": {
-                "BlockGLDrawer": {
-                    "bases": [
-                        "gl::VisualModel<core::BlockNode>"
-                    ],
-                    "constructors": [
-                        {
-                            "base_calls": [],
-                            "initializers": [
-                                "gl::VisualModel<core::BlockNode>(p)"
-                            ]
-                        }
-                    ],
-                    "methods": [
-                        "BlockGLDrawer(core::BlockNode * p)",
-                        "Iterable<BaseVisualModel> getChilds() override"
-                    ],
-                    "namespace": "assist::gl"
-                },
-                "GroupGLDrawer": {
-                    "bases": [
-                        "gl::VisualModel<core::GroupNode>"
-                    ],
-                    "constructors": [
-                        {
-                            "base_calls": [],
-                            "initializers": [
-                                "gl::VisualModel<core::GroupNode>(p)"
-                            ]
-                        }
-                    ],
-                    "methods": [
-                        "GroupGLDrawer(core::GroupNode * p)",
-                        "Iterable<BaseVisualModel> getChilds() override"
-                    ],
-                    "namespace": "assist::gl"
-                }
-            },
-            "factories": {
-                "assist::gl::OpenglFactory": {
-                    "RegisterGL": [
-                        {
-                            "class": "GroupGLDrawer",
-                            "params": []
-                        },
-                        {
-                            "class": "BlockGLDrawer",
-                            "params": []
-                        }
-                    ]
-                }
-            },
-            "file_hash": "bdf4b8274220a025",
+            "file_hash": "a01ca09413e78ed9",
             "include_path": "assist/gl/visual/OpenglFactory.cpp"
         },
         "src/assist/gl/visual/OpenglFactory.h": {
             "classes": {
+                "EmptyVisualModel": {
+                    "bases": [
+                        "OwnerVisualModel"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_object(owner)"
+                            ]
+                        }
+                    ],
+                    "methods": [
+                        "EmptyVisualModel(core::InternalDataOwner * owner)",
+                        "core::InternalDataOwner * getOwner() override",
+                        "char * getName() const override",
+                        "std::string getGlClassName() const override",
+                        "bool isEmpty() const override",
+                        "std::string getClassName() const override"
+                    ],
+                    "namespace": "assist::gl"
+                },
                 "Factory": {
                     "bases": [
                         "assist::core::TreeFactory<\n        OpenglFactoryTag,    \n        BaseVisualModel*           \n    >"
@@ -499,7 +472,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "59efd4f689b33f42",
+            "file_hash": "12d7a71e374ed499",
             "include_path": "assist/gl/visual/OpenglFactory.h"
         },
         "src/assist/gl/visual/VisualFactory.cpp": {
@@ -724,13 +697,16 @@
                     "bases": [
                         "core::InternalDataOwner"
                     ],
+                    "members": {
+                        "selectionOutline": "bool"
+                    },
                     "methods": [
                         "T * get()"
                     ],
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "fa5302d0ac457a81",
+            "file_hash": "bd27ed42cc88bffd",
             "include_path": "assist/gl/visual/VisualFlags.h"
         },
         "src/assist/gl/visual/VisualModel.h": {
@@ -748,10 +724,15 @@
                         }
                     ],
                     "members": {
-                        "d_show": "Params<bool>"
+                        "d_show": "Params<bool>",
+                        "m_selected": "bool"
                     },
                     "methods": [
+                        "bool isSelected() const",
+                        "void setSelected(bool selected)",
                         "BaseVisualModel()",
+                        "bool hasChild()",
+                        "bool isEmpty() const",
                         "BaseVisualModel * getChild(const std::string & classname,const std::string & name)",
                         "void computeBBox(assist::gl::BoundingBox &)",
                         "void preDraw(VisualFlags * )",
@@ -759,10 +740,11 @@
                         "void drawTransparent(VisualFlags * )",
                         "void postDraw(VisualFlags * )",
                         "void init(VisualFlags * )",
+                        "void prepareSelection(VisualFlags * flags, bool parentSelected)",
                         "void do_computeBBox(BoundingBox & m_bbox)",
                         "void do_preDraw(VisualFlags * cam)",
-                        "void do_draw(VisualFlags * cam)",
-                        "void do_drawTransparent(VisualFlags * cam)",
+                        "void do_draw(VisualFlags * cam, bool parentSelected = false)",
+                        "void do_drawTransparent(VisualFlags * cam, bool parentSelected = false)",
                         "void do_postDraw(VisualFlags * cam)",
                         "void do_init(VisualFlags * cam)"
                     ],
@@ -788,7 +770,6 @@
                     ],
                     "methods": [
                         "VisualModel(OBJECT * obj)",
-                        "Iterable<BaseVisualModel> getChilds() override",
                         "OBJECT * getThis()",
                         "char * getName() const override",
                         "core::InternalDataOwner * getOwner() override",
@@ -798,7 +779,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "6662256f2513bf31",
+            "file_hash": "ee901b1dc6aba228",
             "include_path": "assist/gl/visual/VisualModel.h"
         }
     }

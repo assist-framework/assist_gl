@@ -25,8 +25,12 @@ public:
 };
 
 
+class BaseVisualModel;
+
 class VisualFlags : public core::InternalDataOwner {
 public:
+    bool selectionOutline = false;
+    std::vector<BaseVisualModel *> * pickModels = nullptr;
 
     template<class T>
     inline T * get() { return m_internal_data.get_or_create<T>(); }

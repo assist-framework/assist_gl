@@ -31,6 +31,30 @@ public:
 
     std::string getGlClassName() const { return "GLContext"; }
 
+    void visitModels(const std::function<void(BaseVisualModel *)> & visitor) {
+        std::function<void(BaseVisualModel *)> visit = [&](BaseVisualModel * model) {
+            visitor(model);
+            for (auto * child : model->getChilds()) visit(child);
+        };
+        for (auto * model : getChilds()) visit(model);
+    }
+
+    void select(BaseVisualModel * model, bool toggle = false) {
+        const bool selected = model && (!toggle || !model->isSelected());
+        visitModels([&](BaseVisualModel * item) {
+            if (!toggle) item->setSelected(false);
+            if (item == model) item->setSelected(selected);
+        });
+    }
+
+    BaseVisualModel * selectedModel() {
+        BaseVisualModel * selected = nullptr;
+        visitModels([&](BaseVisualModel * model) {
+            if (model->isSelected()) selected = model;
+        });
+        return selected;
+    }
+
     void draw(VisualFlags * flag) {
         if (!m_initialized) {
             for(auto gl : getChilds()) gl->do_init(flag);
