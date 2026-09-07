@@ -222,8 +222,8 @@ public:
                 : lightnum(e)
                 , use(false)
                 , draw(false) {
-                lightPosition[0] = -0.7f;
-                lightPosition[1] = 0.3f;
+                lightPosition[0] = 0.0f;
+                lightPosition[1] = 1.0f;
                 lightPosition[2] = 0.0f;
                 lightPosition[3] = 0.0f;
 
@@ -260,20 +260,33 @@ public:
         SceneLights()
             : m_lights{LighParams(GL_LIGHT0),LighParams(GL_LIGHT1),LighParams(GL_LIGHT2),LighParams(GL_LIGHT3),
                        LighParams(GL_LIGHT4),LighParams(GL_LIGHT5),LighParams(GL_LIGHT6),LighParams(GL_LIGHT7)} {
-            m_lights[0].use = true;
-            m_lights[0].lightPosition[0] = -0.7f;
-            m_lights[0].lightPosition[1] =  0.3f;
-            m_lights[0].lightPosition[2] =  1.0f;
-            m_lights[0].lightPosition[3] =  0.0f;
+
         }
 
         const LighParams & getLights(unsigned i) const { return m_lights[i]; }
 
         LighParams & getLights(unsigned i) { return m_lights[i]; }
 
-        void add_light() {
+        unsigned activeCount() const {
+            unsigned count = 0;
+            for (const auto & light : m_lights) if (light.use) ++count;
+            return count;
+        }
+
+        static Vec4f scenePosition(const BoundingBox & box) {
+            for (int i=0; i<3; ++i)
+                if (!std::isfinite(box[i]) || !std::isfinite(box[i+3]) || box[i]>box[i+3])
+                    return Vec4f(0,2,0,1);
+            const auto center = box.center();
+            const double radius = box.norm()>1e-9 ? box.norm()*0.5 : 1.0;
+            return Vec4f(center[0], center[1]+2*radius, center[2], 1);
+        }
+
+        void add_light(const BoundingBox & box = BoundingBox()) {
             for (unsigned i=0;i<8;i++) {
                 if (! m_lights[i].use) {
+                    m_lights[i] = LighParams(GL_LIGHT0+i);
+                    m_lights[i].lightPosition = scenePosition(box);
                     m_lights[i].use = true;
                     return;
                 }
@@ -285,7 +298,8 @@ public:
     };
 
 
-    // Params<bool> d_camera_light;
+    Params<bool> d_camera_light;
+    Params<float> d_camera_light_intensity;
 
     Params<Vec4f> d_lmodel_ambient;
     Params<float> d_lmodel_ambient_intensity;
@@ -298,7 +312,9 @@ public:
     Params<SceneLights> d_scene_lights;
 
     LightFlags()
-        : d_lmodel_ambient(_init(Vec4f(1.f, 1.f, 1.f, 1.f), "lmodel_ambient", "Global ambient light color"))
+        : d_camera_light(_init(true, "camera_light", "Front light that follows the camera"))
+        , d_camera_light_intensity(_init(0.85f, "camera_light_intensity", "Camera light brightness"))
+        , d_lmodel_ambient(_init(Vec4f(1.f, 1.f, 1.f, 1.f), "lmodel_ambient", "Global ambient light color"))
         , d_lmodel_ambient_intensity(_init(0.15f, "lmodel_ambient_intensity", "Global ambient light intensity"))
         , d_lmodel_twoside(_init(0.0f, "lmodel_twoside", "Whether to apply lighting to both sides of surfaces"))
         , d_lmodel_local(_init(0.0f, "lmodel_local", "Use local viewer model for specular reflection"))
@@ -331,23 +347,6 @@ public:
         globalAmbient[2] *= globalAmbientIntensity;
         glLightModelfv(GL_LIGHT_MODEL_AMBIENT, globalAmbient.data());
 
-        // if (d_camera_light.getValue()) {
-        //     glEnable(GL_LIGHT0);     // Activer une lumière (LIGHT0)
-
-        //     // Couleurs de la lumière 0
-        //     GLfloat lightAmbient[]  = { 0.2f, 0.2f, 0.2f, 1.0f };  // Ambiant local
-        //     GLfloat lightDiffuse[]  = { 0.8f, 0.8f, 0.8f, 1.0f };  // Lumière diffuse
-        //     GLfloat lightSpecular[] = { 0.0f, 0.0f, 0.0f, 1.0f };  // Pas de spéculaire
-        //     GLfloat lightPosition[] = { 0.0f, 0.0f, -1.0f, 0.0f };  // Directionnelle (z vers l'écran)
-
-        //     glLightfv(GL_LIGHT0, GL_AMBIENT,  lightAmbient);
-        //     glLightfv(GL_LIGHT0, GL_DIFFUSE,  lightDiffuse);
-        //     glLightfv(GL_LIGHT0, GL_SPECULAR, lightSpecular);
-        //     glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
-        // } else {
-        //     glDisable(GL_LIGHT0);     // Activer une lumière (LIGHT0)
-        // }
-
         for (unsigned i=0;i<N_LIGHT;i++) {
             auto light = d_scene_lights.getValue().getLights(i).lightnum;
 
@@ -379,12 +378,48 @@ public:
             glLightfv(light, GL_AMBIENT, ambient.data());
             glLightfv(light, GL_DIFFUSE, diffuse);
             glLightfv(light, GL_SPECULAR, specular);
-            glLightf( light, GL_LINEAR_ATTENUATION, attenuation);
+            glLightf(light, GL_CONSTANT_ATTENUATION, 1.0f);
+            glLightf(light, GL_LINEAR_ATTENUATION, attenuation);
+            glLightf(light, GL_QUADRATIC_ATTENUATION, 0.0f);
+            glLightf(light, GL_SPOT_CUTOFF, 180.0f);
+        }
+        // Use an unused hardware light without overwriting any scene light.
+        if (d_camera_light.getValue()) {
+            for (unsigned i=0; i<N_LIGHT; ++i) {
+                if (d_scene_lights.getValue().getLights(i).use) continue;
+                const GLenum light = GL_LIGHT0+i;
+                const float intensity = std::max(0.0f, d_camera_light_intensity.getValue());
+                const GLfloat direction[] = {0,0,1,0}; // Source on the viewer side; rays travel toward -Z.
+                const GLfloat ambient[] = {0,0,0,1};
+                const GLfloat diffuse[] = {intensity,intensity,intensity,1};
+                const GLfloat specular[] = {0.25f*intensity,0.25f*intensity,0.25f*intensity,1};
+                GLint mode;
+                glGetIntegerv(GL_MATRIX_MODE, &mode);
+                glMatrixMode(GL_MODELVIEW);
+                glPushMatrix();
+                glLoadIdentity();
+                glLightfv(light, GL_POSITION, direction);
+                glPopMatrix();
+                glMatrixMode(mode);
+                glLightfv(light, GL_AMBIENT, ambient);
+                glLightfv(light, GL_DIFFUSE, diffuse);
+                glLightfv(light, GL_SPECULAR, specular);
+                glLightf(light, GL_SPOT_CUTOFF, 180.0f);
+                glLightf(light, GL_CONSTANT_ATTENUATION, 1.0f);
+                glLightf(light, GL_LINEAR_ATTENUATION, 0.0f);
+                glLightf(light, GL_QUADRATIC_ATTENUATION, 0.0f);
+                glEnable(light);
+                break;
+            }
         }
     }
 
-    void postDraw() {
+    void postDraw(const BoundingBox & box = BoundingBox()) {
+        glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LINE_BIT | GL_POINT_BIT);
         glDisable(GL_LIGHTING);
+        glDisable(GL_TEXTURE_2D);
+        const auto position = SceneLights::scenePosition(box);
+        const float scale = std::isfinite(box.norm()) && box.norm()>1e-9 ? float(box.norm()*0.08) : 0.15f;
 
         for (unsigned i = 0; i < N_LIGHT; ++i) {
             const auto &light =
@@ -396,13 +431,21 @@ public:
             const auto &p = light.lightPosition;
             const bool directional = std::abs(p[3]) < 0.5f;
 
-            glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
+            glColor4f(1.0f, 0.85f, 0.25f, 1.0f);
 
             if (!directional) {
                 // Positional light: draw its world-space position.
                 glPointSize(10.0f);
                 glBegin(GL_POINTS);
                 glVertex3f(p[0], p[1], p[2]);
+                glEnd();
+                glLineWidth(2.0f);
+                glBegin(GL_LINES);
+                for (int axis=0; axis<3; ++axis) {
+                    Vec3f a(p[0],p[1],p[2]), b=a;
+                    a[axis]-=scale; b[axis]+=scale;
+                    glVertex3fv(a.data()); glVertex3fv(b.data());
+                }
                 glEnd();
                 continue;
             }
@@ -420,29 +463,22 @@ public:
             y /= n;
             z /= n;
 
-            /*
-             * OpenGL directional light convention:
-             * (x,y,z,0) points toward the light source.
-             * Illumination therefore propagates in the opposite direction.
-             *
-             * Draw a unit-size debug segment centered on the origin.
-             * This keeps postDraw() compatible with the current caller
-             * (no BoundingBox argument required).
-             */
-            const float s = 1.0f;
-
-            glLineWidth(3.0f);
+            // Arrow follows the propagation direction, anchored above the scene.
+            Vec3f start(position[0],position[1],position[2]);
+            Vec3f direction(-x,-y,-z);
+            Vec3f end = start + direction*(4*scale);
+            Vec3f side = std::abs(x)<0.8f ? Vec3f(0,-z,y) : Vec3f(-y,x,0);
+            side /= side.norm();
+            glLineWidth(2.0f);
             glBegin(GL_LINES);
-            glVertex3f(-x * s, -y * s, -z * s);
-            glVertex3f( x * s,  y * s,  z * s);
-            glEnd();
-
-            // Mark the "light-source side" of the direction.
-            glPointSize(8.0f);
-            glBegin(GL_POINTS);
-            glVertex3f(x * s, y * s, z * s);
+            glVertex3fv(start.data()); glVertex3fv(end.data());
+            auto left=end-direction*scale+side*(0.5f*scale);
+            auto right=end-direction*scale-side*(0.5f*scale);
+            glVertex3fv(end.data()); glVertex3fv(left.data());
+            glVertex3fv(end.data()); glVertex3fv(right.data());
             glEnd();
         }
+        glPopAttrib();
     }
 };
 

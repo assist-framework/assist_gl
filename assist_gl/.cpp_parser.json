@@ -650,6 +650,8 @@
                         {
                             "base_calls": [],
                             "initializers": [
+                                "d_camera_light(_init(true, \"camera_light\", \"Front light that follows the camera\"))",
+                                "d_camera_light_intensity(_init(0.85f, \"camera_light_intensity\", \"Camera light brightness\"))",
                                 "d_lmodel_ambient(_init(Vec4f(1.f, 1.f, 1.f, 1.f), \"lmodel_ambient\", \"Global ambient light color\"))",
                                 "d_lmodel_ambient_intensity(_init(0.15f, \"lmodel_ambient_intensity\", \"Global ambient light intensity\"))",
                                 "d_lmodel_twoside(_init(0.0f, \"lmodel_twoside\", \"Whether to apply lighting to both sides of surfaces\"))",
@@ -666,6 +668,8 @@
                         "attenuation": "float",
                         "d_GL_LIGHT_MODEL_LOCAL_VIEWER": "Params<bool>",
                         "d_GL_LIGHT_MODEL_TWO_SIDE": "Params<bool>",
+                        "d_camera_light": "Params<bool>",
+                        "d_camera_light_intensity": "Params<float>",
                         "d_lmodel_ambient": "Params<Vec4f>",
                         "d_lmodel_ambient_intensity": "Params<float>",
                         "d_lmodel_local": "Params<float>",
@@ -683,11 +687,13 @@
                         "SceneLights()",
                         "LighParams & getLights(unsigned i) const",
                         "LighParams & getLights(unsigned i)",
-                        "void add_light()",
+                        "unsigned activeCount() const",
+                        "Vec4f scenePosition(const BoundingBox & box)",
+                        "void add_light(const BoundingBox & box = BoundingBox())",
                         "LightFlags()",
                         "char * getName() override",
                         "void preDraw()",
-                        "void postDraw()"
+                        "void postDraw(const BoundingBox & box = BoundingBox())"
                     ],
                     "namespace": "assist::gl"
                 },
@@ -717,7 +723,9 @@
                         "SceneLights()",
                         "LighParams & getLights(unsigned i) const",
                         "LighParams & getLights(unsigned i)",
-                        "void add_light()"
+                        "unsigned activeCount() const",
+                        "Vec4f scenePosition(const BoundingBox & box)",
+                        "void add_light(const BoundingBox & box = BoundingBox())"
                     ],
                     "namespace": "assist::gl"
                 },
@@ -734,7 +742,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "543c440f9ebbce0b",
+            "file_hash": "e4b1c12cab15f009",
             "include_path": "assist/gl/visual/VisualFlags.h"
         },
         "src/assist/gl/visual/VisualModel.h": {
