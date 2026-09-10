@@ -40,7 +40,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "460320fbbdd3ae6a",
+            "file_hash": "9b7a8c3ffc44f1f1",
             "include_path": "assist/gl/GLContext.h"
         },
         "src/assist/gl/camera/AbsoluteCamera.cpp": {

@@ -26,7 +26,7 @@ public:
     {}
 
     static GLContext * getGlContext() {
-        return core::Context::getRootContext()->internalData().get_or_create<GLContext>();
+        return core::RootContext::getRootContext()->internalData().get_or_create<GLContext>();
     }
 
     std::string getGlClassName() const { return "GLContext"; }
@@ -93,7 +93,7 @@ public:
     }
 
     Iterable<BaseVisualModel> getChilds() {
-        return core::makeFilterIterable<BaseVisualModel>(core::Context::getRootContext()->getNodes(),[](auto n) {
+        return core::makeFilterIterable<BaseVisualModel>(core::RootContext::getRootContext()->getNodes(),[](auto n) {
             return to_gl(n);
         });
     }
