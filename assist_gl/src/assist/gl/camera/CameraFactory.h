@@ -26,7 +26,7 @@ public:
 		Creator()
 		{}
 
-        virtual BaseCamera::SPtr create() override {
+        BaseCamera::SPtr create() override {
             auto res = new CAMERA();
             res->initName();
             return BaseCamera::SPtr(res);

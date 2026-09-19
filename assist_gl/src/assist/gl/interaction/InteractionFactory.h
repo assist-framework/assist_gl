@@ -21,7 +21,7 @@ public:
 	public:
         Creator() {}
 
-        virtual BaseInteraction::SPtr create() override {
+        BaseInteraction::SPtr create() override {
             BaseInteraction::SPtr res(new INTERACTION());
             return res;
         }

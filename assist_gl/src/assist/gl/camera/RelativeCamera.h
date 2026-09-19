@@ -30,7 +30,7 @@ public:
         RelativeCamera::resetCamera();
     }
 
-    virtual ~RelativeCamera() = default;
+    ~RelativeCamera() override = default;
 
     const char * getName() const override
     {

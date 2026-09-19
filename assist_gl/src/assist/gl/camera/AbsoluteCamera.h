@@ -39,7 +39,7 @@ public:
         AbsoluteCamera::resetCamera();
     }
 
-    virtual ~AbsoluteCamera() = default;
+    ~AbsoluteCamera() override = default;
 
     const char * getName() const override
     {

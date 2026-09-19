@@ -92,7 +92,7 @@
                     },
                     "methods": [
                         "AbsoluteCamera()",
-                        "~AbsoluteCamera()",
+                        "~AbsoluteCamera() override",
                         "char * getName() const override",
                         "std::string getClassName() const override",
                         "std::string getGlClassName() const override",
@@ -117,7 +117,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "28e5eef9c3184388",
+            "file_hash": "bcc0205b4893b4d6",
             "include_path": "assist/gl/camera/AbsoluteCamera.h"
         },
         "src/assist/gl/camera/BaseCamera.cpp": {
@@ -153,7 +153,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "7b6cf2bfc9aa47c7",
+            "file_hash": "e7ee2fa78320ca52",
             "include_path": "assist/gl/camera/BaseCamera.h"
         },
         "src/assist/gl/camera/CameraFactory.cpp": {
@@ -207,7 +207,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "db0da44ffa453ddb",
+            "file_hash": "9c9182a412e26e41",
             "include_path": "assist/gl/camera/CameraFactory.h"
         },
         "src/assist/gl/camera/RelativeCamera.cpp": {
@@ -258,7 +258,7 @@
                     },
                     "methods": [
                         "RelativeCamera()",
-                        "~RelativeCamera()",
+                        "~RelativeCamera() override",
                         "char * getName() const override",
                         "std::string getGlClassName() const override",
                         "std::string getClassName() const override",
@@ -285,7 +285,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "78bf611f578e2280",
+            "file_hash": "5f9723fd42375b03",
             "include_path": "assist/gl/camera/RelativeCamera.h"
         },
         "src/assist/gl/initPlugin.cpp": {
@@ -368,7 +368,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "f79d53e39401e1c9",
+            "file_hash": "50bcf024546927be",
             "include_path": "assist/gl/interaction/InteractionFactory.h"
         },
         "src/assist/gl/type/BoundingBox.h": {
