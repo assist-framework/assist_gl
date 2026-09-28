@@ -35,9 +35,7 @@ public:
                            "Distance from the origin"))
         , d_orientation(_init("orientation",
                               "Orientation of the camera"))
-    {
-        AbsoluteCamera::resetCamera();
-    }
+    {}
 
     ~AbsoluteCamera() override = default;
 
@@ -54,6 +52,12 @@ public:
     std::string getGlClassName() const override
     {
         return "AbsoluteCamera";
+    }
+
+    void init(VisualFlags * /*cam*/) override {
+        if (d_origin.getNbModification() == 0 || d_orientation.getNbModification() == 0 || d_distance.getNbModification() == 0) {
+            resetCamera(); // reset only if not saved
+        }
     }
 
     void renderCamera(unsigned w, unsigned h) override
@@ -223,8 +227,7 @@ public:
 
     void resetCamera() override
     {
-        const auto &bbox =
-            GLContext::getGlContext()->getBBox();
+        const auto &bbox = GLContext::getGlContext()->getBBox();
 
         const auto *bmin = bbox.minBBoxPtr();
         const auto *bmax = bbox.maxBBoxPtr();

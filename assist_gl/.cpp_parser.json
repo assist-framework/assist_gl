@@ -96,6 +96,7 @@
                         "char * getName() const override",
                         "std::string getClassName() const override",
                         "std::string getGlClassName() const override",
+                        "void init(VisualFlags * ) override",
                         "void renderCamera(unsigned w, unsigned h) override",
                         "void fitBoundingBox(const BoundingBox &bbox) override",
                         "void mouseLeftPressed(int x, int y) override",
@@ -117,7 +118,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "bcc0205b4893b4d6",
+            "file_hash": "24813bc7bef8acae",
             "include_path": "assist/gl/camera/AbsoluteCamera.h"
         },
         "src/assist/gl/camera/BaseCamera.cpp": {
