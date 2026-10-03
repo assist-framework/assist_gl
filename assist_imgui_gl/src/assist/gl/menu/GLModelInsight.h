@@ -53,8 +53,6 @@ private:
     void drawVisualModelTab();
     void drawDataList(core::ParamsContainer * container, core::BaseData * self_data = nullptr);
     static void drawData(core::BaseData * data);
-    static bool isSaved(const core::BaseData * data);
-    static void toggleSaved(core::BaseData * data);
 
 private:
     float m_height;

@@ -56,20 +56,6 @@ ImVec4 toImGuiColor(const Vec4f & c)
     return ImVec4(c[0], c[1], c[2], c[3]);
 }
 
-ImVec4 dataSavedColor()
-{
-    if (auto * style = dataStyle())
-        return toImGuiColor(style->d_saved_color.getValue());
-    return ImVec4(0.20f, 0.78f, 0.32f, 1.0f);
-}
-
-ImVec4 dataNotSavedColor()
-{
-    if (auto * style = dataStyle())
-        return toImGuiColor(style->d_not_saved_color.getValue());
-    return ImVec4(0.85f, 0.20f, 0.20f, 1.0f);
-}
-
 ImVec4 dataHoverColor()
 {
     if (auto * style = dataStyle())
@@ -89,19 +75,15 @@ static inline void drawParam(NODE * /*node*/, DATA * params)
                       ImGuiChildFlags_Borders |
                       ImGuiChildFlags_FrameStyle);
 
-    const bool saved = !params->hasFlag(core::BaseData::NO_SAVE);
+    auto * click = core::RootContext::getRootContext()->internalData().get<visual::ImguiClickParamUtils>();
 
     if (ImGui::TreeNodeEx("", 0)) {
         ImGui::SameLine();
-        const ImVec4 color = ImGui::GetStyleColorVec4(saved ? ImGuiCol_Text : ImGuiCol_TextDisabled);
+        const ImVec4 color = click ? click->getColor(params) : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
         ImGui::TextColored(color, "%s", params->getName());
-        if (ImGui::IsItemClicked()) {
-            if (saved) params->addFlag(core::BaseData::NO_SAVE);
-            else params->delFlag(core::BaseData::NO_SAVE);
-        }
+        if (ImGui::IsItemClicked() && click) click->change_mode(params);
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) {
-            ImGui::SetTooltip(saved ? "Saved in scene - click to disable saving"
-                                    : "Not saved in scene - click to enable saving");
+            ImGui::SetTooltip("Click to change save mode");
         }
 
         auto widget = visual::get_widget(params);
@@ -110,15 +92,11 @@ static inline void drawParam(NODE * /*node*/, DATA * params)
         ImGui::TreePop();
     } else {
         ImGui::SameLine();
-        const ImVec4 color = ImGui::GetStyleColorVec4(saved ? ImGuiCol_Text : ImGuiCol_TextDisabled);
+        const ImVec4 color = click ? click->getColor(params) : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
         ImGui::TextColored(color, "%s", params->getName());
-        if (ImGui::IsItemClicked()) {
-            if (saved) params->addFlag(core::BaseData::NO_SAVE);
-            else params->delFlag(core::BaseData::NO_SAVE);
-        }
+        if (ImGui::IsItemClicked() && click) click->change_mode(params);
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) {
-            ImGui::SetTooltip(saved ? "Saved in scene - click to disable saving"
-                                    : "Not saved in scene - click to enable saving");
+            ImGui::SetTooltip("Click to change save mode");
         }
     }
 
@@ -588,14 +566,10 @@ void GLModelInsight::drawData(core::BaseData * data)
                       + std::max(0.0f, (ImGui::GetContentRegionAvail().x - hit_size) * 0.5f);
         ImGui::SetCursorPosX(x);
 
-        bool saved = isSaved(data);
-        if (ImGui::InvisibleButton("##save_status", ImVec2(hit_size, hit_size))) {
-            toggleSaved(data);
-            saved = !saved;
-        }
-
-        const ImVec4 dot_color =
-            saved ? dataSavedColor() : dataNotSavedColor();
+        auto * click = core::RootContext::getRootContext()->internalData().get<visual::ImguiClickParamUtils>();
+        if (ImGui::InvisibleButton("##save_status", ImVec2(hit_size, hit_size)) && click)
+            click->change_mode(data);
+        const ImVec4 dot_color = click ? click->getColor(data) : ImVec4(0.5f,0.5f,0.5f,1.f);
 
         const ImVec2 min = ImGui::GetItemRectMin();
         const ImVec2 max = ImGui::GetItemRectMax();
@@ -606,11 +580,13 @@ void GLModelInsight::drawData(core::BaseData * data)
             ImGui::ColorConvertFloat4ToU32(dot_color),
             16);
 
+        if (ImGui::IsItemHovered())
+            ImGui::GetWindowDrawList()->AddCircle(center, diameter * 0.5f + 2.0f,
+                ImGui::ColorConvertFloat4ToU32(dataHoverColor()), 16, 2.0f);
+
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) {
             ImGui::BeginTooltip();
-            ImGui::TextUnformatted(saved
-                ? "Saved in scene - click to set NO_SAVE"
-                : "NO_SAVE - click to save this Data");
+            ImGui::TextUnformatted("Click to change save mode");
             ImGui::EndTooltip();
         }
 
@@ -641,21 +617,6 @@ void GLModelInsight::drawData(core::BaseData * data)
     }
 
     ImGui::PopID();
-}
-
-bool GLModelInsight::isSaved(const core::BaseData * data)
-{
-    return data && !data->hasFlag(core::BaseData::NO_SAVE);
-}
-
-void GLModelInsight::toggleSaved(core::BaseData * data)
-{
-    if (!data) return;
-
-    if (data->hasFlag(core::BaseData::NO_SAVE))
-        data->delFlag(core::BaseData::NO_SAVE);
-    else
-        data->addFlag(core::BaseData::NO_SAVE);
 }
 
 } // namespace assist::gl
