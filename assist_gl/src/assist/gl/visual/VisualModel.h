@@ -290,6 +290,8 @@ public:
         : m_object(obj)
     {}
 
+    inline const OBJECT *getThis() const { return m_object; }
+
     inline OBJECT *getThis() { return m_object; }
 
     const char *getName() const override

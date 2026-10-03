@@ -1,3 +1,5 @@
 add_assist_plugin(assist_gl)
 add_assist_plugin(assist_ast_gl)
+add_assist_plugin(assist_imgui_gl)
+add_assist_plugin(assist_ast_imgui_gl)
 

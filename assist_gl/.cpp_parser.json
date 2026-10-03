@@ -809,6 +809,7 @@
                     ],
                     "methods": [
                         "VisualModel(OBJECT *obj)",
+                        "OBJECT *getThis() const",
                         "OBJECT *getThis()",
                         "char *getName() const override",
                         "core::InternalDataOwner *getOwner() override",
@@ -818,7 +819,7 @@
                     "namespace": "assist::gl"
                 }
             },
-            "file_hash": "21ec41f46a896cf1",
+            "file_hash": "79149550b2993335",
             "include_path": "assist/gl/visual/VisualModel.h"
         }
     }
