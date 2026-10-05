@@ -3,8 +3,6 @@
 #include <assist/gl/GLContext.h>
 #include <assist/gl/visual/OpenglFactory.h>
 #include <assist/visual/window/MainWindow.h>
-#include <assist/core/model/InternalData.h>
-#include <assist/core/type/Vec.h>
 
 #include <algorithm>
 #include <cmath>
@@ -15,52 +13,11 @@ namespace assist::gl {
 
 int GLModelInsightInt = GLMenu::addMenu<GLModelInsight>(0);
 
-// Visual state for the Data save toggle.  Keeping the colours in an ASSIST
-// InternalData makes them part of the usual internal-data/AST persistence
-// mechanism instead of baking UI colours into this menu.  Keep the type in the
-// named assist::gl namespace so its serialized class name stays stable.
-class GLModelInsightDataStyle : public core::InternalData {
-public:
-    Params<Vec4f> d_saved_color;
-    Params<Vec4f> d_not_saved_color;
-    Params<Vec4f> d_hover_color;
-
-    GLModelInsightDataStyle()
-        : d_saved_color(_init(Vec4f(0.20f, 0.78f, 0.32f, 1.0f),
-                              "savedDataColor",
-                              "Color of the Data save-status dot when the Data is saved."))
-        , d_not_saved_color(_init(Vec4f(0.85f, 0.20f, 0.20f, 1.0f),
-                                  "notSavedDataColor",
-                                  "Color of the Data save-status dot when NO_SAVE is set."))
-        , d_hover_color(_init(Vec4f(1.0f, 0.55f, 0.10f, 1.0f),
-                              "hoverDataColor",
-                              "Color of the Data save-status dot while it is hovered or pressed."))
-    {}
-};
-
 namespace {
 
 inline const char * safeName(const char * name, const char * fallback = "<unnamed>")
 {
     return name && *name ? name : fallback;
-}
-
-GLModelInsightDataStyle * dataStyle()
-{
-    auto * root = core::RootContext::getRootContext();
-    return root ? root->internalData().get_or_create<GLModelInsightDataStyle>() : nullptr;
-}
-
-ImVec4 toImGuiColor(const Vec4f & c)
-{
-    return ImVec4(c[0], c[1], c[2], c[3]);
-}
-
-ImVec4 dataHoverColor()
-{
-    if (auto * style = dataStyle())
-        return toImGuiColor(style->d_hover_color.getValue());
-    return ImVec4(1.0f, 0.55f, 0.10f, 1.0f);
 }
 
 template<class NODE, class DATA>
@@ -75,29 +32,14 @@ static inline void drawParam(NODE * /*node*/, DATA * params)
                       ImGuiChildFlags_Borders |
                       ImGuiChildFlags_FrameStyle);
 
-    auto * click = core::RootContext::getRootContext()->internalData().get<visual::ImguiClickParamUtils>();
+    const bool opened = ImGui::TreeNodeEx("", 0);
+    ImGui::SameLine();
+    visual::save_status_controller(params, params->getName());
 
-    if (ImGui::TreeNodeEx("", 0)) {
-        ImGui::SameLine();
-        const ImVec4 color = click ? click->getColor(params) : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
-        ImGui::TextColored(color, "%s", params->getName());
-        if (ImGui::IsItemClicked() && click) click->change_mode(params);
-        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) {
-            ImGui::SetTooltip("Click to change save mode");
-        }
-
+    if (opened) {
         auto widget = visual::get_widget(params);
         if (widget) widget->draw();
-
         ImGui::TreePop();
-    } else {
-        ImGui::SameLine();
-        const ImVec4 color = click ? click->getColor(params) : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
-        ImGui::TextColored(color, "%s", params->getName());
-        if (ImGui::IsItemClicked() && click) click->change_mode(params);
-        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) {
-            ImGui::SetTooltip("Click to change save mode");
-        }
     }
 
     ImGui::EndChild();
@@ -503,9 +445,9 @@ void GLModelInsight::drawDataList(core::ParamsContainer * container,
         return;
     }
 
-    // One full-width row per Data.  The arrow is the *only* control that opens
-    // the value editor; clicking the coloured name only toggles persistence.
-    // This keeps every specialized widget completely lazy/collapsed by default.
+    // One full-width row per Data. The arrow is the only control that opens the
+    // value editor; persistence is controlled by the shared status ring at the
+    // far right. Specialized widgets stay completely lazy/collapsed by default.
     if (self_data)
         drawData(self_data);
 
@@ -524,9 +466,9 @@ void GLModelInsight::drawData(core::BaseData * data)
     ImGui::PushID(data);
 
     // Keep the visual presentation deliberately close to a normal ImGui tree:
-    // white Data name on the left, one tiny status dot on the far right.  The
-    // tree is collapsed by default, and the widget is not even requested until
-    // the user explicitly opens this Data.
+    // white Data name on the left, the canonical hollow save-status ring on the
+    // far right. The tree is collapsed by default, and the widget is not even
+    // requested until the user explicitly opens this Data.
     const float status_width = ImGui::GetFrameHeight();
     bool opened = false;
 
@@ -559,36 +501,7 @@ void GLModelInsight::drawData(core::BaseData * data)
         ImGui::PopStyleColor();
 
         ImGui::TableSetColumnIndex(1);
-
-        const float diameter = std::max(8.0f, ImGui::GetFontSize() * 0.58f);
-        const float hit_size = std::max(diameter + 6.0f, ImGui::GetTextLineHeight());
-        const float x = ImGui::GetCursorPosX()
-                      + std::max(0.0f, (ImGui::GetContentRegionAvail().x - hit_size) * 0.5f);
-        ImGui::SetCursorPosX(x);
-
-        auto * click = core::RootContext::getRootContext()->internalData().get<visual::ImguiClickParamUtils>();
-        if (ImGui::InvisibleButton("##save_status", ImVec2(hit_size, hit_size)) && click)
-            click->change_mode(data);
-        const ImVec4 dot_color = click ? click->getColor(data) : ImVec4(0.5f,0.5f,0.5f,1.f);
-
-        const ImVec2 min = ImGui::GetItemRectMin();
-        const ImVec2 max = ImGui::GetItemRectMax();
-        const ImVec2 center((min.x + max.x) * 0.5f, (min.y + max.y) * 0.5f);
-        ImGui::GetWindowDrawList()->AddCircleFilled(
-            center,
-            diameter * 0.5f,
-            ImGui::ColorConvertFloat4ToU32(dot_color),
-            16);
-
-        if (ImGui::IsItemHovered())
-            ImGui::GetWindowDrawList()->AddCircle(center, diameter * 0.5f + 2.0f,
-                ImGui::ColorConvertFloat4ToU32(dataHoverColor()), 16, 2.0f);
-
-        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) {
-            ImGui::BeginTooltip();
-            ImGui::TextUnformatted("Click to change save mode");
-            ImGui::EndTooltip();
-        }
+        visual::draw_save_status_indicator(data);
 
         ImGui::EndTable();
     }

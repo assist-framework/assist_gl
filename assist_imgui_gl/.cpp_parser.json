@@ -220,33 +220,7 @@
             "include_path": "assist/gl/menu/GLInteractionMenu.h"
         },
         "src/assist/gl/menu/GLModelInsight.cpp": {
-            "classes": {
-                "GLModelInsightDataStyle": {
-                    "bases": [
-                        "core::InternalData"
-                    ],
-                    "constructors": [
-                        {
-                            "base_calls": [],
-                            "initializers": [
-                                "d_saved_color(_init(Vec4f(0.20f, 0.78f, 0.32f, 1.0f),\n                              \"savedDataColor\",\n                              \"Color of the Data save-status dot when the Data is saved.\"))",
-                                "d_not_saved_color(_init(Vec4f(0.85f, 0.20f, 0.20f, 1.0f),\n                                  \"notSavedDataColor\",\n                                  \"Color of the Data save-status dot when NO_SAVE is set.\"))",
-                                "d_hover_color(_init(Vec4f(1.0f, 0.55f, 0.10f, 1.0f),\n                              \"hoverDataColor\",\n                              \"Color of the Data save-status dot while it is hovered or pressed.\"))"
-                            ]
-                        }
-                    ],
-                    "members": {
-                        "d_hover_color": "Params<Vec4f>",
-                        "d_not_saved_color": "Params<Vec4f>",
-                        "d_saved_color": "Params<Vec4f>"
-                    },
-                    "methods": [
-                        "GLModelInsightDataStyle()"
-                    ],
-                    "namespace": "assist::gl"
-                }
-            },
-            "file_hash": "31a24da99004dbdd",
+            "file_hash": "99bf1b29b8a651f7",
             "include_path": "assist/gl/menu/GLModelInsight.cpp"
         },
         "src/assist/gl/menu/GLModelInsight.h": {
