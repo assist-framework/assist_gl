@@ -26,4 +26,16 @@ include_directories(${GLEW_INCLUDE_DIRS})
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} assist_core OpenGL::GL OpenGL::GLU GLEW::GLEW)
 
-assist_create_plugin(${PROJECT_NAME})
+assist_create_plugin(${PROJECT_NAME}
+    description [[OpenGL rendering backend for Assist visualization]]
+    persistence [[view]]
+    gui [[OpenGlViewer|OpenGL Viewer]]
+    icon [[
+rect-filled 48 72 464 440 darkgray
+rect 48 72 464 440 10 lightgray
+text 256 244 250 lightblue GL
+line 120 374 392 374 8 gray
+circle-filled 120 374 14 red
+circle-filled 256 374 14 green
+circle-filled 392 374 14 blue
+]])
