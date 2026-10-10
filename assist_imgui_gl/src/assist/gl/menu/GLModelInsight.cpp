@@ -3,15 +3,98 @@
 #include <assist/gl/GLContext.h>
 #include <assist/gl/visual/OpenglFactory.h>
 #include <assist/visual/window/MainWindow.h>
+#include <assist/visual/inspector/InspectorTabs.h>
+#include <assist/visual/inspector/DataInspector.h>
+#include <assist/visual/navigation/NavigationRow.h>
 
 #include <algorithm>
+#include <memory>
 #include <cmath>
 #include <cstring>
 #include <string>
 
 namespace assist::gl {
 
+// The ImGui-side adapter depends on both assist_gl and assist_imgui. The
+// renderer-side BaseVisualModel retains its existing getChilds() API without
+// acquiring an ImGui dependency or a SOFA-specific hierarchy provider.
+class GLHierarchyAdapter final : public visual::ImGuiHierarchyNode {
+public:
+    explicit GLHierarchyAdapter(BaseVisualModel* visual) : m_visual(visual) {}
+
+    BaseVisualModel* visualModel() const { return m_visual; }
+    core::InternalDataOwner* owner() const {
+        auto* owned = dynamic_cast<OwnerVisualModel*>(m_visual);
+        return owned ? owned->getOwner() : nullptr;
+    }
+    core::BaseNode* model() const {
+        return dynamic_cast<core::BaseNode*>(owner());
+    }
+
+    const void* hierarchyId() const override {
+        if (auto* o = owner()) return o;
+        return m_visual;
+    }
+    std::string hierarchyName() const override {
+        if (auto* o = dynamic_cast<core::BaseNode*>(owner())) return o->getName();
+        const char* name = m_visual ? m_visual->getName() : nullptr;
+        return name ? name : "";
+    }
+    std::string hierarchyType() const override {
+        return m_visual ? m_visual->getClassName() : "";
+    }
+    std::vector<visual::ImGuiHierarchyNode*> hierarchyChildren() const override {
+        m_children.clear();
+        std::vector<visual::ImGuiHierarchyNode*> children;
+        if (!m_visual) return children;
+        for (auto* child : m_visual->getChilds()) {
+            if (!child || child->getClassName() == "RequiredPlugin") continue;
+            m_children.emplace_back(new GLHierarchyAdapter(child));
+            children.push_back(m_children.back().get());
+        }
+        return children;
+    }
+    bool hierarchyVisible() const override {
+        return m_visual && m_visual->d_show.getValue();
+    }
+    void setHierarchyVisible(bool visible) override {
+        if (m_visual) m_visual->d_show.setValue(visible);
+    }
+    bool hierarchyIsBlock() const override {
+        if (dynamic_cast<core::ContainerContext*>(model())) return true;
+        return m_visual && m_visual->hasChild();
+    }
+
+private:
+    BaseVisualModel* m_visual = nullptr;
+    // Temporary wrappers: each parent owns its own child adapters for one
+    // recursion. Persistent identity is the underlying model/visual owner.
+    mutable std::vector<std::unique_ptr<GLHierarchyAdapter>> m_children;
+};
+
 int GLModelInsightInt = GLMenu::addMenu<GLModelInsight>(0);
+
+namespace {
+
+bool hasVisualTab(const visual::InspectorContext& context) {
+    const auto* visual_model = static_cast<const BaseVisualModel*>(context.view_object);
+    return visual_model && !visual_model->isEmpty();
+}
+
+void drawVisualTab(const visual::InspectorContext& context) {
+    auto* visual_model = static_cast<BaseVisualModel*>(context.view_object);
+    if (!visual_model) return;
+    ImGui::TextUnformatted(visual_model->getName());
+    ImGui::SameLine();
+    ImGui::TextDisabled("%s", visual_model->getGlClassName().c_str());
+    ImGui::Separator();
+    visual::draw_inspector_params(visual_model);
+}
+
+int visual_inspector_registration = visual::register_inspector_tab(
+    "opengl", "Visual Model", &hasVisualTab, &drawVisualTab);
+
+} // namespace
 
 namespace {
 
@@ -132,28 +215,9 @@ bool GLModelInsight::isRealVisualModel(BaseVisualModel * model)
     return model && !model->isEmpty();
 }
 
-bool GLModelInsight::matchesFilter(core::BaseNode * node, const std::string & filter)
+bool GLModelInsight::isDisplayable(const visual::ImGuiHierarchyNode& entry, const std::string& filter)
 {
-    if (!node) return false;
-    if (filter.empty()) return true;
-
-    const std::string name = visual::to_lower(safeName(node->getName(), ""));
-    const std::string class_name = visual::to_lower(node->getClassName());
-    return name.find(filter) != std::string::npos ||
-           class_name.find(filter) != std::string::npos;
-}
-
-bool GLModelInsight::isDisplayable(core::BaseNode * node, const std::string & filter)
-{
-    if (!node) return false;
-    if (matchesFilter(node, filter)) return true;
-
-    if (auto * context = dynamic_cast<core::ContainerContext *>(node)) {
-        for (auto * child : context->getNodes()) {
-            if (isDisplayable(child, filter)) return true;
-        }
-    }
-    return false;
+    return visual::hierarchy_matches(entry, filter);
 }
 
 void GLModelInsight::draw_menu()
@@ -163,7 +227,7 @@ void GLModelInsight::draw_menu()
     if (m_height == 0.0f)
         m_height = std::max(200.0f, ImGui::GetContentRegionAvail().y - m_bottom_height - 5.0f);
 
-    const bool has_selection = m_selected_model || m_selected_visual;
+    const bool has_selection = m_selected_model || m_selected_visual || m_selected_external_identity;
 
     if (!has_selection) {
         ImGui::BeginChild("GLModelInsight", ImGui::GetContentRegionAvail(), true);
@@ -221,7 +285,10 @@ void GLModelInsight::syncSelectionFromOpenGL()
     m_last_gl_selection = selected;
 
     if (selected) {
+        m_selected_external_identity = nullptr;
+        m_selected_external = {};
         m_selected_visual = selected;
+        m_selected_model = nullptr;
         if (auto * owner = dynamic_cast<OwnerVisualModel *>(selected)) {
             if (auto * node = dynamic_cast<core::BaseNode *>(owner->getOwner()))
                 m_selected_model = node;
@@ -248,6 +315,8 @@ void GLModelInsight::selectObject(core::BaseNode * node, BaseVisualModel * visua
 {
     m_selected_model = node;
     m_selected_visual = isRealVisualModel(visual) ? visual : nullptr;
+    m_selected_external_identity = nullptr;
+    m_selected_external = {};
 
     if (auto * gl_context = GLContext::getGlContext()) {
         const bool toggle = ImGui::GetIO().KeyShift;
@@ -261,101 +330,108 @@ void GLModelInsight::selectObject(core::BaseNode * node, BaseVisualModel * visua
     }
 }
 
-void GLModelInsight::showObject(core::BaseNode * node, const std::string & filter)
+void GLModelInsight::showObject(const visual::ImGuiHierarchyNode& entry, const std::string & filter)
 {
-    if (!node || !isDisplayable(node, filter)) return;
+    if (!entry.hierarchyId() || !isDisplayable(entry, filter)) return;
+    const auto& glItem = static_cast<const GLHierarchyAdapter&>(entry);
+    const std::string name = entry.hierarchyName();
+    const std::string type = entry.hierarchyType();
 
-    ImGui::PushID(node);
+    auto children = entry.hierarchyChildren();
+    bool has_visible_children = false;
+    for (auto* child : children)
+        if (child && isDisplayable(*child, filter)) { has_visible_children = true; break; }
+
+    auto* visual_model = glItem.visualModel();
+    auto* real_visual = isRealVisualModel(visual_model) ? visual_model : nullptr;
+    auto* model = glItem.model();
+    auto* owner = glItem.owner();
+    const void* identity = entry.hierarchyId();
+
+    if (m_selected_external_identity == identity && !model) {
+        m_selected_external = {nullptr, "opengl", real_visual};
+        m_selected_external.data_object = owner;
+        m_selected_external.display_name = name;
+        m_selected_external.display_type = type;
+        visual::resolve_inspector_owner_data(owner, m_selected_external);
+    }
+
+    ImGui::PushID(identity);
     ImGui::TableNextRow();
-    ImGui::TableNextColumn();
+    ImGui::TableSetColumnIndex(0);
+    ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow |
+                               ImGuiTreeNodeFlags_OpenOnDoubleClick |
+                               ImGuiTreeNodeFlags_DefaultOpen |
+                               ImGuiTreeNodeFlags_SpanAvailWidth;
+    if ((model && model == m_selected_model) ||
+        (m_selected_external_identity && identity == m_selected_external_identity) ||
+        (real_visual && real_visual->isSelected()))
+        flags |= ImGuiTreeNodeFlags_Selected;
+    if (!has_visible_children)
+        flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
 
-    auto * context = dynamic_cast<core::ContainerContext *>(node);
-    bool has_displayable_child = false;
-    if (context) {
-        for (auto * child : context->getNodes()) {
-            if (isDisplayable(child, filter)) {
-                has_displayable_child = true;
-                break;
+    const bool opened = ImGui::TreeNodeEx("##node", flags, "%s", name.c_str());
+    visual::draw_navigation_type_label(name.c_str(), type.c_str(), entry.hierarchyIsBlock());
+    const bool clicked = ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen();
+    const bool double_clicked = ImGui::IsItemClicked() &&
+                                ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
+    if (clicked) {
+        if (model) {
+            selectObject(model, real_visual);
+        } else {
+            m_selected_model = nullptr;
+            m_selected_visual = nullptr;
+            m_selected_external_identity = identity;
+            m_selected_external = {nullptr, "opengl", real_visual};
+            m_selected_external.data_object = owner;
+            m_selected_external.display_name = name;
+            m_selected_external.display_type = type;
+            visual::resolve_inspector_owner_data(owner, m_selected_external);
+            if (auto* gl_context = GLContext::getGlContext()) {
+                gl_context->select(nullptr, false);
+                m_last_gl_selection = gl_context->selectedModel();
             }
         }
     }
 
-    BaseVisualModel * visual_model = to_gl(node);
-    BaseVisualModel * real_visual = isRealVisualModel(visual_model) ? visual_model : nullptr;
-
-    ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow |
-                               ImGuiTreeNodeFlags_OpenOnDoubleClick |
-                               ImGuiTreeNodeFlags_DefaultOpen;
-
-    if (node == m_selected_model || (real_visual && real_visual->isSelected()))
-        flags |= ImGuiTreeNodeFlags_Selected;
-
-    if (!has_displayable_child)
-        flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
-
-    const bool opened = ImGui::TreeNodeEx("##node", flags);
-    ImGui::SameLine();
-    ImGui::TextUnformatted(safeName(node->getName()));
-
-    bool clicked = ImGui::IsItemClicked();
-    bool double_clicked = clicked && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
-
-    ImGui::SameLine();
-    ImGui::TextColored(ImVec4(1.0f, 1.0f, 1.0f, 0.55f), "%s", node->getClassName().c_str());
-    clicked = clicked || ImGui::IsItemClicked();
-    double_clicked = double_clicked ||
-                     (ImGui::IsItemClicked() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left));
-
-    if (clicked)
-        selectObject(node, real_visual);
-
-    if (double_clicked && real_visual) {
-        if (visual::MainWindow * mw = visual::MainWindow::getActiveWindow()) {
-            mw->addPopupWidget([real_visual]() {
-                visual::TabViewFactory::invoke(real_visual);
+    if (double_clicked && model) {
+        if (visual::MainWindow* mw = visual::MainWindow::getActiveWindow()) {
+            auto node_wptr = model->getWptr();
+            mw->addPopupWidget([node_wptr]() {
+                auto live = node_wptr.lock();
+                if (!live) return false;
+                BaseVisualModel* current = to_gl(live.get());
+                if (current && current->isEmpty()) current = nullptr;
+                visual::draw_inspector_tabs({live.get(), "opengl", current});
                 return true;
-            }, real_visual->getName());
+            }, name);
         }
     }
 
     if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) {
         ImGui::BeginTooltip();
-        ImGui::TextUnformatted(safeName(node->getName()));
-        ImGui::TextDisabled("Model: %s", node->getClassName().c_str());
+        ImGui::TextUnformatted(name.c_str());
+        ImGui::TextDisabled("%s", type.c_str());
         if (real_visual)
             ImGui::TextDisabled("Visual: %s", real_visual->getGlClassName().c_str());
-        else
-            ImGui::TextDisabled("No OpenGL visual model");
         ImGui::EndTooltip();
     }
-
-    ImGui::TableNextColumn();
-    if (real_visual) {
-        bool visible = real_visual->d_show.getValue();
-        const ImVec2 p = ImGui::GetCursorScreenPos();
-        const ImVec2 size(15.0f, 15.0f);
-
-        if (ImGui::InvisibleButton("##eye", size)) {
-            visible = !visible;
-            real_visual->d_show.setValue(visible);
-        }
-
-        DrawEye(ImGui::GetWindowDrawList(),
-                p,
-                p + size,
-                visible,
-                IM_COL32(255, 255, 255, 255));
-
+    ImGui::TableSetColumnIndex(1);
+    if (visual_model) {
+        const bool visible = entry.hierarchyVisible();
+        if (visual::draw_navigation_eye(visible))
+            const_cast<visual::ImGuiHierarchyNode&>(entry).setHierarchyVisible(!visible);
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
-            ImGui::SetTooltip(visible ? "Hide OpenGL visual model" : "Show OpenGL visual model");
+            ImGui::SetTooltip(visible ? "Hide in OpenGL" : "Show in OpenGL");
+    } else {
+        ImGui::TextDisabled("-");
     }
 
-    if (has_displayable_child && opened) {
-        for (auto * child : context->getNodes())
-            showObject(child, filter);
+    if (has_visible_children && opened) {
+        for (auto* child : children)
+            if (child && isDisplayable(*child, filter)) showObject(*child, filter);
         ImGui::TreePop();
     }
-
     ImGui::PopID();
 }
 
@@ -365,6 +441,7 @@ void GLModelInsight::showNavigation()
     ImGui::InputText("Filter", m_filter, sizeof(m_filter));
     const std::string filter = visual::to_lower(m_filter);
 
+    m_selected_external = {};
     if (ImGui::BeginTable("tree",
                           2,
                           ImGuiTableFlags_None)) {
@@ -372,164 +449,25 @@ void GLModelInsight::showNavigation()
         ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, 20.0f);
 
         if (auto * root = core::RootContext::getRootContext()) {
-            for (auto * node : root->getNodes())
-                showObject(node, filter);
+            for (auto* node : root->getNodes())
+                showObject(GLHierarchyAdapter(to_gl(node)), filter);
         }
 
         ImGui::EndTable();
     }
+
+    // Avoid dereferencing a stale external SOFA wrapper after its removal.
+    // A hidden selection is cleared as well if it is no longer in the tree.
+    if (m_selected_external_identity && !m_selected_external.data_object)
+        m_selected_external_identity = nullptr;
 }
 
 void GLModelInsight::showSelection()
 {
-    if (!ImGui::BeginTabBar("##GLModelInsightTabs"))
-        return;
-
-    if (m_selected_model && ImGui::BeginTabItem("Model")) {
-        drawModelTab();
-        ImGui::EndTabItem();
-    }
-
-    if (isRealVisualModel(m_selected_visual) && ImGui::BeginTabItem("Visual Model")) {
-        drawVisualModelTab();
-        ImGui::EndTabItem();
-    }
-
-    ImGui::EndTabBar();
-}
-
-void GLModelInsight::drawModelTab()
-{
-    if (!m_selected_model) return;
-
-    ImGui::TextUnformatted(safeName(m_selected_model->getName()));
-    ImGui::SameLine();
-    ImGui::TextDisabled("%s", m_selected_model->getClassName().c_str());
-    ImGui::Separator();
-
-    drawDataList(m_selected_model, dynamic_cast<core::BaseData *>(m_selected_model));
-
-}
-
-void GLModelInsight::drawVisualModelTab()
-{
-    if (!isRealVisualModel(m_selected_visual)) return;
-
-    ImGui::TextUnformatted(safeName(m_selected_visual->getName()));
-    ImGui::SameLine();
-    ImGui::TextDisabled("%s", m_selected_visual->getGlClassName().c_str());
-    ImGui::Separator();
-
-    // BaseVisualModel derives from InternalData -> ParamsContainer. Keeping the
-    // direct list here avoids the historical OwnerVisualModel recursion and
-    // therefore really separates Model and Visual Model in the two tabs.
-    drawDataList(m_selected_visual);
-
-}
-
-void GLModelInsight::drawDataList(core::ParamsContainer * container,
-                                  core::BaseData * self_data)
-{
-    bool any = self_data != nullptr;
-    if (container && !any) {
-        for (auto * param : container->getParams()) {
-            if (param && param != self_data) {
-                any = true;
-                break;
-            }
-        }
-    }
-
-    if (!any) {
-        ImGui::TextDisabled("No Data/Params on this object.");
-        return;
-    }
-
-    // One full-width row per Data. The arrow is the only control that opens the
-    // value editor; persistence is controlled by the shared status ring at the
-    // far right. Specialized widgets stay completely lazy/collapsed by default.
-    if (self_data)
-        drawData(self_data);
-
-    if (container) {
-        for (auto * param : container->getParams()) {
-            if (!param || param == self_data) continue;
-            drawData(param);
-        }
-    }
-}
-
-void GLModelInsight::drawData(core::BaseData * data)
-{
-    if (!data) return;
-
-    ImGui::PushID(data);
-
-    // Keep the visual presentation deliberately close to a normal ImGui tree:
-    // white Data name on the left, the canonical hollow save-status ring on the
-    // far right. The tree is collapsed by default, and the widget is not even
-    // requested until the user explicitly opens this Data.
-    const float status_width = ImGui::GetFrameHeight();
-    bool opened = false;
-
-    if (ImGui::BeginTable("##data_row", 2,
-                          ImGuiTableFlags_SizingStretchProp |
-                          ImGuiTableFlags_NoSavedSettings)) {
-        ImGui::TableSetupColumn("##data_name", ImGuiTableColumnFlags_WidthStretch);
-        ImGui::TableSetupColumn("##data_status", ImGuiTableColumnFlags_WidthFixed,
-                                status_width);
-        // Give each Data a subtle full-width band, like the historical menu.
-        // Derive it from the active ImGui header colour so it follows the theme
-        // instead of introducing another hard-coded UI colour.
-        ImGui::TableNextRow(ImGuiTableRowFlags_None, ImGui::GetFrameHeight());
-        ImVec4 row_color = ImGui::GetStyleColorVec4(ImGuiCol_Header);
-        row_color.w = std::min(row_color.w, 0.34f);
-        ImGui::TableSetBgColor(
-            ImGuiTableBgTarget_RowBg0,
-            ImGui::ColorConvertFloat4ToU32(row_color));
-
-        ImGui::TableSetColumnIndex(0);
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.f, 1.f, 1.f, 1.f));
-        opened = ImGui::TreeNodeEx(
-            "##data_tree",
-            ImGuiTreeNodeFlags_OpenOnArrow |
-            ImGuiTreeNodeFlags_OpenOnDoubleClick |
-            ImGuiTreeNodeFlags_SpanAvailWidth |
-            ImGuiTreeNodeFlags_NoTreePushOnOpen,
-            "%s",
-            safeName(data->getName(), "<data>"));
-        ImGui::PopStyleColor();
-
-        ImGui::TableSetColumnIndex(1);
-        visual::draw_save_status_indicator(data);
-
-        ImGui::EndTable();
-    }
-
-    // Keep the bands visually distinct even when several Data are consecutive.
-    ImGui::Dummy(ImVec2(0.0f, 2.0f));
-
-    if (opened) {
-        // Safety rule: specialized widgets remain completely lazy.  Merely
-        // listing a Data can never instantiate or draw its widget.
-        ImGui::Indent(ImGui::GetTreeNodeToLabelSpacing());
-        ImGui::PushItemWidth(-1.0f);
-
-        if (auto * widget = visual::get_widget(data)) {
-            widget->draw();
-        } else {
-            const std::string value = data->getValueString();
-            if (!value.empty())
-                ImGui::TextWrapped("%s", value.c_str());
-            else
-                ImGui::TextDisabled("No widget/value available.");
-        }
-
-        ImGui::PopItemWidth();
-        ImGui::Unindent(ImGui::GetTreeNodeToLabelSpacing());
-    }
-
-    ImGui::PopID();
+    visual::InspectorContext inspector{m_selected_model, "opengl", m_selected_visual};
+    if (m_selected_external_identity && m_selected_external.data_object)
+        inspector = m_selected_external;
+    visual::draw_inspector_tabs(inspector);
 }
 
 } // namespace assist::gl

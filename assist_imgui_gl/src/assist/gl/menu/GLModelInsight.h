@@ -12,6 +12,8 @@
 #include <assist/gl/visual/VisualModel.h>
 #include <assist/gl/GLMenu.h>
 #include <assist/visual/VisualFactory.h>
+#include <assist/visual/navigation/NavigationTree.h>
+#include <assist/visual/inspector/InspectorTabs.h>
 
 namespace assist::gl {
 
@@ -39,20 +41,15 @@ public:
 
 private:
     static bool isRealVisualModel(BaseVisualModel * model);
-    static bool matchesFilter(core::BaseNode * node, const std::string & filter);
-    static bool isDisplayable(core::BaseNode * node, const std::string & filter);
+    static bool isDisplayable(const visual::ImGuiHierarchyNode& entry, const std::string & filter);
 
     void syncSelectionFromOpenGL();
     void selectObject(core::BaseNode * node, BaseVisualModel * visual);
 
     void showNavigation();
-    void showObject(core::BaseNode * node, const std::string & filter);
+    void showObject(const visual::ImGuiHierarchyNode& entry, const std::string & filter);
     void showSelection();
 
-    void drawModelTab();
-    void drawVisualModelTab();
-    void drawDataList(core::ParamsContainer * container, core::BaseData * self_data = nullptr);
-    static void drawData(core::BaseData * data);
 
 private:
     float m_height;
@@ -62,6 +59,10 @@ private:
     core::BaseNode * m_selected_model;
     BaseVisualModel * m_selected_visual;
     BaseVisualModel * m_last_gl_selection;
+    // External SOFA object selection is re-resolved during each tree render.
+    // Do not retain its wrapper without verifying that the native item exists.
+    const void* m_selected_external_identity = nullptr;
+    visual::InspectorContext m_selected_external;
 };
 
 } // namespace assist::gl
