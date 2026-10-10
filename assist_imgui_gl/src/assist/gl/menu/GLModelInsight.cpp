@@ -98,11 +98,6 @@ int visual_inspector_registration = visual::register_inspector_tab(
 
 namespace {
 
-inline const char * safeName(const char * name, const char * fallback = "<unnamed>")
-{
-    return name && *name ? name : fallback;
-}
-
 template<class NODE, class DATA>
 static inline void drawParam(NODE * /*node*/, DATA * params)
 {
@@ -126,30 +121,6 @@ static inline void drawParam(NODE * /*node*/, DATA * params)
     }
 
     ImGui::EndChild();
-}
-
-void draw_task(core::TaskNode::SPtr task)
-{
-    for (auto p : task->getParams())
-        drawParam(task.get(), p);
-}
-
-void draw_data(core::BaseDataNode::SPtr data)
-{
-    ImGui::PushID(data.get());
-    ImGui::BeginChild("##DataChild",
-                      ImVec2(0, 0),
-                      ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Borders);
-    ImGui::Text("Value");
-
-    auto widget = visual::get_widget(data.get());
-    if (widget) widget->draw();
-
-    ImGui::EndChild();
-    ImGui::PopID();
-
-    for (auto p : data->getParams())
-        drawParam(data.get(), p);
 }
 
 } // namespace
@@ -349,7 +320,7 @@ void GLModelInsight::showObject(const visual::ImGuiHierarchyNode& entry, const s
     const void* identity = entry.hierarchyId();
 
     if (m_selected_external_identity == identity && !model) {
-        m_selected_external = {nullptr, "opengl", real_visual};
+        m_selected_external = {nullptr, "opengl", real_visual, {}, {}, {}, {}};
         m_selected_external.data_object = owner;
         m_selected_external.display_name = name;
         m_selected_external.display_type = type;
@@ -382,7 +353,7 @@ void GLModelInsight::showObject(const visual::ImGuiHierarchyNode& entry, const s
             m_selected_model = nullptr;
             m_selected_visual = nullptr;
             m_selected_external_identity = identity;
-            m_selected_external = {nullptr, "opengl", real_visual};
+            m_selected_external = {nullptr, "opengl", real_visual, {}, {}, {}, {}};
             m_selected_external.data_object = owner;
             m_selected_external.display_name = name;
             m_selected_external.display_type = type;
@@ -402,7 +373,7 @@ void GLModelInsight::showObject(const visual::ImGuiHierarchyNode& entry, const s
                 if (!live) return false;
                 BaseVisualModel* current = to_gl(live.get());
                 if (current && current->isEmpty()) current = nullptr;
-                visual::draw_inspector_tabs({live.get(), "opengl", current});
+                visual::draw_inspector_tabs({live.get(), "opengl", current, {}, {}, {}, {}});
                 return true;
             }, name);
         }
@@ -464,7 +435,7 @@ void GLModelInsight::showNavigation()
 
 void GLModelInsight::showSelection()
 {
-    visual::InspectorContext inspector{m_selected_model, "opengl", m_selected_visual};
+    visual::InspectorContext inspector{m_selected_model, "opengl", m_selected_visual, {}, {}, {}, {}};
     if (m_selected_external_identity && m_selected_external.data_object)
         inspector = m_selected_external;
     visual::draw_inspector_tabs(inspector);
