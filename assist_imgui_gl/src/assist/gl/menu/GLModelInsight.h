@@ -17,7 +17,7 @@
 
 namespace assist::gl {
 
-class GLModelInsight : public BaseMenuGL {
+class GLModelInsight : public BaseMenuGL, private visual::ImGuiNavigationActions {
 public:
     GLModelInsight()
         : m_height(0.0f)
@@ -49,6 +49,10 @@ private:
     void showNavigation();
     void showObject(const visual::ImGuiHierarchyNode& entry, const std::string & filter);
     void showSelection();
+
+    bool navigationSelected(const visual::ImGuiHierarchyNode& node) const override;
+    void navigationSelect(visual::ImGuiHierarchyNode& node) override;
+    void navigationOpenInspector(visual::ImGuiHierarchyNode& node) override;
 
 
 private:
