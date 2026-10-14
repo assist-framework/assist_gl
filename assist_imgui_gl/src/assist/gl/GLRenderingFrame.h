@@ -221,6 +221,9 @@ public:
 
         m_visual_flags.get<GeneralFlags>()->preDraw();
 
+        // Initialize bounds and any unset camera before renderCamera uses them.
+        GLContext::getGlContext()->prepareFrame(&m_visual_flags);
+
         if (m_camera)
             m_camera->renderCamera(getViewPort()[0],
                                    getViewPort()[1]);
@@ -229,7 +232,7 @@ public:
         // current MODELVIEW. Submit scene lights after installing the camera,
         // so light positions/directions are expressed in world coordinates.
         glMatrixMode(GL_MODELVIEW);
-        m_visual_flags.get<LightFlags>()->preDraw();
+        m_visual_flags.get<LightFlags>()->preDraw(GLContext::getGlContext()->getBBox());
 
         glGetDoublev(GL_PROJECTION_MATRIX, m_projection);
         glGetDoublev(GL_MODELVIEW_MATRIX, m_modelview);
@@ -244,7 +247,7 @@ public:
         m_visual_flags.selectionMaskPass = false;
         m_visual_flags.pickModels = &m_pickModels;
 
-        GLContext::getGlContext()->draw(&m_visual_flags);
+        GLContext::getGlContext()->draw(&m_visual_flags, true);
 
         m_visual_flags.pickModels = nullptr;
 
@@ -673,7 +676,7 @@ private:
         m_visual_flags.selectionMaskPass = true;
         m_visual_flags.pickModels = nullptr;
 
-        GLContext::getGlContext()->draw(&m_visual_flags);
+        GLContext::getGlContext()->draw(&m_visual_flags, true);
 
         m_visual_flags.selectionMaskPass = false;
 

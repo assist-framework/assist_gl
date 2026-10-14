@@ -55,6 +55,21 @@ public:
                                 bbox.maxBBox()[1],
                                 bbox.maxBBox()[2]);
 
+        // Keep the controls with the bounding-box coordinates, not above
+        // the Rendering tabs. This is the very same Params<bool> consumed
+        // by GLContext::prepareFrame (default: cached geometry).
+        auto *general = flags->get<GeneralFlags>();
+        bool recomputeEachFrame = general->d_recomputeBBoxEveryFrame.getValue();
+        if (ImGui::Checkbox("Recompute BBox every frame", &recomputeEachFrame))
+            general->d_recomputeBBoxEveryFrame.setValue(recomputeEachFrame);
+        if (ImGui::IsItemHovered())
+            ImGui::SetTooltip("Disable to reuse cached bounds; enable to refresh all visual models each rendered frame.");
+
+        if (ImGui::Button("Recompute BBox now"))
+            GLContext::getGlContext()->requestBBoxRecompute();
+        if (ImGui::IsItemHovered())
+            ImGui::SetTooltip("Refresh the cached scene BBox once, before the next render. Camera framing is unchanged.");
+
         ImGui::Separator();
 
         ImGui::BeginTabBar("VisualFlagsTab",ImGuiTabBarFlags_Reorderable);

@@ -7,6 +7,7 @@
 #include <GL/gl.h>
 #include <GL/glu.h>
 
+#include <array>
 #include <cmath>
 #include <vector>
 
@@ -60,6 +61,7 @@ public:
 
     Params<bool> d_show_axis;
     Params<bool> d_show_bbox;
+    Params<bool> d_recomputeBBoxEveryFrame;
 
     Params<bool> d_GL_CULL_FACE;
     Params<bool> d_GL_NORMALIZE;
@@ -74,6 +76,8 @@ public:
     GeneralFlags()
         : d_show_axis(_init(false, "show_axis", "Display coordinate axes in the scene"))
         , d_show_bbox(_init(false, "show_bbox", "Display bounding boxes around scene objects"))
+        , d_recomputeBBoxEveryFrame(_init(false, "recompute_bbox_every_frame",
+                "Recompute all model bounding boxes on every rendered frame"))
         // , d_camera_light(_init(true, "camera_light", "Activate of not lighting"))
         , d_GL_CULL_FACE(_init(false, "GL_CULL_FACE", "Enable back-face culling"))
         , d_GL_NORMALIZE(_init(true, "GL_NORMALIZE", "Automatically normalize normal vectors"))
@@ -153,7 +157,11 @@ public:
             glEnd();
         }
 
-        if (d_show_bbox.getValue()) {
+        if (d_show_bbox.getValue() &&
+            std::isfinite(bbox.norm()) &&
+            bbox.minBBoxPtr()[0] <= bbox.maxBBoxPtr()[0] &&
+            bbox.minBBoxPtr()[1] <= bbox.maxBBoxPtr()[1] &&
+            bbox.minBBoxPtr()[2] <= bbox.maxBBoxPtr()[2]) {
             glColor4f(1.0f,1.0f,1.0f,1.0f);
             glLineWidth(4);
             glBegin(GL_LINES);
@@ -260,7 +268,6 @@ public:
         SceneLights()
             : m_lights{LighParams(GL_LIGHT0),LighParams(GL_LIGHT1),LighParams(GL_LIGHT2),LighParams(GL_LIGHT3),
                        LighParams(GL_LIGHT4),LighParams(GL_LIGHT5),LighParams(GL_LIGHT6),LighParams(GL_LIGHT7)} {
-
         }
 
         const LighParams & getLights(unsigned i) const { return m_lights[i]; }
@@ -282,19 +289,69 @@ public:
             return Vec4f(center[0], center[1]+2*radius, center[2], 1);
         }
 
+        // A newly created lamp can precede SOFA geometry initialization.
+        // Its fallback location must not become a permanent world-space pose.
+        static bool hasUsableBox(const BoundingBox & box) {
+            for (int i=0; i<3; ++i)
+                if (!std::isfinite(box[i]) || !std::isfinite(box[i+3]) ||
+                    box[i] > box[i+3])
+                    return false;
+            return std::isfinite(box.norm()) && box.norm() > 1e-9;
+        }
+
         void add_light(const BoundingBox & box = BoundingBox()) {
-            for (unsigned i=0;i<8;i++) {
-                if (! m_lights[i].use) {
-                    m_lights[i] = LighParams(GL_LIGHT0+i);
-                    m_lights[i].lightPosition = scenePosition(box);
-                    m_lights[i].use = true;
-                    return;
-                }
+            for (unsigned i=0; i<N_LIGHT; ++i) {
+                if (m_lights[i].use) continue;
+                m_lights[i] = LighParams(GL_LIGHT0+i);
+                m_lights[i].lightPosition = scenePosition(box);
+                m_lights[i].use = true;
+                // Only the fallback pose is deferred; lights with a real
+                // scene box and user-authored lights retain their positions.
+                m_pendingPlacement[i] = !hasUsableBox(box);
+                m_provisionalPosition[i] = m_lights[i].lightPosition;
+                return;
             }
+        }
+
+        bool hasPendingPlacement() const {
+            for (unsigned i=0; i<N_LIGHT; ++i)
+                if (m_pendingPlacement[i] && m_lights[i].use) return true;
+            return false;
+        }
+
+        // Called after GLContext::prepareFrame, before glLightfv(GL_POSITION).
+        // A manually edited position is preserved even if the scene box was
+        // initially unavailable.
+        bool resolvePendingPlacement(const BoundingBox & box) {
+            if (!hasUsableBox(box)) return false;
+            bool moved = false;
+            for (unsigned i=0; i<N_LIGHT; ++i) {
+                if (!m_pendingPlacement[i]) continue;
+                m_pendingPlacement[i] = false;
+                auto & light = m_lights[i];
+                if (!light.use) continue;
+
+                bool stillProvisional = true;
+                for (unsigned axis=0; axis<4; ++axis) {
+                    if (light.lightPosition[axis] != m_provisionalPosition[i][axis]) {
+                        stillProvisional = false;
+                        break;
+                    }
+                }
+                if (!stillProvisional) continue;
+
+                light.lightPosition = scenePosition(box);
+                moved = true;
+            }
+            return moved;
         }
 
     private:
         LighParams m_lights[N_LIGHT];
+        // Runtime-only bookkeeping; existing saved/manual light positions are
+        // not given auto-placement semantics on load.
+        std::array<bool, N_LIGHT> m_pendingPlacement{};
+        std::array<Vec4f, N_LIGHT> m_provisionalPosition{};
     };
 
 
@@ -326,7 +383,20 @@ public:
 
     const char * getName() override { return "Light"; }
 
-    void preDraw() {
+    void preDraw(const BoundingBox & sceneBounds = BoundingBox()) {
+        // Scene lamps created before any useful bbox get positioned exactly
+        // once when geometry first becomes available. No per-frame reset of
+        // already positioned or explicitly edited lights.
+        if (d_scene_lights.getValue().hasPendingPlacement()) {
+            auto & lights = d_scene_lights.beginEdit();
+            if (lights.resolvePendingPlacement(sceneBounds))
+                d_scene_lights.endEdit();
+        }
+
+        // Initializing late SOFA visual models may modify the GL enable bits.
+        // Make the lighting state explicit immediately before light submission.
+        glEnable(GL_LIGHTING);
+
         if (d_GL_LIGHT_MODEL_TWO_SIDE.getValue()) {
             glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, GL_TRUE);
         } else {

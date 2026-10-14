@@ -73,8 +73,8 @@ public:
             getFovy(),
             static_cast<GLdouble>(w) /
                 static_cast<GLdouble>(std::max(1u, h)),
-            0.001 * GLContext::getGlContext()->getSimulationSize(),
-            100.0 * GLContext::getGlContext()->getSimulationSize());
+            0.001 * std::max(1.0, GLContext::getGlContext()->getSimulationSize()),
+            100.0 * std::max(1.0, GLContext::getGlContext()->getSimulationSize()));
 
         glMatrixMode(GL_MODELVIEW);
         glLoadIdentity();
@@ -90,9 +90,14 @@ public:
         Vec3d camera_lookAt =
             getPosition();
 
+        // When the scene is still producing its first valid bounds, no
+        // resetCamera() has run yet. Use a non-degenerate temporary view;
+        // do not modify the saved/initial camera parameters.
+        const double distance = (d_distance.getNbModification() == 0)
+            ? 1.0 : std::max(1e-6, d_distance.getValue());
         Vec3d pos =
             camera_lookAt -
-            front * d_distance.getValue();
+            front * distance;
 
         gluLookAt(
             pos[0], pos[1], pos[2],
@@ -232,16 +237,18 @@ public:
         const auto *bmin = bbox.minBBoxPtr();
         const auto *bmax = bbox.maxBBoxPtr();
 
-        d_origin.setValue(
-            Vec3d(
-                0.5 * (bmin[0] + bmax[0]),
-                0.5 * (bmin[1] + bmax[1]),
-                0.5 * (bmin[2] + bmax[2])));
+        const bool hasBounds = bmin[0] <= bmax[0] &&
+                               bmin[1] <= bmax[1] &&
+                               bmin[2] <= bmax[2];
+        d_origin.setValue(hasBounds
+                ? Vec3d(0.5 * (bmin[0] + bmax[0]),
+                        0.5 * (bmin[1] + bmax[1]),
+                        0.5 * (bmin[2] + bmax[2]))
+                : Vec3d(0.0, 0.0, 0.0));
 
         d_orientation.setValue(Quat::identity());
-
-        d_distance.setValue(
-            GLContext::getGlContext()->getSimulationSize());
+        d_distance.setValue(std::max(
+            1.0, GLContext::getGlContext()->getSimulationSize()));
     }
 
     virtual Vec3d getPosition() const
