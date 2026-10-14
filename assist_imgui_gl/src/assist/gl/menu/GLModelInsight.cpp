@@ -122,6 +122,7 @@ static inline void drawParam(NODE * /*node*/, DATA * params)
                       ImVec2(0, 0),
                       ImGuiChildFlags_AutoResizeY |
                       ImGuiChildFlags_Borders |
+                      ImGuiChildFlags_ResizeY |
                       ImGuiChildFlags_FrameStyle);
 
     const bool opened = ImGui::TreeNodeEx("", 0);
@@ -147,6 +148,7 @@ int draw_tree_fact = visual::TreeViewFactory::add<gl::BaseVisualModel>([](gl::Ba
                           ImVec2(0, 0),
                           ImGuiChildFlags_AutoResizeY |
                           ImGuiChildFlags_Borders |
+                          ImGuiChildFlags_ResizeY |
                           ImGuiChildFlags_FrameStyle);
         ImGui::Text("VisualParams");
         ImGui::Separator();

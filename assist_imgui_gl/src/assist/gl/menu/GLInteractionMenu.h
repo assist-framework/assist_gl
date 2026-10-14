@@ -119,7 +119,7 @@ public:
         if (m_camera == NULL) return;
         BaseCamera * camera = m_camera;
 
-        ImGui::BeginChild("Camera",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
+        ImGui::BeginChild("Camera",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_ResizeY|ImGuiChildFlags_FrameStyle);
 
         if (ImGui::TreeNodeEx("Camera",ImGuiTreeNodeFlags_DefaultOpen)) {
 
@@ -142,7 +142,7 @@ public:
 
             for (auto p : camera->getParams()) {
                 ImGui::PushID(p);
-                ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders);
+                ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_ResizeY);
 
                 ImGui::Text("%s",p->getName());
 
@@ -164,13 +164,13 @@ public:
 
         BaseInteraction * interaction = m_interaction;
 
-        ImGui::BeginChild("Interaction",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
+        ImGui::BeginChild("Interaction",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_ResizeY|ImGuiChildFlags_FrameStyle);
 
 
         if (ImGui::TreeNodeEx("Interaction",ImGuiTreeNodeFlags_DefaultOpen)) {
             for (auto p : interaction->getInteractionParams()) {
                 ImGui::PushID(p);
-                ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders);
+                ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_ResizeY);
 
                 ImGui::Text("%s",p->getName());
 
