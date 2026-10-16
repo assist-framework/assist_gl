@@ -19,12 +19,13 @@ public:
 
     Mode mode() const { return m_mode; }
     void setMode(Mode mode) {
-        if (mode == Mode::Translate || mode == Mode::Rotate || mode == Mode::Scale)
+        if (mode == Mode::None || mode == Mode::Translate ||
+            mode == Mode::Rotate || mode == Mode::Scale)
             m_mode = mode;
     }
 
 private:
-    Mode m_mode = Mode::Translate;
+    Mode m_mode = Mode::None;
 };
 
 } // namespace assist::gl

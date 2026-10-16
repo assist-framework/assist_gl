@@ -20,7 +20,11 @@ class OpenGlViewer : public visual::BaseCustomGUI {
 public:
     OpenGlViewer()
     : m_menu(this) {
-        m_local_interaction = NULL;
+        // The default interaction exists, but has NO active gizmo until
+        // Ctrl+T/R/S (or a mode button) explicitly enables a transform.
+        // A user-selected SofaSpring replaces it normally.
+        m_local_interaction = std::make_shared<MoveObjectInteraction>();
+        m_opengl.setInteraction(m_local_interaction.get());
         m_local_camera = CameraFactory::create("AbsoluteCamera");
         m_opengl.setCamera(m_local_camera.get());
     }
@@ -46,9 +50,9 @@ public:
         m_menu.post_draw_gl();
         m_opengl.postDraw();
 
-        // Move Object is ONE Interaction alongside SofaSpring. Its three
-        // radio-button modes live on the interaction itself, not in the
-        // model factory or the visual inspector.
+        // Move Object is the initial (inactive) Interaction. Ctrl+T/R/S
+        // activates a mode only for this viewer. Choosing SofaSpring/another
+        // interaction suspends the gizmo and leaves its own controls intact.
         auto* move = dynamic_cast<MoveObjectInteraction*>(getInteraction());
         if (move && !m_translateGizmo.dragging()) {
             const auto& io = ImGui::GetIO();
@@ -57,13 +61,21 @@ public:
             const bool overImage = ImGui::IsWindowHovered() &&
                 ImGui::IsMouseHoveringRect(
                     origin, ImVec2(origin.x + size.x, origin.y + size.y));
-            // Avoid stealing shortcuts from text editors, other panels or
-            // Ctrl/Alt/Shift-modified application commands.
-            if (overImage && !io.WantTextInput && !ImGui::IsAnyItemActive() &&
-                !io.KeyCtrl && !io.KeyAlt && !io.KeyShift && !io.KeySuper) {
-                if (ImGui::IsKeyPressed(ImGuiKey_T)) move->setMode(VisualTool::Mode::Translate);
-                else if (ImGui::IsKeyPressed(ImGuiKey_R)) move->setMode(VisualTool::Mode::Rotate);
-                else if (ImGui::IsKeyPressed(ImGuiKey_S)) move->setMode(VisualTool::Mode::Scale);
+            const bool viewportFocused = ImGui::IsWindowFocused(
+                ImGuiFocusedFlags_RootAndChildWindows);
+            // Only handle the explicitly modified shortcuts; never steal
+            // T/R/S from scene editing or controls from SofaSpring.
+            if ((overImage || viewportFocused) && io.KeyCtrl &&
+                !io.WantTextInput && !ImGui::IsAnyItemActive() &&
+                !io.KeyAlt && !io.KeyShift && !io.KeySuper) {
+                if (ImGui::IsKeyPressed(ImGuiKey_T))
+                    move->setMode(VisualTool::Mode::Translate);
+                else if (ImGui::IsKeyPressed(ImGuiKey_R))
+                    move->setMode(VisualTool::Mode::Rotate);
+                else if (ImGui::IsKeyPressed(ImGuiKey_S))
+                    move->setMode(VisualTool::Mode::Scale);
+                else if (ImGui::IsKeyPressed(ImGuiKey_Z))
+                    m_translateGizmo.undoLastTranslation();
             }
         }
         m_translateGizmo.setMode(move ? move->mode() : TranslateGizmo::Mode::None);

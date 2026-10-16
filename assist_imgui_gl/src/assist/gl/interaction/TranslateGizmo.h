@@ -29,6 +29,33 @@ public:
 
     bool dragging() const { return m_dragging; }
 
+    // Single-level undo of the last COMMITTED translation, including when
+    // the user subsequently changes the selected visual. We never hold a
+    // owning pointer: verify the original visual is still in the GL tree
+    // before dereferencing it, and let its VisualTool resolve SOFA mappings.
+    bool canUndoLastTranslation() const {
+        return !m_dragging && m_undoModel && modelStillLive(m_undoModel);
+    }
+
+    bool undoLastTranslation() {
+        if (!canUndoLastTranslation()) return false;
+        BaseVisualModel* target = m_undoModel;
+        const Vec3d delta = m_undoTranslation;
+        // Consume the slot first: undo is itself an edit, never an entry in
+        // the history. It must not be replayed twice on Ctrl+Z key repeat.
+        m_undoModel = nullptr;
+        m_undoTranslation = Vec3d(0, 0, 0);
+
+        auto* tool = dynamic_cast<VisualTool*>(target);
+        if (!tool || !tool->canTransform(Mode::Translate) ||
+            !tool->beginTransform(Mode::Translate))
+            return false;
+
+        tool->previewTranslation(delta * -1.0);
+        tool->endTransform(true);
+        return true;
+    }
+
     bool drawAndHandle(GLRenderingFrame& frame)
     {
         if (m_mode == Mode::None) return false;
@@ -85,16 +112,18 @@ private:
         bool available = false;
         ImVec2 direction = ImVec2(0, 0);
         double unitsPerPixel = 0;
+        float screenLength = 0.0f; // foreshortened projection of fixed world length
     };
 
     std::array<Axis, 3> drawAxes(GLRenderingFrame& frame, const Vec3d& pivot,
                                   const ImVec2& screenPivot, ImDrawList* dl)
     {
         std::array<Axis, 3> axes{};
-        // Project each POSITIVE world axis through the same camera as the
-        // scene, then normalize its screen direction. All handles remain
-        // readable in pixels at any camera distance.
-        const double scale = std::max(1.0e-5,
+        // Project a fixed WORLD length, not a constant 78 px screen
+        // vector. A world axis aimed at the camera becomes foreshortened
+        // (or invisible), as a real 3D axis should. The local perspective
+        // derivative avoids extrapolating a tip across the camera plane.
+        const double worldLength = std::max(1.0e-5,
             GLContext::getGlContext()->getSimulationSize() * 0.08);
         const std::array<ImU32, 3> colors{
             IM_COL32(238, 80, 70, 255), IM_COL32(75, 220, 116, 255),
@@ -105,28 +134,28 @@ private:
         const ImVec2 mouse = ImGui::GetMousePos();
 
         for (int axis = 0; axis < 3; ++axis) {
-            Vec3d positive = pivot;
-            positive[axis] += scale;
-            ImVec2 projected;
-            if (!frame.projectWorldPoint(positive, projected)) continue;
-            const ImVec2 raw(projected.x - screenPivot.x,
-                             projected.y - screenPivot.y);
-            const double length = std::hypot(double(raw.x), double(raw.y));
-            // If the axis points toward the camera it is not meaningfully
-            // draggable in screen space. Avoid an arbitrary fake direction.
-            if (length < 3.0) continue;
+            ImVec2 projectedDirection;
+            double unitsPerPixel = 0.0;
+            if (!frame.projectWorldAxis(pivot, axis, projectedDirection, unitsPerPixel))
+                continue;
+            const double projectedLength = worldLength / unitsPerPixel;
+            if (!std::isfinite(projectedLength) || projectedLength < 18.0)
+                continue; // looking down that axis: do not invent a direction
 
             Axis& current = axes[axis];
+            current.screenLength = float(std::min(projectedLength, 90.0));
             current.available = true;
-            current.direction = ImVec2(float(raw.x / length), float(raw.y / length));
-            current.unitsPerPixel = scale / length;
+            current.direction = projectedDirection;
+            current.unitsPerPixel = unitsPerPixel;
 
             const ImVec2 direction = current.direction;
             const ImVec2 normal(-direction.y, direction.x);
-            const ImVec2 tip(screenPivot.x + direction.x * 78.0f,
-                             screenPivot.y + direction.y * 78.0f);
-            const ImVec2 base(tip.x - direction.x * 17.0f,
-                              tip.y - direction.y * 17.0f);
+            const float extent = current.screenLength;
+            const float headLength = std::min(17.0f, extent * 0.29f);
+            const ImVec2 tip(screenPivot.x + direction.x * extent,
+                             screenPivot.y + direction.y * extent);
+            const ImVec2 base(tip.x - direction.x * headLength,
+                              tip.y - direction.y * headLength);
 
             const ImVec2 relative(mouse.x - screenPivot.x,
                                   mouse.y - screenPivot.y);
@@ -134,7 +163,7 @@ private:
             const float across = std::abs(relative.x * direction.y -
                                           relative.y * direction.x);
             const bool hovered = !m_dragging && along >= 14.0f &&
-                                 along <= 88.0f && across <= 9.0f;
+                                 along <= extent + 9.0f && across <= 9.0f;
             const bool active = m_dragging ? m_axis == axis : hovered;
 
             // Dashed negative half-axis makes both translation directions
@@ -164,7 +193,8 @@ private:
             dl->AddLine(screenPivot, tip, colors[axis],
                         active ? 5.0f : 3.5f);
             const ImVec2 shadowBase(
-                tip.x - direction.x * 19.0f, tip.y - direction.y * 19.0f);
+                tip.x - direction.x * (headLength + 2.0f),
+                tip.y - direction.y * (headLength + 2.0f));
             dl->AddTriangleFilled(
                 tip,
                 ImVec2(shadowBase.x + normal.x * 10.0f,
@@ -218,6 +248,7 @@ private:
             worldDelta[m_axis] = projectedAxisDrag(
                 dx, dy, m_dragDirection.x, m_dragDirection.y, m_unitsPerPixel);
             m_tool->previewTranslation(worldDelta);
+            m_previewedTranslation = worldDelta;
             return true;
         }
 
@@ -233,7 +264,8 @@ private:
             const float vy = mouse.y - screenPivot.y;
             const float along = vx * dir.x + vy * dir.y;
             const float across = std::abs(vx * dir.y - vy * dir.x);
-            if (along >= 14.0f && along <= 88.0f && across < best) {
+            if (along >= 14.0f &&
+                along <= axes[axis].screenLength + 9.0f && across < best) {
                 hitAxis = axis;
                 best = across;
             }
@@ -247,6 +279,7 @@ private:
         m_startMouse = mouse;
         m_dragDirection = axes[hitAxis].direction;
         m_unitsPerPixel = axes[hitAxis].unitsPerPixel;
+        m_previewedTranslation = Vec3d(0, 0, 0);
         return true;
     }
 
@@ -262,21 +295,16 @@ private:
             IM_COL32(70, 143, 245, 225)
         };
         const Vec3d center = worldPivot;
-        const double worldScale = std::max(1.0e-5,
-            GLContext::getGlContext()->getSimulationSize() * 0.08);
-
         for (int axis = 0; axis < 3; ++axis) {
-            Vec3d tip = center;
-            tip[axis] += worldScale;
-            ImVec2 projected;
-            if (!frame.projectWorldPoint(tip, projected)) continue;
-            const float vx = projected.x - pivot.x;
-            const float vy = projected.y - pivot.y;
-            const float norm = std::hypot(vx, vy);
-            if (norm < 2.0f) continue;
+            ImVec2 projectedDirection;
+            double unitsPerPixel = 0.0;
+            if (!frame.projectWorldAxis(center, axis, projectedDirection,
+                                        unitsPerPixel))
+                continue;
             // Elliptic projected great-circle outlines: each is a different
-            // axis of the sphere; free rotation is available across its face.
-            const float ux = vx / norm, uy = vy / norm;
+            // WORLD axis of the sphere, never an eye-plane-crossing endpoint.
+            const float ux = projectedDirection.x;
+            const float uy = projectedDirection.y;
             std::array<ImVec2, 65> polyline{};
             for (int j = 0; j <= 64; ++j) {
                 const float theta = float(6.2831853071795864769 * j / 64.0);
@@ -343,7 +371,8 @@ private:
                                          const ImVec2& screenPivot, ImDrawList* dl)
     {
         std::array<Axis, 3> axes{};
-        const double scale = std::max(1.0e-5,
+        // The same fixed WORLD length and foreshortening as translation.
+        const double worldLength = std::max(1.0e-5,
             GLContext::getGlContext()->getSimulationSize() * 0.08);
         const std::array<ImU32, 3> colors{
             IM_COL32(238, 80, 70, 255),
@@ -351,19 +380,20 @@ private:
             IM_COL32(70, 143, 245, 255)
         };
         for (int axis = 0; axis < 3; ++axis) {
-            Vec3d endpoint = pivot;
-            endpoint[axis] += scale;
-            ImVec2 projected;
-            if (!frame.projectWorldPoint(endpoint, projected)) continue;
-            const ImVec2 raw(projected.x - screenPivot.x, projected.y - screenPivot.y);
-            const double pixelLength = std::hypot(double(raw.x), double(raw.y));
-            if (pixelLength < 3.0) continue;
+            ImVec2 direction;
+            double unitsPerPixel = 0.0;
+            if (!frame.projectWorldAxis(pivot, axis, direction, unitsPerPixel))
+                continue;
+            const double projectedLength = worldLength / unitsPerPixel;
+            if (!std::isfinite(projectedLength) || projectedLength < 18.0)
+                continue;
             Axis& a = axes[axis];
             a.available = true;
-            a.direction = ImVec2(float(raw.x / pixelLength), float(raw.y / pixelLength));
-            a.unitsPerPixel = scale / pixelLength;
-            const ImVec2 end(screenPivot.x + a.direction.x * 78.0f,
-                             screenPivot.y + a.direction.y * 78.0f);
+            a.direction = direction;
+            a.unitsPerPixel = unitsPerPixel;
+            a.screenLength = float(std::min(projectedLength, 90.0));
+            const ImVec2 end(screenPivot.x + a.direction.x * a.screenLength,
+                             screenPivot.y + a.direction.y * a.screenLength);
             dl->AddLine(screenPivot, end, colors[axis], 2.5f);
             dl->AddRectFilled(ImVec2(end.x - 6.0f, end.y - 6.0f),
                               ImVec2(end.x + 6.0f, end.y + 6.0f), colors[axis]);
@@ -409,7 +439,9 @@ private:
             const ImVec2 dir = axes[axis].direction;
             const float along = dx * dir.x + dy * dir.y;
             const float across = std::abs(dx * dir.y - dy * dir.x);
-            if (along >= 60.0f && along <= 88.0f && across <= 12.0f) {
+            if (along >= axes[axis].screenLength - 12.0f &&
+                along <= axes[axis].screenLength + 12.0f &&
+                across <= 12.0f) {
                 hit = axis;
                 break;
             }
@@ -430,22 +462,34 @@ private:
                ImGui::IsMouseClicked(ImGuiMouseButton_Right);
     }
 
-    bool stillLive() const
+    static bool modelStillLive(BaseVisualModel* target)
     {
+        if (!target) return false;
         bool live = false;
         GLContext::getGlContext()->visitModels(
-            [&](BaseVisualModel* model) { if (model == m_model) live = true; });
+            [&](BaseVisualModel* model) { if (model == target) live = true; });
         return live;
     }
 
+    bool stillLive() const { return modelStillLive(m_model); }
+
     void finish(bool commit)
     {
-        if (m_dragging && m_tool && stillLive())
+        if (m_dragging && m_tool && stillLive()) {
             m_tool->endTransform(commit);
+            if (commit && m_mode == Mode::Translate &&
+                (m_previewedTranslation[0] != 0.0 ||
+                 m_previewedTranslation[1] != 0.0 ||
+                 m_previewedTranslation[2] != 0.0)) {
+                m_undoModel = m_model;
+                m_undoTranslation = m_previewedTranslation;
+            }
+        }
         m_dragging = false;
         m_model = nullptr;
         m_tool = nullptr;
         m_axis = -1;
+        m_previewedTranslation = Vec3d(0, 0, 0);
     }
 
     Mode m_mode = Mode::None;
@@ -457,6 +501,9 @@ private:
     ImVec2 m_startMouse = ImVec2(0, 0);
     ImVec2 m_dragDirection = ImVec2(0, 0);
     double m_unitsPerPixel = 0;
+    Vec3d m_previewedTranslation = Vec3d(0, 0, 0);
+    BaseVisualModel* m_undoModel = nullptr; // non-owning; always liveness-checked
+    Vec3d m_undoTranslation = Vec3d(0, 0, 0);
 };
 
 } // namespace assist::gl

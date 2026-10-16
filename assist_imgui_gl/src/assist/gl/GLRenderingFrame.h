@@ -118,12 +118,12 @@ public:
 #else
         glGenTextures(1, &m_depthBuff);
         glBindTexture(GL_TEXTURE_2D, m_depthBuff);
+        // This depth/stencil texture has no mipmap chain. A mipmapped
+        // minification filter would make it incomplete when sampled.
         glTexParameteri(GL_TEXTURE_2D,
-                        GL_TEXTURE_MIN_FILTER,
-                        GL_LINEAR_MIPMAP_LINEAR);
+                        GL_TEXTURE_MIN_FILTER, GL_NEAREST);
         glTexParameteri(GL_TEXTURE_2D,
-                        GL_TEXTURE_MAG_FILTER,
-                        GL_LINEAR);
+                        GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         glTexImage2D(GL_TEXTURE_2D, 0,
                      GL_DEPTH24_STENCIL8,
                      sz_x, sz_y, 0,
@@ -137,6 +137,15 @@ public:
                                0);
 #endif
 
+        // Black views can also be caused by an incomplete framebuffer.
+        // Check only on creation/resize, not every rendered frame.
+        const GLenum framebufferStatus = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+        if (framebufferStatus != GL_FRAMEBUFFER_COMPLETE)
+            std::cerr << "[GLRenderingFrame] Incomplete framebuffer: 0x"
+                      << std::hex << framebufferStatus << std::dec << '\n';
+
+        // Neither FBO attachment may remain bound as a source texture.
+        glBindTexture(GL_TEXTURE_2D, 0);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
         m_viewportSize = Vec2d(sz_x, sz_y);
@@ -171,18 +180,23 @@ public:
         }
 
         glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
-        glBindTexture(GL_TEXTURE_2D, m_imageTexture);
+        // Leave SOFA-owned texture bindings and the active texture unit
+        // untouched. A blanket glBindTexture(..., 0) at frame startup loses
+        // textures in legacy renderers that bind during initialization.
+        // The only texture we must detach is a framebuffer attachment being
+        // simultaneously used as a sampling source (undefined feedback).
+        GLint boundTexture = 0;
+        glGetIntegerv(GL_TEXTURE_BINDING_2D, &boundTexture);
+        if (boundTexture == static_cast<GLint>(m_imageTexture) ||
+            boundTexture == static_cast<GLint>(m_depthBuff))
+            glBindTexture(GL_TEXTURE_2D, 0);
 
         glViewport(0, 0,
                    static_cast<GLsizei>(m_viewportSize[0]),
                    static_cast<GLsizei>(m_viewportSize[1]));
 
-        glTexParameteri(GL_TEXTURE_2D,
-                        GL_TEXTURE_MAG_FILTER,
-                        GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D,
-                        GL_TEXTURE_MIN_FILTER,
-                        GL_NEAREST);
+        // Sampling filters were set during initVisual; no per-frame change
+        // is needed, and in particular we must not bind the FBO color image.
         glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
 
         glClearColor(d_backgroundColor.getValue()[0],
@@ -190,14 +204,18 @@ public:
                      d_backgroundColor.getValue()[2],
                      1);
 
+        // Full-viewport clear must not inherit scissor/write masks or an
+        // obsolete clear depth from the preceding scene/ImGui render pass.
+        glDisable(GL_SCISSOR_TEST);
+        glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+        glDepthMask(GL_TRUE);
+        glClearDepth(1.0);
         glStencilMask(0xff);
         glClearStencil(0);
 
         glClear(GL_COLOR_BUFFER_BIT |
                 GL_DEPTH_BUFFER_BIT |
                 GL_STENCIL_BUFFER_BIT);
-
-        glClearDepth(1.0);
 
         const size_t count =
             size_t(int(m_viewportSize[0])) *
@@ -278,13 +296,18 @@ public:
             GLContext::getGlContext()->getBBox());
         m_visual_flags.get<LightFlags>()->postDraw(GLContext::getGlContext()->getBBox());
 
-        /*
-         * PASS 2: selected-object silhouette only.
-         *
-         * The color image is protected. The depth buffer is ignored.
-         * Every selected object writes stencil value 1.
-         */
-        renderSelectionMask();
+        // Derive the outline from PASS 1's saved, depth-tested picking IDs.
+        // A second GLContext::draw() was replaying shaders, textures and
+        // renderer-side state on selection, corrupting the next color pass.
+        // Do not draw objects again (or clear/reuse the stencil attachment).
+        std::vector<unsigned char> selectedById(m_pickModels.size(), 0);
+        for (size_t i = 0; i < m_pickModels.size(); ++i) {
+            auto* model = m_pickModels[i];
+            if (model && !model->isEmpty() &&
+                model->d_show.getValue() && model->isSelected())
+                selectedById[i] = 1;
+        }
+        m_selectedMask = selectedIdMask(m_pickStencil, selectedById);
 
         std::vector<OutlineRun> outline;
 
@@ -585,6 +608,56 @@ public:
         return true;
     }
 
+    // Differential camera projection of an intrinsic WORLD axis. This does
+    // not project a distant endpoint (which could cross the eye/near plane
+    // and make an axis appear to flip). The derivative of clip.xy/clip.w at
+    // the selected pivot always gives the local positive world direction.
+    bool projectWorldAxis(const Vec3d& pivot, int axis,
+                          ImVec2& screenDirection,
+                          double& worldUnitsPerPixel) const
+    {
+        if (axis < 0 || axis >= 3 ||
+            m_viewportSize[0] <= 0 || m_viewportSize[1] <= 0 ||
+            m_imageRectSize.x <= 0 || m_imageRectSize.y <= 0)
+            return false;
+
+        const double point[4] = {pivot[0], pivot[1], pivot[2], 1.0};
+        const double direction[4] = {
+            axis == 0 ? 1.0 : 0.0,
+            axis == 1 ? 1.0 : 0.0,
+            axis == 2 ? 1.0 : 0.0, 0.0
+        };
+        const auto multiply = [](const GLdouble* matrix, const double* v,
+                                 double* out) {
+            for (int row = 0; row < 4; ++row)
+                out[row] = matrix[row] * v[0] +
+                           matrix[row + 4] * v[1] +
+                           matrix[row + 8] * v[2] +
+                           matrix[row + 12] * v[3];
+        };
+
+        double viewPoint[4], viewAxis[4], clipPoint[4], clipAxis[4];
+        multiply(m_modelview, point, viewPoint);
+        multiply(m_modelview, direction, viewAxis);
+        multiply(m_projection, viewPoint, clipPoint);
+        multiply(m_projection, viewAxis, clipAxis);
+        const double w = clipPoint[3];
+        if (!std::isfinite(w) || w <= 1.0e-9) return false;
+
+        const double invW2 = 1.0 / (w * w);
+        const double pixelX = 0.5 * m_imageRectSize.x *
+            (clipAxis[0] * w - clipPoint[0] * clipAxis[3]) * invW2;
+        const double pixelY = -0.5 * m_imageRectSize.y *
+            (clipAxis[1] * w - clipPoint[1] * clipAxis[3]) * invW2;
+        const double length = std::hypot(pixelX, pixelY);
+        if (!std::isfinite(length) || length < 1.0e-6) return false;
+
+        screenDirection = ImVec2(float(pixelX / length),
+                                 float(pixelY / length));
+        worldUnitsPerPixel = 1.0 / length;
+        return std::isfinite(worldUnitsPerPixel);
+    }
+
     // Screen-space arcball uses camera axes expressed in world coordinates.
     // Stored OpenGL modelview is column-major: the first and second rows are
     // camera right and camera up in world space.
@@ -645,92 +718,6 @@ private:
                      oldPackBuffer);
 
         glPopClientAttrib();
-    }
-
-
-    bool hasSelectedModel() const
-    {
-        for (auto *model : m_pickModels) {
-            if (model &&
-                !model->isEmpty() &&
-                model->d_show.getValue() &&
-                model->isSelected())
-                return true;
-        }
-
-        return false;
-    }
-
-
-    void renderSelectionMask()
-    {
-        const int w = int(m_viewportSize[0]);
-        const int h = int(m_viewportSize[1]);
-
-        if (w <= 0 || h <= 0) {
-            m_selectedMask.clear();
-            return;
-        }
-
-        const size_t count =
-            size_t(w) * size_t(h);
-
-        m_selectedMask.assign(count, 0);
-
-        if (!hasSelectedModel())
-            return;
-
-        glPushAttrib(GL_ALL_ATTRIB_BITS);
-
-        /*
-         * Restore the exact camera matrices used by the normal pass.
-         */
-        glMatrixMode(GL_PROJECTION);
-        glPushMatrix();
-        glLoadMatrixd(m_projection);
-
-        glMatrixMode(GL_MODELVIEW);
-        glPushMatrix();
-        glLoadMatrixd(m_modelview);
-
-        /*
-         * Reuse only the stencil attachment.
-         *
-         * The normal picking stencil is already stored in m_pickStencil.
-         */
-        glStencilMask(0xff);
-        glClearStencil(0);
-        glClear(GL_STENCIL_BUFFER_BIT);
-
-        glDisable(GL_DEPTH_TEST);
-        glDepthMask(GL_FALSE);
-        glColorMask(GL_FALSE,
-                    GL_FALSE,
-                    GL_FALSE,
-                    GL_FALSE);
-
-        /*
-         * BaseVisualModel::do_draw()/do_drawTransparent() will only call draw
-         * for selected models and will force stencil value 1.
-         */
-        m_visual_flags.selectionMaskPass = true;
-        m_visual_flags.pickModels = nullptr;
-
-        GLContext::getGlContext()->draw(&m_visual_flags, true);
-
-        m_visual_flags.selectionMaskPass = false;
-
-        readStencil(m_selectedMask);
-
-        glMatrixMode(GL_MODELVIEW);
-        glPopMatrix();
-
-        glMatrixMode(GL_PROJECTION);
-        glPopMatrix();
-
-        glMatrixMode(GL_MODELVIEW);
-
-        glPopAttrib();
     }
 
 

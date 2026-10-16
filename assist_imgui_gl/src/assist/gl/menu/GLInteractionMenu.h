@@ -101,6 +101,18 @@ public:
             id++;
         }
 
+        // A factory-created interaction is owned by OpenGlViewer and is not
+        // necessarily in GLContext's scene-owned interaction list. Include it
+        // explicitly so the Combo shows "Move Object" at startup rather than
+        // misleadingly displaying "NO INTERACTION".
+        if (interaction && getGLViewer()->isDynamicInteraction()) {
+            interaction_name.push_back(interaction->getClassName());
+            interaction_ptr.push_back(interaction);
+            m_selected_id_interaction = id++;
+        } else if (!interaction) {
+            m_selected_id_interaction = 0;
+        }
+
         if (m_selected_id_interaction>=interaction_name.size()) m_selected_id_interaction = 0;
         bool hasSelected_interaction = visual::comboSelection(interaction_name,m_selected_id_interaction,std::string("Avalaible Interaction"));
         if(hasSelected_interaction) {
@@ -115,7 +127,12 @@ public:
 //                m_interaction = m_local_interaction.get();
             } else {
                 auto interaction = interaction_ptr[m_selected_id_interaction-InteractionFactory::getRegisteredKeys().size()-1];
-                getGLViewer()->setModelInteraction(interaction);
+                // Never convert the active dynamic interaction into a raw
+                // model pointer: doing so drops the owner's shared_ptr and
+                // leaves GLRenderingFrame with a dangling interaction.
+                if (!(interaction == getGLViewer()->getInteraction() &&
+                      getGLViewer()->isDynamicInteraction()))
+                    getGLViewer()->setModelInteraction(interaction);
 //                m_local_interaction = NULL;
 //                m_interaction = interaction_ptr[m_selected_id_interaction-InteractionFactory::getRegisteredKeys().size()-1];
             }
@@ -193,16 +210,19 @@ public:
             if (auto* move = dynamic_cast<MoveObjectInteraction*>(interaction)) {
                 using Mode = MoveObjectInteraction::Mode;
                 ImGui::TextUnformatted("Move Object");
+                ImGui::SameLine();
+                if (ImGui::SmallButton("Deactivate"))
+                    move->setMode(Mode::None);
                 const bool horizontal = ImGui::GetContentRegionAvail().x > 350.0f;
-                if (ImGui::RadioButton("Translate (T)", move->mode() == Mode::Translate))
+                if (ImGui::RadioButton("Translate", move->mode() == Mode::Translate))
                     move->setMode(Mode::Translate);
                 if (horizontal) ImGui::SameLine();
-                if (ImGui::RadioButton("Rotate (R)", move->mode() == Mode::Rotate))
+                if (ImGui::RadioButton("Rotate", move->mode() == Mode::Rotate))
                     move->setMode(Mode::Rotate);
                 if (horizontal) ImGui::SameLine();
-                if (ImGui::RadioButton("Scale (S)", move->mode() == Mode::Scale))
+                if (ImGui::RadioButton("Scale", move->mode() == Mode::Scale))
                     move->setMode(Mode::Scale);
-                ImGui::TextDisabled("T / R / S: switch mode over the OpenGL view");
+                ImGui::TextDisabled("Ctrl+T / Ctrl+R / Ctrl+S in the OpenGL view");
                 ImGui::Separator();
             }
             for (auto p : interaction->getInteractionParams()) {

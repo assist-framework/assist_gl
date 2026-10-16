@@ -5,6 +5,23 @@
 namespace assist::gl {
 // Horizontal runs in framebuffer coordinates, for a silhouette outside the mask.
 struct OutlineRun { int x, y, width; };
+// Convert the already-rendered, depth-tested picking IDs into a silhouette.
+// IDs are 1-based indices into the renderer's pickModels list; index zero is
+// background. This avoids rendering selected textured/shaded geometry TWICE.
+// Selected parts obscured by another surface are intentionally not outlined.
+inline std::vector<unsigned char> selectedIdMask(
+    const std::vector<unsigned char>& pickIds,
+    const std::vector<unsigned char>& selectedById)
+{
+    std::vector<unsigned char> mask(pickIds.size(), 0);
+    for (size_t i = 0; i < pickIds.size(); ++i) {
+        const unsigned id = pickIds[i];
+        if (id > 0 && id <= selectedById.size() && selectedById[id - 1])
+            mask[i] = 1;
+    }
+    return mask;
+}
+
 inline std::vector<OutlineRun> selectionOutline(const std::vector<unsigned char> & mask,
                                                int width, int height, int radius = 2) {
     if (width <= 0 || height <= 0 || mask.size() != size_t(width) * height) return {};
