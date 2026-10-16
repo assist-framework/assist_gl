@@ -1,4 +1,5 @@
 #include <assist/gl/GLMenu.h>
+#include <assist/gl/GLContext.h>
 #include <assist/visual/imgui.h>
 #include <assist/visual/Utils.h>
 
@@ -17,7 +18,7 @@ int GLMenu::addMenu(size_t id, std::function<BaseMenuGL::SPtr()> f) {
 }
 
 GLMenu::GLMenu(OpenGlViewer *f)
-: d_menuWidth(_init(400.0f,"menu_width","menu width"))
+: d_menuWidth(_init(460.0f,"menu_width","menu width"))
 // , m_rendering_factor(1.0)
 , m_frame(f)
 {
@@ -62,14 +63,28 @@ void GLMenu::post_draw_gl() {
 
 
 void GLMenu::ShowMenu() {
-    ImGui::BeginTabBar("GLViewMenuBar",ImGuiTabBarFlags_Reorderable);
+    // Picking happens at the end of OpenGlViewer::draw, after this menu. On
+    // the next frame open Selection so the object inspector is immediately
+    // visible instead of leaving the user on Interaction or Rendering.
+    BaseVisualModel* selected = GLContext::getGlContext()->selectedModel();
+    if (selected != m_lastSelectedVisual) {
+        m_lastSelectedVisual = selected;
+        if (selected) m_focusSelectedTab = true;
+    }
+
+    ImGui::BeginTabBar("GLViewMenuBar", ImGuiTabBarFlags_Reorderable);
     for (auto it=m_menu.cbegin();it!=m_menu.cend();it++) {
-        if (ImGui::BeginTabItem(it->second->name())) {
+        const bool focus = m_focusSelectedTab &&
+                           std::string(it->second->name()) == "Selection";
+        if (ImGui::BeginTabItem(it->second->name(),
+                nullptr, focus ? ImGuiTabItemFlags_SetSelected
+                               : ImGuiTabItemFlags_None)) {
             it->second->draw_menu();
             ImGui::EndTabItem();
         }
     }
     ImGui::EndTabBar();
+    m_focusSelectedTab = false;
 }
 
 

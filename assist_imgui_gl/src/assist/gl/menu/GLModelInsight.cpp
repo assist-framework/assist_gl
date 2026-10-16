@@ -207,6 +207,20 @@ bool GLModelInsight::isDisplayable(const visual::ImGuiHierarchyNode& entry, cons
     return visual::hierarchy_matches(entry, filter);
 }
 
+// Used only on a new viewport selection to expose the selected object's
+// ancestors in the navigation tree; avoid re-expanding on every frame.
+static bool containsPickedVisual(const visual::ImGuiHierarchyNode& node,
+                                  const BaseVisualModel* picked)
+{
+    if (!picked) return false;
+    const auto& item = static_cast<const GLHierarchyAdapter&>(node);
+    if (item.visualModel() == picked) return true;
+    for (const auto* child : node.hierarchyChildren()) {
+        if (child && containsPickedVisual(*child, picked)) return true;
+    }
+    return false;
+}
+
 void GLModelInsight::draw_menu()
 {
     syncSelectionFromOpenGL();
@@ -219,6 +233,7 @@ void GLModelInsight::draw_menu()
     if (!has_selection) {
         ImGui::BeginChild("GLModelInsight", ImGui::GetContentRegionAvail(), true);
         showNavigation();
+        m_focusNavigation = false;
         ImGui::EndChild();
         return;
     }
@@ -250,6 +265,7 @@ void GLModelInsight::draw_menu()
                       true,
                       ImGuiWindowFlags_HorizontalScrollbar);
     showNavigation();
+    m_focusNavigation = false;
     ImGui::EndChild();
 
     ImGui::BeginChild("WidgetInsight",
@@ -277,9 +293,23 @@ void GLModelInsight::syncSelectionFromOpenGL()
         m_selected_visual = selected;
         m_selected_model = nullptr;
         if (auto * owner = dynamic_cast<OwnerVisualModel *>(selected)) {
-            if (auto * node = dynamic_cast<core::BaseNode *>(owner->getOwner()))
-                m_selected_model = node;
+            if (auto * dataOwner = owner->getOwner()) {
+                if (auto * node = dynamic_cast<core::BaseNode *>(dataOwner)) {
+                    m_selected_model = node;
+                } else {
+                    // External SOFA objects also have a real owner/inspector:
+                    // picking them must not show a Visual Model tab alone.
+                    m_selected_external_identity = dataOwner;
+                    m_selected_external = {nullptr, "opengl", selected, dataOwner,
+                                            {}, {}, {}};
+                    visual::resolve_inspector_owner_data(dataOwner, m_selected_external);
+                }
+            }
         }
+        // The menu is drawn one frame after GL picking. Expand ancestors
+        // once and reveal the selected row in the left navigation.
+        m_focusNavigation = true;
+        m_filter[0] = '\0';
         return;
     }
 
@@ -335,8 +365,26 @@ void GLModelInsight::showObject(const visual::ImGuiHierarchyNode& entry, const s
         visual::resolve_inspector_owner_data(item.owner(), m_selected_external);
     }
 
+    // 'children' owns raw pointers into entry's transient adapter cache.
+    // Calling containsPickedVisual(entry, ...) would call
+    // entry.hierarchyChildren() a SECOND time, clearing that cache and
+    // leaving every pointer in 'children' dangling (selection-time crash).
+    // Search from the already-materialized children instead.
+    if (m_focusNavigation && hasVisibleChildren) {
+        bool containsSelection = false;
+        for (const auto* child : children) {
+            if (child && containsPickedVisual(*child, m_selected_visual)) {
+                containsSelection = true;
+                break;
+            }
+        }
+        if (containsSelection)
+            ImGui::SetNextItemOpen(true, ImGuiCond_Always);
+    }
     const bool opened = visual::draw_navigation_row(
         const_cast<visual::ImGuiHierarchyNode&>(entry), hasVisibleChildren, *this);
+    if (m_focusNavigation && item.visualModel() == m_selected_visual)
+        ImGui::SetScrollHereY(0.45f);
     if (hasVisibleChildren && opened) {
         for (auto* child : children)
             if (child && isDisplayable(*child, filter)) showObject(*child, filter);
@@ -363,7 +411,7 @@ void GLModelInsight::navigationSelect(visual::ImGuiHierarchyNode& entry) {
         return;
     }
     m_selected_model = nullptr;
-    m_selected_visual = nullptr;
+    m_selected_visual = realVisual;
     m_selected_external_identity = entry.hierarchyId();
     m_selected_external = {nullptr, "opengl", realVisual, {}, {}, {}, {}};
     m_selected_external.data_object = item.owner();
@@ -371,7 +419,9 @@ void GLModelInsight::navigationSelect(visual::ImGuiHierarchyNode& entry) {
     m_selected_external.display_type = entry.hierarchyType();
     visual::resolve_inspector_owner_data(item.owner(), m_selected_external);
     if (auto* glContext = GLContext::getGlContext()) {
-        glContext->select(nullptr, false);
+        // Selecting an external SOFA visual from the navigation must retain
+        // its GL selection, otherwise TranslateGizmo never sees it.
+        glContext->select(realVisual, ImGui::GetIO().KeyShift);
         m_last_gl_selection = glContext->selectedModel();
     }
 }
@@ -455,7 +505,20 @@ void GLModelInsight::showNavigation()
 void GLModelInsight::showSelection()
 {
     visual::InspectorContext inspector{m_selected_model, "opengl", m_selected_visual, {}, {}, {}, {}};
-    if (m_selected_external_identity && m_selected_external.data_object)
+    // Canvas picking selects the visual model, not a BaseNode. Reconstruct
+    // its external owner every draw so Data/Logs/Info are available and the
+    // inspector does not silently degrade to Visual Model only.
+    if (m_selected_visual && !m_selected_model) {
+        if (auto* ownerVisual = dynamic_cast<OwnerVisualModel*>(m_selected_visual)) {
+            if (auto* owner = ownerVisual->getOwner()) {
+                inspector.data_object = owner;
+                inspector.display_name = m_selected_visual->getName();
+                inspector.display_type = m_selected_visual->getClassName();
+                visual::resolve_inspector_owner_data(owner, inspector);
+            }
+        }
+    }
+    if (!m_selected_visual && m_selected_external_identity && m_selected_external.data_object)
         inspector = m_selected_external;
     visual::draw_inspector_tabs(inspector);
 }

@@ -8,6 +8,9 @@
 #include <assist/gl/camera/AbsoluteCamera.h>
 #include <assist/gl/GLRenderingFrame.h>
 #include <assist/gl/OpenGlViewer.h>
+#include <assist/gl/interaction/TransformInteraction.h>
+#include <cstring>
+#include <algorithm>
 
 namespace assist::gl {
 
@@ -70,7 +73,7 @@ public:
     }
 
     void selectInteraction() {
-        ImGui::PushItemWidth(ImGui::CalcTextSize("Interaction").x * 1.5);
+        ImGui::PushItemWidth(-1.0f); // full sidebar width for long interaction names
 
         std::vector<std::string> interaction_name;// = CameraFactory::getCameraKeys();
         std::vector<BaseInteraction*> interaction_ptr;
@@ -78,7 +81,14 @@ public:
         interaction_name.push_back("NO INTERACTION");
 
         for (auto it=InteractionFactory::getRegisteredKeys().cbegin();it!=InteractionFactory::getRegisteredKeys().cend();it++) {
-            interaction_name.push_back(std::string("Create ") + (*it));
+            std::string label = *it;
+            constexpr const char* suffix = "Interaction";
+            if (label.size() > std::strlen(suffix) &&
+                label.compare(label.size() - std::strlen(suffix),
+                              std::strlen(suffix), suffix) == 0)
+                label.erase(label.size() - std::strlen(suffix));
+            if (label == "MoveObject") label = "Move Object";
+            interaction_name.push_back(std::string("Create ") + label);
         }
 
         auto interaction = getGLViewer()->getInteraction();
@@ -121,7 +131,7 @@ public:
 
         ImGui::BeginChild("Camera",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_ResizeY|ImGuiChildFlags_FrameStyle);
 
-        if (ImGui::TreeNodeEx("Camera",ImGuiTreeNodeFlags_DefaultOpen)) {
+        if (ImGui::TreeNodeEx("Camera")) { // collapsed initially; leave room for stiffness
 
     //        Vector3 pos = camera->getPosition();
     //        Quat ori = camera->getOrientation();
@@ -145,9 +155,10 @@ public:
                 ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_ResizeY);
 
                 ImGui::Text("%s",p->getName());
-
+                ImGui::PushItemWidth(-1.0f);
                 auto widget = visual::get_widget(p);
                 if (widget) widget->draw();
+                ImGui::PopItemWidth();
 
                 ImGui::EndChild();
                 ImGui::PopID();
@@ -164,18 +175,45 @@ public:
 
         BaseInteraction * interaction = m_interaction;
 
-        ImGui::BeginChild("Interaction",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_ResizeY|ImGuiChildFlags_FrameStyle);
+        // An auto-resizing child here used to be squeezed below the camera
+        // controls. Reserve a readable, vertically resizable pane so widgets
+        // such as plane-interaction stiffness are visible and scrollable.
+        const float availableHeight = ImGui::GetContentRegionAvail().y;
+        const bool moveObject = dynamic_cast<MoveObjectInteraction*>(interaction) != nullptr;
+        const float editorHeight = moveObject ? 125.0f
+            : std::max(300.0f, availableHeight > 0.0f
+                                        ? availableHeight - 10.0f : 300.0f);
+        ImGui::BeginChild("Interaction", ImVec2(0, editorHeight),
+                          ImGuiChildFlags_Borders |
+                          ImGuiChildFlags_ResizeY |
+                          ImGuiChildFlags_FrameStyle);
 
 
         if (ImGui::TreeNodeEx("Interaction",ImGuiTreeNodeFlags_DefaultOpen)) {
+            if (auto* move = dynamic_cast<MoveObjectInteraction*>(interaction)) {
+                using Mode = MoveObjectInteraction::Mode;
+                ImGui::TextUnformatted("Move Object");
+                const bool horizontal = ImGui::GetContentRegionAvail().x > 350.0f;
+                if (ImGui::RadioButton("Translate (T)", move->mode() == Mode::Translate))
+                    move->setMode(Mode::Translate);
+                if (horizontal) ImGui::SameLine();
+                if (ImGui::RadioButton("Rotate (R)", move->mode() == Mode::Rotate))
+                    move->setMode(Mode::Rotate);
+                if (horizontal) ImGui::SameLine();
+                if (ImGui::RadioButton("Scale (S)", move->mode() == Mode::Scale))
+                    move->setMode(Mode::Scale);
+                ImGui::TextDisabled("T / R / S: switch mode over the OpenGL view");
+                ImGui::Separator();
+            }
             for (auto p : interaction->getInteractionParams()) {
                 ImGui::PushID(p);
                 ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_ResizeY);
 
                 ImGui::Text("%s",p->getName());
-
+                ImGui::PushItemWidth(-1.0f);
                 auto widget = visual::get_widget(p);
                 if (widget) widget->draw();
+                ImGui::PopItemWidth();
 
                 ImGui::EndChild();
                 ImGui::PopID();

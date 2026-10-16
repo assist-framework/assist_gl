@@ -3,6 +3,8 @@
 #include <assist/core/model/nodes/DataNode.h>
 #include <assist/gl/visual/VisualFlags.h>
 #include <assist/gl/type/BoundingBox.h>
+#include <utility>
+#include <vector>
 
 namespace assist::gl {
 
@@ -21,6 +23,7 @@ public:
 
 private:
     bool m_selected = false;
+    std::vector<VisualCategory> m_displayCategories;
 
 public:
     BaseVisualModel()
@@ -35,6 +38,29 @@ public:
     virtual Iterable<BaseVisualModel> getChilds() = 0;
 
     virtual bool hasChild() { return !getChilds().empty(); }
+
+    // Plugins may call this in their visual-model constructors.
+    // Duplicate names create only one checkbox, even across plugins.
+    void addDisplayCategory(std::string name, bool enabledByDefault = true) {
+        if (name.empty()) return;
+        for (auto& category : m_displayCategories) {
+            if (category.name == name) {
+                category.enabledByDefault =
+                    category.enabledByDefault && enabledByDefault;
+                return;
+            }
+        }
+        m_displayCategories.push_back(VisualCategory{std::move(name), enabledByDefault});
+    }
+
+    const std::vector<VisualCategory>& displayCategories() const {
+        return m_displayCategories;
+    }
+
+    bool isDrawEnabled(VisualFlags* flags) const {
+        return d_show.getValue() &&
+               flags->get<ModelDisplayFlags>()->permits(displayCategories());
+    }
 
     // Override to true for purely structural nodes that never render anything.
     virtual bool isEmpty() const { return false; }
@@ -151,7 +177,7 @@ protected:
 
     void do_preDraw(VisualFlags *cam)
     {
-        if (d_show.getValue()) {
+        if (isDrawEnabled(cam)) {
             if (cam->selectionMaskPass) {
                 /*
                  * preDraw/fwdDraw may be required for renderer state
@@ -182,7 +208,7 @@ protected:
 
     void do_draw(VisualFlags *cam)
     {
-        if (d_show.getValue() && !isEmpty()) {
+        if (isDrawEnabled(cam) && !isEmpty()) {
 
             // In the mask pass, unselected models do not render at all.
             if (!cam->selectionMaskPass || isSelected()) {
@@ -209,7 +235,7 @@ protected:
 
     void do_drawTransparent(VisualFlags *cam)
     {
-        if (d_show.getValue() && !isEmpty()) {
+        if (isDrawEnabled(cam) && !isEmpty()) {
 
             // Same policy as the opaque pass.
             if (!cam->selectionMaskPass || isSelected()) {
@@ -241,7 +267,7 @@ protected:
          * selection silhouette. Helpers, overlays, grids, debug drawings,
          * bwdDraw(), etc. are outside both masks.
          */
-        if (d_show.getValue()) {
+        if (isDrawEnabled(cam)) {
             glPushAttrib(
                 GL_STENCIL_BUFFER_BIT |
                 GL_DEPTH_BUFFER_BIT |

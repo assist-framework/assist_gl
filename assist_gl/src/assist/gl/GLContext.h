@@ -83,6 +83,18 @@ public:
                 live.push_back(model);
         });
 
+        // Aggregate plugin-defined model categories for THIS viewer.
+        // Do this before the render passes, not in constructors or init().
+        auto* categoryFlags = flag->get<ModelDisplayFlags>();
+        categoryFlags->resetRegisteredCategories();
+        for (auto* model : live) {
+            if (model->displayCategories().empty())
+                categoryFlags->registerCategory(VisualCategory{"Other models", true});
+            else
+                for (const auto& category : model->displayCategories())
+                    categoryFlags->registerCategory(category);
+        }
+
         // FIRST initialize every newly discovered model. Computing a SOFA
         // node's bounds while its children are still uninitialized freezes
         // an empty/provisional bbox in the cache.

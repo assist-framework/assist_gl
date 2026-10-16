@@ -14,6 +14,7 @@ namespace assist::gl {
 
 class OpenGlViewer;
 class GLMenu;
+class BaseVisualModel;
 
 class BaseMenuGL : public core::ParamsContainer {
     friend class GLMenu;
@@ -45,6 +46,10 @@ public:
     core::Params<float> d_menuWidth;
 
     GLMenu(OpenGlViewer * f);
+
+    // The OpenGL picker can change the selected model after the left pane is drawn.
+    // Focus the Selection tab on the following ImGui frame.
+    void focusSelectionOnNextDraw() { m_focusSelectedTab = true; }
 
     ImVec2 do_split_menu_draw() {
         auto size_avail = ImGui::GetContentRegionAvail();
@@ -88,6 +93,8 @@ public:
 private:
     std::map<size_t,BaseMenuGL::SPtr> m_menu;
     OpenGlViewer * m_frame;
+    BaseVisualModel* m_lastSelectedVisual = nullptr; // comparison only
+    bool m_focusSelectedTab = false;
 
     void ShowMenu();
 

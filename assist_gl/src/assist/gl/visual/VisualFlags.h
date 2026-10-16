@@ -8,6 +8,11 @@
 #include <GL/glu.h>
 
 #include <array>
+#include <iomanip>
+#include <map>
+#include <string>
+#include <utility>
+#include <cstdint>
 #include <cmath>
 #include <vector>
 
@@ -53,6 +58,89 @@ public:
 
     template<class T>
     inline T * get() { return m_internal_data.get_or_create<T>(); }
+};
+
+
+// Models declare categories by name; the viewer consolidates them by key.
+struct VisualCategory {
+    std::string name;
+    bool enabledByDefault = true;
+};
+
+// Serialize user preferences separately from defaults supplied by plugins.
+struct ModelCategoryOverrides {
+    std::map<std::string, bool> values;
+
+    friend std::ostream& operator<<(std::ostream& out, const ModelCategoryOverrides& state) {
+        out << state.values.size();
+        for (const auto& entry : state.values)
+            out << ' ' << std::quoted(entry.first) << ' ' << entry.second;
+        return out;
+    }
+
+    friend std::istream& operator>>(std::istream& in, ModelCategoryOverrides& state) {
+        size_t count = 0;
+        if (!(in >> count)) return in;
+        std::map<std::string, bool> values;
+        for (size_t i = 0; i < count; ++i) {
+            std::string name;
+            bool visible = false;
+            if (!(in >> std::quoted(name) >> visible)) return in;
+            values[name] = visible;
+        }
+        state.values = std::move(values);
+        return in;
+    }
+};
+
+class ModelDisplayFlags : public DisplayFlag {
+public:
+    Params<ModelCategoryOverrides> d_categories;
+
+    ModelDisplayFlags()
+        : d_categories(_init(ModelCategoryOverrides{}, "categories",
+                             "Visual category visibility overrides"))
+    {}
+
+    const char* getName() override { return "Models"; }
+
+    // Rebuilt for each view from the currently live visual models.
+    void resetRegisteredCategories() { m_defaults.clear(); }
+
+    void registerCategory(const VisualCategory& category) {
+        if (category.name.empty()) return;
+        auto [it, inserted] = m_defaults.emplace(category.name, category.enabledByDefault);
+        // For conflicting defaults, false wins regardless of visit order.
+        if (!inserted) it->second = it->second && category.enabledByDefault;
+    }
+
+    const std::map<std::string, bool>& registeredCategories() const { return m_defaults; }
+
+    bool isEnabled(const VisualCategory& category) const {
+        if (category.name.empty()) return true;
+        const auto& overrides = d_categories.getValue().values;
+        if (auto it = overrides.find(category.name); it != overrides.end())
+            return it->second;
+        if (auto it = m_defaults.find(category.name); it != m_defaults.end())
+            return it->second;
+        return category.enabledByDefault;
+    }
+
+    void setEnabled(const std::string& name, bool enabled) {
+        auto state = d_categories.getValue();
+        state.values[name] = enabled;
+        d_categories.setValue(state);
+    }
+
+    bool permits(const std::vector<VisualCategory>& categories) const {
+        if (categories.empty()) return isEnabled(VisualCategory{"Other models", true});
+        for (const auto& category : categories)
+            if (!isEnabled(category)) return false;
+        return true;
+    }
+
+private:
+    std::map<std::string, bool> m_defaults;
 };
 
 

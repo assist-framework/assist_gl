@@ -9,6 +9,8 @@
 #include <assist/gl/GLContext.h>
 #include <assist/gl/GLMenu.h>
 #include <assist/gl/GLRenderingFrame.h>
+#include <assist/gl/interaction/TranslateGizmo.h>
+#include <assist/gl/interaction/TransformInteraction.h>
 
 //#define RENDER_BUFFER
 
@@ -44,12 +46,39 @@ public:
         m_menu.post_draw_gl();
         m_opengl.postDraw();
 
+        // Move Object is ONE Interaction alongside SofaSpring. Its three
+        // radio-button modes live on the interaction itself, not in the
+        // model factory or the visual inspector.
+        auto* move = dynamic_cast<MoveObjectInteraction*>(getInteraction());
+        if (move && !m_translateGizmo.dragging()) {
+            const auto& io = ImGui::GetIO();
+            const auto origin = m_opengl.imageRectOrigin();
+            const auto size = m_opengl.imageRectSize();
+            const bool overImage = ImGui::IsWindowHovered() &&
+                ImGui::IsMouseHoveringRect(
+                    origin, ImVec2(origin.x + size.x, origin.y + size.y));
+            // Avoid stealing shortcuts from text editors, other panels or
+            // Ctrl/Alt/Shift-modified application commands.
+            if (overImage && !io.WantTextInput && !ImGui::IsAnyItemActive() &&
+                !io.KeyCtrl && !io.KeyAlt && !io.KeyShift && !io.KeySuper) {
+                if (ImGui::IsKeyPressed(ImGuiKey_T)) move->setMode(VisualTool::Mode::Translate);
+                else if (ImGui::IsKeyPressed(ImGuiKey_R)) move->setMode(VisualTool::Mode::Rotate);
+                else if (ImGui::IsKeyPressed(ImGuiKey_S)) move->setMode(VisualTool::Mode::Scale);
+            }
+        }
+        m_translateGizmo.setMode(move ? move->mode() : TranslateGizmo::Mode::None);
+
+        // Draw and interact with the selected object's handles. The mouse is
+        // captured for the whole gesture, even after leaving the viewport.
+        const bool toolCapturedMouse = m_translateGizmo.drawAndHandle(m_opengl);
+
         ImGui::EndChild();
 
         // Reserve the entire Alt+left gesture for picking, including its release.
         if (ImGui::GetIO().KeyAlt && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
             m_selectionGesture = true;
-        if (!m_selectionGesture) handleMouseEvents(ImGui::GetMousePos()-m_viewportTopLeft);
+        if (!m_selectionGesture && !toolCapturedMouse)
+            handleMouseEvents(ImGui::GetMousePos()-m_viewportTopLeft);
         if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) m_selectionGesture = false;
     }
 
@@ -129,6 +158,8 @@ public:
 
     GLRenderingFrame * getFrame() { return &m_opengl; }
 
+    TranslateGizmo* getTranslateGizmo() { return &m_translateGizmo; }
+
     GLMenu * getMenu() { return &m_menu; }
 
 private:
@@ -136,6 +167,7 @@ private:
     ImVec2 m_viewportTopLeft;
     GLRenderingFrame m_opengl;
     GLMenu m_menu;
+    TranslateGizmo m_translateGizmo;
 
     std::shared_ptr<BaseCamera> m_local_camera; //in cast the camera was created by the factory --> keep the pointer
     std::shared_ptr<BaseInteraction> m_local_interaction; //in cast the camera was created by the factory

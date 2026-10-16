@@ -63,6 +63,7 @@ private:
     core::BaseNode * m_selected_model;
     BaseVisualModel * m_selected_visual;
     BaseVisualModel * m_last_gl_selection;
+    bool m_focusNavigation = false;
     // External SOFA object selection is re-resolved during each tree render.
     // Do not retain its wrapper without verifying that the native item exists.
     const void* m_selected_external_identity = nullptr;

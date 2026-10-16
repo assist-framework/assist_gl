@@ -79,6 +79,21 @@ void menu_general(gl::GeneralFlags *flag)
 }
 
 
+void menu_models(gl::ModelDisplayFlags *flag)
+{
+    ImGui::TextDisabled("Categories are registered by live visual models.");
+    ImGui::TextDisabled("A model requires all of its categories to be enabled.");
+
+    for (const auto& entry : flag->registeredCategories()) {
+        bool visible = flag->isEnabled(gl::VisualCategory{entry.first, entry.second});
+        if (ImGui::Checkbox(entry.first.c_str(), &visible))
+            flag->setEnabled(entry.first, visible);
+    }
+
+    ImGui::TextDisabled("Per-object eye visibility remains independent.");
+}
+
+
 void menu_ligh(gl::LightFlags *flag)
 {
     bool cameraLight = flag->d_camera_light.getValue();
@@ -365,6 +380,7 @@ static void initPlugin(void) __attribute__((constructor));
 static void initPlugin(void)
 {
     GLMainMenuFactory::add<gl::GeneralFlags>(&menu_general);
+    GLMainMenuFactory::add<gl::ModelDisplayFlags>(&menu_models);
     GLMainMenuFactory::add<gl::LightFlags>(&menu_ligh);
     GLMenu::addMenu<RenderingMenu>(1);
 }

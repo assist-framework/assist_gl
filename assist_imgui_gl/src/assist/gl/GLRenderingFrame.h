@@ -50,6 +50,7 @@ public:
         });
 
         m_visual_flags.get<GeneralFlags>();
+        m_visual_flags.get<ModelDisplayFlags>();
     }
 
     double get_rendering_factor() { return m_rendering_factor; }
@@ -316,6 +317,8 @@ public:
 
         const ImVec2 origin = ImGui::GetItemRectMin();
         const ImVec2 size = ImGui::GetItemRectSize();
+        m_imageRectOrigin = origin;
+        m_imageRectSize = size;
 
         if (m_viewportSize[0] > 0 &&
             m_viewportSize[1] > 0) {
@@ -555,6 +558,43 @@ public:
         }
     }
 
+    const ImVec2& imageRectOrigin() const { return m_imageRectOrigin; }
+    const ImVec2& imageRectSize() const { return m_imageRectSize; }
+
+    // Project through the SAME camera matrices as the rendered picking pass.
+    // The output uses ImGui screen coordinates, not framebuffer coordinates.
+    bool projectWorldPoint(const Vec3d& world, ImVec2& screen) const
+    {
+        if (m_viewportSize[0] <= 0 || m_viewportSize[1] <= 0 ||
+            m_imageRectSize.x <= 0 || m_imageRectSize.y <= 0)
+            return false;
+
+        const GLint viewport[4] = {
+            0, 0, int(m_viewportSize[0]), int(m_viewportSize[1])
+        };
+        GLdouble x = 0, y = 0, z = 0;
+        if (gluProject(world[0], world[1], world[2], m_modelview,
+                       m_projection, viewport, &x, &y, &z) != GL_TRUE ||
+            !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z) ||
+            z < 0.0 || z > 1.0)
+            return false;
+
+        screen.x = m_imageRectOrigin.x + float(x / m_viewportSize[0]) * m_imageRectSize.x;
+        screen.y = m_imageRectOrigin.y +
+                   float(1.0 - y / m_viewportSize[1]) * m_imageRectSize.y;
+        return true;
+    }
+
+    // Screen-space arcball uses camera axes expressed in world coordinates.
+    // Stored OpenGL modelview is column-major: the first and second rows are
+    // camera right and camera up in world space.
+    Vec3d cameraRightWorld() const {
+        return Vec3d(m_modelview[0], m_modelview[4], m_modelview[8]);
+    }
+    Vec3d cameraUpWorld() const {
+        return Vec3d(m_modelview[1], m_modelview[5], m_modelview[9]);
+    }
+
     const Vec2d &getViewPort()
     {
         return m_viewportSize;
@@ -735,6 +775,8 @@ private:
 private:
     GLdouble m_projection[16] = {};
     GLdouble m_modelview[16] = {};
+    ImVec2 m_imageRectOrigin = ImVec2(0, 0);
+    ImVec2 m_imageRectSize = ImVec2(0, 0);
 
     GLuint m_frameBuff;
     GLuint m_depthBuff;
