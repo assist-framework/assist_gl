@@ -46,11 +46,11 @@ namespace AST_BaseVisualModel {
             c->bind(bvm);
 
             // std::cerr << "[AST DEBUG][View] lookup child parent='" << bvm->getName()
-                      // << "' class='" << c->getClassName() << "' name='" << name << "'" << std::endl;
+            //           << "' class='" << c->getClassName() << "' name='" << name << "'" << std::endl;
             auto vm = bvm->getChild(c->getClassName(),name);
             if (vm == NULL) {
-                std::cerr << "[Ast Loader] Cannot find visual model with className " << c->getClassName() << " and name " << name << std::endl;
-                std::cerr << "[AST DEBUG][View] available children of '" << bvm->getName() << "':";
+                // std::cerr << "[Ast Loader] Cannot find visual model with className " << c->getClassName() << " and name " << name << std::endl;
+                // std::cerr << "[AST DEBUG][View] available children of '" << bvm->getName() << "':";
                 for(auto * available:bvm->getChilds())
                     std::cerr << " [" << available->getClassName() << ":" << available->getName() << "]";
                 std::cerr << std::endl;
