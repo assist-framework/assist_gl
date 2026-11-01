@@ -29,7 +29,7 @@ public:
     const char * name() const override { return "Interaction"; }
 
     void selectCamera() {
-        ImGui::PushItemWidth(ImGui::CalcTextSize("AbsoluteCamera").x * 1.5);
+        ImGui::PushItemWidth(-1.0f); // fit the Camera section
 
         std::vector<std::string> camera_name;// = CameraFactory::getCameraKeys();
         std::vector<BaseCamera*> camera_ptr;
@@ -50,6 +50,15 @@ public:
             id++;
         }
 
+        // Keep factory-owned cameras in the selector as well: the default
+        // AbsoluteCamera is not part of the scene's available-camera list.
+        if (camera && getGLViewer()->isDynamicCamera()) {
+            camera_name.push_back(camera->getName());
+            camera_ptr.push_back(camera);
+            m_selected_id_camera = id++;
+        } else if (!camera) {
+            m_selected_id_camera = 0;
+        }
         if (m_selected_id_camera>=camera_name.size()) m_selected_id_camera = 0;
         bool hasSelected_camera = visual::comboSelection(camera_name,m_selected_id_camera,std::string("Avalaible Camera"));
         if(hasSelected_camera) {
@@ -64,7 +73,11 @@ public:
 //                m_camera = m_local_camera.get();
             } else {
                 auto camera = camera_ptr[m_selected_id_camera-CameraFactory::getCameraKeys().size()-1];
-                getGLViewer()->setModelCamera(camera);
+                // Do not demote a dynamic camera to a raw scene pointer,
+                // otherwise it loses its owning shared_ptr.
+                if (!(camera == getGLViewer()->getCamera() &&
+                      getGLViewer()->isDynamicCamera()))
+                    getGLViewer()->setModelCamera(camera);
 //                m_local_camera = NULL;
 //                m_camera = camera_ptr[m_selected_id_camera-CameraFactory::getCameraKeys().size()-1];
             }
@@ -249,10 +262,25 @@ public:
     }
 
     void draw_menu() override {
+        // Each section owns its selector AND its parameter widgets.
+        ImGui::BeginChild("##CameraSection", ImVec2(0, 0),
+            ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Borders |
+            ImGuiChildFlags_FrameStyle);
+        ImGui::TextUnformatted("Camera");
         selectCamera();
-        selectInteraction();
+        ImGui::TextDisabled("Ctrl+P: next available camera");
         showCamera();
+        ImGui::EndChild();
+
+        ImGui::Spacing();
+
+        ImGui::BeginChild("##InteractionSection", ImVec2(0, 0),
+            ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Borders |
+            ImGuiChildFlags_FrameStyle);
+        ImGui::TextUnformatted("Interaction");
+        selectInteraction();
         showInteraction();
+        ImGui::EndChild();
     }
 
 

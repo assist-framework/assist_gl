@@ -11,6 +11,8 @@
 #include <assist/gl/GLRenderingFrame.h>
 #include <assist/gl/interaction/TranslateGizmo.h>
 #include <assist/gl/interaction/TransformInteraction.h>
+#include <algorithm>
+#include <vector>
 
 //#define RENDER_BUFFER
 
@@ -25,7 +27,8 @@ public:
         // A user-selected SofaSpring replaces it normally.
         m_local_interaction = std::make_shared<MoveObjectInteraction>();
         m_opengl.setInteraction(m_local_interaction.get());
-        m_local_camera = CameraFactory::create("AbsoluteCamera");
+        m_absoluteCamera = CameraFactory::create("AbsoluteCamera");
+        m_local_camera = m_absoluteCamera;
         m_opengl.setCamera(m_local_camera.get());
     }
 
@@ -49,6 +52,24 @@ public:
         m_opengl.doDraw();
         m_menu.post_draw_gl();
         m_opengl.postDraw();
+
+        // Ctrl+P cycles through the available scene cameras, then the saved
+        // absolute/orbit camera. Scope the shortcut to the active OpenGL view.
+        {
+            const auto& io = ImGui::GetIO();
+            const auto origin = m_opengl.imageRectOrigin();
+            const auto size = m_opengl.imageRectSize();
+            const bool overImage = ImGui::IsWindowHovered() &&
+                ImGui::IsMouseHoveringRect(origin,
+                    ImVec2(origin.x + size.x, origin.y + size.y));
+            const bool focused = ImGui::IsWindowFocused(
+                ImGuiFocusedFlags_RootAndChildWindows);
+            if ((overImage || focused) && io.KeyCtrl && !io.KeyShift &&
+                !io.KeyAlt && !io.KeySuper && !io.WantTextInput &&
+                !ImGui::IsAnyItemActive() && ImGui::IsKeyPressed(ImGuiKey_P)) {
+                selectNextAvailableCamera();
+            }
+        }
 
         // Move Object is the initial (inactive) Interaction. Ctrl+T/R/S
         // activates a mode only for this viewer. Choosing SofaSpring/another
@@ -140,6 +161,8 @@ public:
     }
 
     void setDynamicCamera(std::shared_ptr<BaseCamera> lc) {
+        if (lc && lc->getClassName() == "AbsoluteCamera")
+            m_absoluteCamera = lc; // Retain its position/orbit across toggles.
         m_local_camera = lc;
         m_opengl.setCamera(lc.get());
     }
@@ -175,13 +198,41 @@ public:
     GLMenu * getMenu() { return &m_menu; }
 
 private:
+    void selectNextAvailableCamera() {
+        // Existing scene cameras in the same order exposed by the Camera menu.
+        // The saved absolute camera is also available even though it is owned
+        // by the viewer rather than registered with the scene.
+        std::vector<BaseCamera*> available;
+        if (auto* context = GLContext::getGlContext()) {
+            for (auto* camera : context->getAvailCamera()) {
+                if (camera &&
+                    std::find(available.begin(), available.end(), camera) == available.end())
+                    available.push_back(camera);
+            }
+        }
+        if (m_absoluteCamera &&
+            std::find(available.begin(), available.end(), m_absoluteCamera.get()) == available.end())
+            available.push_back(m_absoluteCamera.get());
+
+        if (available.empty()) return;
+
+        const auto current = std::find(available.begin(), available.end(), getCamera());
+        const auto next = current == available.end() ? available.begin()
+                          : (current + 1 == available.end() ? available.begin() : current + 1);
+        if (*next == m_absoluteCamera.get())
+            setDynamicCamera(m_absoluteCamera);
+        else
+            setModelCamera(*next);
+    }
+
     bool m_selectionGesture = false;
     ImVec2 m_viewportTopLeft;
     GLRenderingFrame m_opengl;
     GLMenu m_menu;
     TranslateGizmo m_translateGizmo;
 
-    std::shared_ptr<BaseCamera> m_local_camera; //in cast the camera was created by the factory --> keep the pointer
+    std::shared_ptr<BaseCamera> m_absoluteCamera; // Preserves orbit when switching views
+    std::shared_ptr<BaseCamera> m_local_camera; // factory-created camera owner
     std::shared_ptr<BaseInteraction> m_local_interaction; //in cast the camera was created by the factory
 
 };
