@@ -83,16 +83,16 @@ public:
                 live.push_back(model);
         });
 
-        // Aggregate plugin-defined model categories for THIS viewer.
-        // Do this before the render passes, not in constructors or init().
+        // OpenGL-only categories from the current live visual models.
+        // Empty names are not categories and do not appear in the menu.
         auto* categoryFlags = flag->get<ModelDisplayFlags>();
         categoryFlags->resetRegisteredCategories();
         for (auto* model : live) {
-            if (model->displayCategories().empty())
-                categoryFlags->registerCategory(VisualCategory{"Other models", true});
-            else
-                for (const auto& category : model->displayCategories())
-                    categoryFlags->registerCategory(category);
+            for (const auto& category : model->displayCategories())
+                categoryFlags->registerCategory(category);
+            const std::string name = model->getDisplayCategory();
+            if (!name.empty())
+                categoryFlags->registerCategory(VisualCategory{name, true});
         }
 
         // FIRST initialize every newly discovered model. Computing a SOFA

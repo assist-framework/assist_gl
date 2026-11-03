@@ -432,22 +432,10 @@ void GLModelInsight::navigationOpenInspector(visual::ImGuiHierarchyNode& entry) 
     auto& item = static_cast<GLHierarchyAdapter&>(entry);
     const std::string name = entry.hierarchyName();
     const std::string type = entry.hierarchyType();
-    if (auto* model = item.model()) {
-        const auto weak = model->getWptr();
-        window->addPopupWidget([weak]() {
-            auto live = weak.lock();
-            if (!live) return false;
-            BaseVisualModel* current = to_gl(live.get());
-            if (current && current->isEmpty()) current = nullptr;
-            visual::draw_inspector_tabs({live.get(), "opengl", current, {}, {}, {}, {}});
-            return true;
-        }, name);
-        return;
-    }
 
-    // Native SOFA objects are not BaseNodes. Their visual/placeholder is held
-    // by the owner in InternalData; use a weak ref rather than capturing the
-    // temporary GLHierarchyAdapter or raw wrapper in the floating window.
+    // The owner keeps its visual (including EmptyVisualModel) in InternalData.
+    // This gives a weak lifetime token even for BaseNodes outside an Assist
+    // ContainerContext, whose getWptr() returns an expired weak_ptr.
     auto* owner = item.owner();
     auto* visual = item.visualModel();
     if (!owner || !visual) return;
@@ -458,9 +446,37 @@ void GLModelInsight::navigationOpenInspector(visual::ImGuiHierarchyNode& entry) 
             break;
         }
     }
-    if (weakVisual.expired()) return;
+
+    // Use a stable per-owner popup ID, just as the Node Editor does. Different
+    // components may have the same name and must open separate inspectors.
     const std::string title = name + "##GLInspector_" +
                               std::to_string(reinterpret_cast<std::uintptr_t>(owner));
+    if (auto* model = item.model()) {
+        const auto weakModel = model->getWptr();
+        if (weakModel.expired() && weakVisual.expired()) return;
+        window->addPopupWidget([weakModel, weakVisual]() {
+            auto liveModel = weakModel.lock();
+            auto liveVisual = weakVisual.lock();
+            auto* model = liveModel.get();
+            if (!model && liveVisual) {
+                // SOFA wrapper BaseNodes need not belong to an Assist
+                // ContainerContext. Recover the model through its live visual.
+                auto* wrapped = dynamic_cast<OwnerVisualModel*>(liveVisual.get());
+                if (wrapped)
+                    model = dynamic_cast<core::BaseNode*>(wrapped->getOwner());
+            }
+            if (!model) return false;
+            BaseVisualModel* current = liveVisual ? liveVisual.get() : to_gl(model);
+            if (current && current->isEmpty()) current = nullptr;
+            visual::draw_inspector_tabs({model, "opengl", current, {}, {}, {}, {}});
+            return true;
+        }, title);
+        return;
+    }
+
+    // Native SOFA objects are not BaseNodes. Their visual/placeholder is held
+    // by the owner in InternalData; never retain the temporary hierarchy adapter.
+    if (weakVisual.expired()) return;
     window->addPopupWidget([weakVisual, name, type]() {
         auto live = weakVisual.lock();
         if (!live) return false;

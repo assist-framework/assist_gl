@@ -81,18 +81,37 @@ void menu_general(gl::GeneralFlags *flag)
 
 void menu_models(gl::ModelDisplayFlags *flag)
 {
-    ImGui::TextDisabled("Categories are registered by live visual models.");
-    ImGui::TextDisabled("A model requires all of its categories to be enabled.");
-
-    for (const auto& entry : flag->registeredCategories()) {
-        bool visible = flag->isEnabled(gl::VisualCategory{entry.first, entry.second});
-        if (ImGui::Checkbox(entry.first.c_str(), &visible))
-            flag->setEnabled(entry.first, visible);
+    const auto& entries = flag->registeredCategories();
+    if (entries.empty()) {
+        ImGui::TextDisabled("No named visual categories in this scene.");
+        return;
     }
 
-    ImGui::TextDisabled("Per-object eye visibility remains independent.");
-}
+    ImGui::TextDisabled("Only OpenGL rendering is affected, not Node Editor projection.");
+    if (ImGui::Button("Show all"))
+        flag->setAllEnabled(true);
+    ImGui::SameLine();
+    if (ImGui::Button("Hide all"))
+        flag->setAllEnabled(false);
+    ImGui::SameLine();
+    if (ImGui::Button("Defaults"))
+        flag->resetToDefaults();
+    ImGui::Separator();
 
+    // The full name is used as an ImGui ID, including names containing '##'.
+    for (const auto& entry : entries) {
+        ImGui::PushID(entry.first.c_str());
+        bool visible = flag->isEnabled(gl::VisualCategory{entry.first, entry.second});
+        if (ImGui::Checkbox("##visible", &visible))
+            flag->setEnabled(entry.first, visible);
+        ImGui::SameLine();
+        ImGui::TextUnformatted(entry.first.c_str());
+        ImGui::PopID();
+    }
+
+    ImGui::TextDisabled("Multi-category objects require all categories to be enabled.");
+    ImGui::TextDisabled("Individual eye visibility remains independent.");
+}
 
 void menu_ligh(gl::LightFlags *flag)
 {

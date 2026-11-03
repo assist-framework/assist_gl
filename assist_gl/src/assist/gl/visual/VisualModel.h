@@ -17,6 +17,7 @@ public:
     typedef std::weak_ptr<BaseVisualModel> WPtr;
 
     Params<bool> d_show;
+    Params<std::string> d_category;
 
     bool isSelected() const { return m_selected; }
     void setSelected(bool selected) { m_selected = selected; }
@@ -28,6 +29,8 @@ private:
 public:
     BaseVisualModel()
         : d_show(_init(true, "show", "Show the object"))
+        , d_category(_init(std::string{}, "category",
+                           "OpenGL visibility category (empty = uncategorized)"))
     {
         d_show.add_callback([this]() {
             for (auto *c : getChilds())
@@ -57,9 +60,18 @@ public:
         return m_displayCategories;
     }
 
+    // The editable category string can also be supplied by a derived visual.
+    // Legacy addDisplayCategory() registrations remain independently supported.
+    virtual std::string getDisplayCategory() const {
+        return d_category.getValue();
+    }
+
     bool isDrawEnabled(VisualFlags* flags) const {
-        return d_show.getValue() &&
-               flags->get<ModelDisplayFlags>()->permits(displayCategories());
+        if (!d_show.getValue()) return false;
+        auto* categories = flags->get<ModelDisplayFlags>();
+        if (!categories->permits(displayCategories())) return false;
+        const std::string name = getDisplayCategory();
+        return name.empty() || categories->isEnabled(VisualCategory{name, true});
     }
 
     // Override to true for purely structural nodes that never render anything.

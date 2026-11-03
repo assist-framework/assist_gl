@@ -102,7 +102,7 @@ public:
                              "Visual category visibility overrides"))
     {}
 
-    const char* getName() override { return "Models"; }
+    const char* getName() override { return "Display"; }
 
     // Rebuilt for each view from the currently live visual models.
     void resetRegisteredCategories() { m_defaults.clear(); }
@@ -127,13 +127,31 @@ public:
     }
 
     void setEnabled(const std::string& name, bool enabled) {
+        if (name.empty()) return;
         auto state = d_categories.getValue();
         state.values[name] = enabled;
         d_categories.setValue(state);
     }
 
+    // One state change for a group operation, not one callback per category.
+    void setAllEnabled(bool enabled) {
+        if (m_defaults.empty()) return;
+        auto state = d_categories.getValue();
+        for (const auto& entry : m_defaults)
+            state.values[entry.first] = enabled;
+        d_categories.setValue(state);
+    }
+
+    void resetToDefaults() {
+        auto state = d_categories.getValue();
+        for (const auto& entry : m_defaults)
+            state.values.erase(entry.first);
+        d_categories.setValue(state);
+    }
+
     bool permits(const std::vector<VisualCategory>& categories) const {
-        if (categories.empty()) return isEnabled(VisualCategory{"Other models", true});
+        // Models without an explicit category remain visible independently.
+        if (categories.empty()) return true;
         for (const auto& category : categories)
             if (!isEnabled(category)) return false;
         return true;
