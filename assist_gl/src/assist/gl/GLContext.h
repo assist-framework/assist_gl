@@ -156,6 +156,15 @@ public:
 
         for(auto gl : getChilds()) gl->do_preDraw(flag);
         for(auto gl : getChilds()) gl->do_draw(flag);
+
+        if (flag->shadowPass) {
+            // Finish per-object rendering state (e.g. SOFA bwdDraw) without
+            // allowing diagnostic postDraw geometry into the depth map.
+            glDepthMask(GL_FALSE);
+            for (auto gl : getChilds()) gl->do_postDraw(flag);
+            return;
+        }
+
         for(auto gl : getChilds()) gl->do_drawTransparent(flag);
         for(auto gl : getChilds()) gl->do_postDraw(flag);
     }

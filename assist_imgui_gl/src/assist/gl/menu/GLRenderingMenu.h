@@ -77,6 +77,11 @@ public:
             if (auto flag = std::dynamic_pointer_cast<DisplayFlag>(it->second)) {
                 if (ImGui::BeginTabItem(flag->getName())) {
                     GLMainMenuFactory::invoke(it->second.get());
+                    if (dynamic_cast<LightFlags*>(it->second.get())) {
+                        const auto& error = frame->shadowError();
+                        if (!error.empty())
+                            ImGui::TextWrapped("Shadow renderer: %s", error.c_str());
+                    }
                     ImGui::EndTabItem();
                 }
             }

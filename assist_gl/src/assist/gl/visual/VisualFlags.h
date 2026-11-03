@@ -7,6 +7,7 @@
 #include <GL/gl.h>
 #include <GL/glu.h>
 
+#include <algorithm>
 #include <array>
 #include <iomanip>
 #include <map>
@@ -55,6 +56,10 @@ public:
      * the 2D silhouette from which the outline is extracted.
      */
     bool selectionMaskPass = false;
+
+    // Separate, opt-in light-depth pass. Unlike selectionMaskPass it draws
+    // all opaque shadow casters without touching picking or scene geometry.
+    bool shadowPass = false;
 
     template<class T>
     inline T * get() { return m_internal_data.get_or_create<T>(); }
@@ -474,6 +479,46 @@ public:
 
     Params<SceneLights> d_scene_lights;
 
+    // Viewer-local preferences: a scalar light-slot mask avoids changing the
+    // existing SceneLights layout and preserves old scene serialization.
+    // The camera-following light has no shadow-map slot.
+    Params<bool> d_shadows_enabled;
+    Params<int> d_shadow_resolution;
+    Params<int> d_shadow_max_lights;
+    Params<float> d_shadow_strength;
+    Params<float> d_shadow_bias;
+    Params<float> d_shadow_filter_radius;
+    Params<int> d_shadow_light_mask;
+
+    bool castsShadow(unsigned index) const {
+        return index < N_LIGHT &&
+            (static_cast<unsigned>(d_shadow_light_mask.getValue()) &
+             (1u << index)) != 0;
+    }
+
+    void setCastsShadow(unsigned index, bool casts) {
+        if (index >= N_LIGHT) return;
+        unsigned mask = static_cast<unsigned>(d_shadow_light_mask.getValue());
+        if (casts) mask |= 1u << index;
+        else mask &= ~(1u << index);
+        d_shadow_light_mask.setValue(static_cast<int>(mask & 0xffu));
+    }
+
+    // Stable per-frame priority: scene light slots in ascending order.
+    // An optional renderer can consume this bounded list without touching
+    // the existing fixed-function lighting path when shadows are disabled.
+    std::vector<unsigned> activeShadowLights() const {
+        std::vector<unsigned> indices;
+        if (!d_shadows_enabled.getValue()) return indices;
+        const unsigned limit = static_cast<unsigned>(
+            std::clamp(d_shadow_max_lights.getValue(), 1, N_LIGHT));
+        for (unsigned i = 0; i < N_LIGHT && indices.size() < limit; ++i) {
+            if (castsShadow(i) && d_scene_lights.getValue().getLights(i).use)
+                indices.push_back(i);
+        }
+        return indices;
+    }
+
     LightFlags()
         : d_camera_light(_init(true, "camera_light", "Front light that follows the camera"))
         , d_camera_light_intensity(_init(0.85f, "camera_light_intensity", "Camera light brightness"))
@@ -485,6 +530,13 @@ public:
         , d_GL_LIGHT_MODEL_TWO_SIDE(_init(false, "GL_LIGHT_MODEL_TWO_SIDE", "Enable two-sided lighting"))
         , d_GL_LIGHT_MODEL_LOCAL_VIEWER(_init(false, "GL_LIGHT_MODEL_LOCAL_VIEWER", "Use local viewer lighting model"))
         , d_scene_lights(_init("scene_lights", "Lighting configuration for the scene"))
+        , d_shadows_enabled(_init(false, "shadows_enabled", "Enable scene-light shadows"))
+        , d_shadow_resolution(_init(1024, "shadow_resolution", "Shadow-map side length in pixels"))
+        , d_shadow_max_lights(_init(2, "shadow_max_lights", "Maximum number of shadow-casting scene lights"))
+        , d_shadow_strength(_init(0.7f, "shadow_strength", "Strength of shadows in the final image"))
+        , d_shadow_bias(_init(0.002f, "shadow_bias", "Depth offset to avoid shadow acne"))
+        , d_shadow_filter_radius(_init(1.5f, "shadow_filter_radius", "Soft shadow filtering radius in texels"))
+        , d_shadow_light_mask(_init(0xff, "shadow_light_mask", "Per-slot shadow participation bit mask"))
     {}
 
     const char * getName() override { return "Light"; }

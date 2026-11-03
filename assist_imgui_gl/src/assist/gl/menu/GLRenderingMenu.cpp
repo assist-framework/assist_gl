@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <sstream>
+#include <string>
 
 namespace assist::gl {
 
@@ -170,227 +171,287 @@ void menu_ligh(gl::LightFlags *flag)
     ImGui::TextDisabled(
         "Light coordinates are expressed in world space.");
 
-    if (!ImGui::TreeNode("Lights"))
-        return;
+    ImGui::Separator();
+    const std::string lightsHeading = "Lights ("
+        + std::to_string(flag->d_scene_lights.getValue().activeCount())
+        + ")###AssistLightSection";
+    if (ImGui::TreeNodeEx(lightsHeading.c_str(),
+                          ImGuiTreeNodeFlags_Framed | ImGuiTreeNodeFlags_SpanAvailWidth)) {
+        const bool full = flag->d_scene_lights.getValue().activeCount() >=
+                          unsigned(N_LIGHT - (cameraLight ? 1 : 0));
+        ImGui::BeginDisabled(full);
+        if (ImGui::Button("Add positional light")) {
+            auto &lights = flag->d_scene_lights.beginEdit();
+            lights.add_light(GLContext::getGlContext()->getBBox());
+            flag->d_scene_lights.endEdit();
+        }
 
-    const bool full = flag->d_scene_lights.getValue().activeCount() >=
-                      unsigned(N_LIGHT - (cameraLight ? 1 : 0));
-    ImGui::BeginDisabled(full);
-    if (ImGui::Button("Add positional light")) {
-        auto &lights = flag->d_scene_lights.beginEdit();
-        lights.add_light(GLContext::getGlContext()->getBBox());
-        flag->d_scene_lights.endEdit();
-    }
+        ImGui::EndDisabled();
 
-    ImGui::EndDisabled();
+        for (unsigned i = 0; i < N_LIGHT; ++i) {
 
-    for (unsigned i = 0; i < N_LIGHT; ++i) {
+            const auto &light =
+                flag->d_scene_lights.getValue().getLights(i);
 
-        const auto &light =
-            flag->d_scene_lights.getValue().getLights(i);
+            if (!light.use)
+                continue;
 
-        if (!light.use)
-            continue;
+            ImGui::PushID(static_cast<int>(i));
 
-        ImGui::PushID(static_cast<int>(i));
+            std::stringstream title;
+            title << "Light " << i << (std::abs(light.lightPosition[3]) < 0.5f ? " (directional)" : " (positional)");
 
-        std::stringstream title;
-        title << "Light " << i << (std::abs(light.lightPosition[3]) < 0.5f ? " (directional)" : " (positional)");
+            const bool open =
+                ImGui::TreeNodeEx(
+                    title.str().c_str(),
+                    ImGuiTreeNodeFlags_DefaultOpen);
 
-        const bool open =
-            ImGui::TreeNodeEx(
-                title.str().c_str(),
-                ImGuiTreeNodeFlags_DefaultOpen);
+            ImGui::SameLine();
 
-        ImGui::SameLine();
+            if (ImGui::SmallButton("Remove")) {
+                editLight(flag, i, [](auto &l) {
+                    l.use = false;
+                });
 
-        if (ImGui::SmallButton("Remove")) {
-            editLight(flag, i, [](auto &l) {
-                l.use = false;
-            });
+                if (open)
+                    ImGui::TreePop();
 
-            if (open)
+                ImGui::PopID();
+                continue;
+            }
+
+            if (open) {
+
+                auto p = light.lightPosition;
+                auto ambient = light.ambientLight;
+                float ambientIntensity = light.ambientIntensity;
+                auto diffuse = light.diffuseLight;
+                auto specular = light.specular;
+                float attenuation = light.attenuation;
+                bool draw = light.draw;
+
+                /*
+                 * OpenGL homogeneous light convention:
+                 *
+                 *   w = 0 -> directional
+                 *   w = 1 -> positional
+                 */
+                bool directional =
+                    std::abs(p[3]) < 0.5f;
+
+                if (ImGui::Checkbox("Directional", &directional)) {
+                    editLight(flag, i, [directional](auto &l) {
+                        if (directional) {
+                            l.lightPosition[3] = 0.0f;
+                            normalizeDirection(l.lightPosition);
+                        }
+                        else {
+                            l.lightPosition[3] = 1.0f;
+                        }
+                    });
+                }
+
+                if (ImGui::Checkbox("Draw debug light", &draw)) {
+                    editLight(flag, i, [draw](auto &l) {
+                        l.draw = draw;
+                    });
+                }
+
+                bool castsShadow = flag->castsShadow(i);
+                if (ImGui::Checkbox("Cast shadows", &castsShadow))
+                    flag->setCastsShadow(i, castsShadow);
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip("Cast shadows with this scene light. Only the first N selected enabled lights are rendered.");
+
+                float xyz[3] = {
+                    p[0],
+                    p[1],
+                    p[2]
+                };
+
+                if (directional) {
+                    if (ImGui::InputFloat3("Direction", xyz)) {
+                        editLight(flag, i, [&](auto &l) {
+                            l.lightPosition[0] = xyz[0];
+                            l.lightPosition[1] = xyz[1];
+                            l.lightPosition[2] = xyz[2];
+                            l.lightPosition[3] = 0.0f;
+                            normalizeDirection(l.lightPosition);
+                        });
+                    }
+
+                    if (ImGui::Button("+X")) {
+                        editLight(flag, i, [](auto &l) {
+                            l.lightPosition = Vec4f(1, 0, 0, 0);
+                        });
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("-X")) {
+                        editLight(flag, i, [](auto &l) {
+                            l.lightPosition = Vec4f(-1, 0, 0, 0);
+                        });
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("+Y")) {
+                        editLight(flag, i, [](auto &l) {
+                            l.lightPosition = Vec4f(0, 1, 0, 0);
+                        });
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("-Y")) {
+                        editLight(flag, i, [](auto &l) {
+                            l.lightPosition = Vec4f(0, -1, 0, 0);
+                        });
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("+Z")) {
+                        editLight(flag, i, [](auto &l) {
+                            l.lightPosition = Vec4f(0, 0, 1, 0);
+                        });
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("-Z")) {
+                        editLight(flag, i, [](auto &l) {
+                            l.lightPosition = Vec4f(0, 0, -1, 0);
+                        });
+                    }
+                }
+                else {
+                    if (ImGui::InputFloat3("World position", xyz)) {
+                        editLight(flag, i, [&](auto &l) {
+                            l.lightPosition[0] = xyz[0];
+                            l.lightPosition[1] = xyz[1];
+                            l.lightPosition[2] = xyz[2];
+                            l.lightPosition[3] = 1.0f;
+                        });
+                    }
+
+                    if (ImGui::Button("Place above scene")) {
+                        editLight(flag, i, [](auto &l) {
+                            l.lightPosition = LightFlags::SceneLights::scenePosition(GLContext::getGlContext()->getBBox());
+                        });
+                    }
+                    ImGui::TextDisabled("Emits in all directions. No attenuation by default.");
+                    if (ImGui::Button("World origin")) {
+                        editLight(flag, i, [](auto &l) {
+                            l.lightPosition = Vec4f(0, 0, 0, 1);
+                        });
+                    }
+                }
+
+                if (ImGui::ColorEdit4(
+                        "Ambient",
+                        ambient.data(),
+                        ImGuiColorEditFlags_NoInputs)) {
+                    editLight(flag, i, [&](auto &l) {
+                        l.ambientLight = ambient;
+                    });
+                }
+
+                if (ImGui::SliderFloat(
+                        "Ambient intensity",
+                        &ambientIntensity,
+                        0.0f,
+                        1.0f)) {
+                    editLight(flag, i, [&](auto &l) {
+                        l.ambientIntensity = ambientIntensity;
+                    });
+                }
+
+                if (ImGui::ColorEdit4(
+                        "Diffuse",
+                        diffuse.data(),
+                        ImGuiColorEditFlags_NoInputs)) {
+                    editLight(flag, i, [&](auto &l) {
+                        l.diffuseLight = diffuse;
+                    });
+                }
+
+                if (ImGui::ColorEdit4(
+                        "Specular",
+                        specular.data(),
+                        ImGuiColorEditFlags_NoInputs)) {
+                    editLight(flag, i, [&](auto &l) {
+                        l.specular = specular;
+                    });
+                }
+
+                if (!directional) {
+                    if (ImGui::InputFloat(
+                            "Linear attenuation",
+                            &attenuation)) {
+
+                        attenuation =
+                            std::max(0.0f, attenuation);
+
+                        editLight(flag, i, [&](auto &l) {
+                            l.attenuation = attenuation;
+                        });
+                    }
+                }
+                else {
+                    ImGui::TextDisabled(
+                        "Attenuation is ignored for directional lights.");
+                }
+
                 ImGui::TreePop();
+            }
 
             ImGui::PopID();
-            continue;
         }
 
-        if (open) {
-
-            auto p = light.lightPosition;
-            auto ambient = light.ambientLight;
-            float ambientIntensity = light.ambientIntensity;
-            auto diffuse = light.diffuseLight;
-            auto specular = light.specular;
-            float attenuation = light.attenuation;
-            bool draw = light.draw;
-
-            /*
-             * OpenGL homogeneous light convention:
-             *
-             *   w = 0 -> directional
-             *   w = 1 -> positional
-             */
-            bool directional =
-                std::abs(p[3]) < 0.5f;
-
-            if (ImGui::Checkbox("Directional", &directional)) {
-                editLight(flag, i, [directional](auto &l) {
-                    if (directional) {
-                        l.lightPosition[3] = 0.0f;
-                        normalizeDirection(l.lightPosition);
-                    }
-                    else {
-                        l.lightPosition[3] = 1.0f;
-                    }
-                });
-            }
-
-            if (ImGui::Checkbox("Draw debug light", &draw)) {
-                editLight(flag, i, [draw](auto &l) {
-                    l.draw = draw;
-                });
-            }
-
-            float xyz[3] = {
-                p[0],
-                p[1],
-                p[2]
-            };
-
-            if (directional) {
-                if (ImGui::InputFloat3("Direction", xyz)) {
-                    editLight(flag, i, [&](auto &l) {
-                        l.lightPosition[0] = xyz[0];
-                        l.lightPosition[1] = xyz[1];
-                        l.lightPosition[2] = xyz[2];
-                        l.lightPosition[3] = 0.0f;
-                        normalizeDirection(l.lightPosition);
-                    });
-                }
-
-                if (ImGui::Button("+X")) {
-                    editLight(flag, i, [](auto &l) {
-                        l.lightPosition = Vec4f(1, 0, 0, 0);
-                    });
-                }
-                ImGui::SameLine();
-                if (ImGui::Button("-X")) {
-                    editLight(flag, i, [](auto &l) {
-                        l.lightPosition = Vec4f(-1, 0, 0, 0);
-                    });
-                }
-                ImGui::SameLine();
-                if (ImGui::Button("+Y")) {
-                    editLight(flag, i, [](auto &l) {
-                        l.lightPosition = Vec4f(0, 1, 0, 0);
-                    });
-                }
-                ImGui::SameLine();
-                if (ImGui::Button("-Y")) {
-                    editLight(flag, i, [](auto &l) {
-                        l.lightPosition = Vec4f(0, -1, 0, 0);
-                    });
-                }
-                ImGui::SameLine();
-                if (ImGui::Button("+Z")) {
-                    editLight(flag, i, [](auto &l) {
-                        l.lightPosition = Vec4f(0, 0, 1, 0);
-                    });
-                }
-                ImGui::SameLine();
-                if (ImGui::Button("-Z")) {
-                    editLight(flag, i, [](auto &l) {
-                        l.lightPosition = Vec4f(0, 0, -1, 0);
-                    });
-                }
-            }
-            else {
-                if (ImGui::InputFloat3("World position", xyz)) {
-                    editLight(flag, i, [&](auto &l) {
-                        l.lightPosition[0] = xyz[0];
-                        l.lightPosition[1] = xyz[1];
-                        l.lightPosition[2] = xyz[2];
-                        l.lightPosition[3] = 1.0f;
-                    });
-                }
-
-                if (ImGui::Button("Place above scene")) {
-                    editLight(flag, i, [](auto &l) {
-                        l.lightPosition = LightFlags::SceneLights::scenePosition(GLContext::getGlContext()->getBBox());
-                    });
-                }
-                ImGui::TextDisabled("Emits in all directions. No attenuation by default.");
-                if (ImGui::Button("World origin")) {
-                    editLight(flag, i, [](auto &l) {
-                        l.lightPosition = Vec4f(0, 0, 0, 1);
-                    });
-                }
-            }
-
-            if (ImGui::ColorEdit4(
-                    "Ambient",
-                    ambient.data(),
-                    ImGuiColorEditFlags_NoInputs)) {
-                editLight(flag, i, [&](auto &l) {
-                    l.ambientLight = ambient;
-                });
-            }
-
-            if (ImGui::SliderFloat(
-                    "Ambient intensity",
-                    &ambientIntensity,
-                    0.0f,
-                    1.0f)) {
-                editLight(flag, i, [&](auto &l) {
-                    l.ambientIntensity = ambientIntensity;
-                });
-            }
-
-            if (ImGui::ColorEdit4(
-                    "Diffuse",
-                    diffuse.data(),
-                    ImGuiColorEditFlags_NoInputs)) {
-                editLight(flag, i, [&](auto &l) {
-                    l.diffuseLight = diffuse;
-                });
-            }
-
-            if (ImGui::ColorEdit4(
-                    "Specular",
-                    specular.data(),
-                    ImGuiColorEditFlags_NoInputs)) {
-                editLight(flag, i, [&](auto &l) {
-                    l.specular = specular;
-                });
-            }
-
-            if (!directional) {
-                if (ImGui::InputFloat(
-                        "Linear attenuation",
-                        &attenuation)) {
-
-                    attenuation =
-                        std::max(0.0f, attenuation);
-
-                    editLight(flag, i, [&](auto &l) {
-                        l.attenuation = attenuation;
-                    });
-                }
-            }
-            else {
-                ImGui::TextDisabled(
-                    "Attenuation is ignored for directional lights.");
-            }
-
-            ImGui::TreePop();
-        }
-
-        ImGui::PopID();
+        ImGui::TreePop();
     }
 
-    ImGui::TreePop();
+    ImGui::Separator();
+    const std::string shadowsHeading = std::string("Shadows (")
+        + (flag->d_shadows_enabled.getValue() ? "On" : "Off")
+        + ")###AssistShadowSection";
+    if (ImGui::TreeNodeEx(shadowsHeading.c_str(),
+                          ImGuiTreeNodeFlags_Framed | ImGuiTreeNodeFlags_SpanAvailWidth)) {
+        bool enabled = flag->d_shadows_enabled.getValue();
+        if (ImGui::Checkbox("Enable shadows", &enabled))
+            flag->d_shadows_enabled.setValue(enabled);
+
+        ImGui::TextDisabled("Directional lights use one depth pass.");
+        ImGui::TextDisabled("Positional lights use six depth passes.");
+        ImGui::TextDisabled("Settings are stored per OpenGL view.");
+
+        ImGui::BeginDisabled(!enabled);
+        const int resolutions[] = {512, 1024, 2048, 4096};
+        const char* resolutionLabels[] = {
+            "Fast (512)", "Balanced (1024)", "High (2048)", "Ultra (4096)"
+        };
+        int resolutionChoice = 1;
+        for (int i = 0; i < 4; ++i)
+            if (flag->d_shadow_resolution.getValue() == resolutions[i])
+                resolutionChoice = i;
+        if (ImGui::Combo("Shadow quality", &resolutionChoice,
+                         resolutionLabels, 4))
+            flag->d_shadow_resolution.setValue(resolutions[resolutionChoice]);
+
+        int maxLights = std::clamp(flag->d_shadow_max_lights.getValue(), 1, N_LIGHT);
+        if (ImGui::SliderInt("Shadow-casting lights", &maxLights, 1, N_LIGHT))
+            flag->d_shadow_max_lights.setValue(maxLights);
+
+        float strength = flag->d_shadow_strength.getValue();
+        if (ImGui::SliderFloat("Shadow intensity", &strength, 0.0f, 1.0f))
+            flag->d_shadow_strength.setValue(strength);
+
+        float softness = flag->d_shadow_filter_radius.getValue();
+        if (ImGui::SliderFloat("Shadow softness", &softness, 0.0f, 4.0f))
+            flag->d_shadow_filter_radius.setValue(softness);
+
+        float bias = flag->d_shadow_bias.getValue();
+        if (ImGui::SliderFloat("Shadow depth bias", &bias, 0.0001f, 0.02f,
+                               "%.4f"))
+            flag->d_shadow_bias.setValue(bias);
+
+        ImGui::EndDisabled();
+        ImGui::TextDisabled("Camera-following light does not cast shadows.");
+        ImGui::Text("Selected scene lights: %zu", flag->activeShadowLights().size());
+        ImGui::TreePop();
+    }
 }
 
 
