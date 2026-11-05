@@ -37,21 +37,18 @@ namespace AST_GLContext {
             }
 
             std::string name = attr_name->getValue();
-            // c->delAttribute("name");
-            c->bind(glc);
+            // Resolve the saved visual before binding its AST element.
+            // A stale visual entry must not become attached to this context.
 
             // std::cerr << "[AST DEBUG][View] lookup root visual class='" << c->getClassName()
             //           << "' name='" << name << "'" << std::endl;
             auto vm = glc->getChild(c->getClassName(),name);
             if (vm == NULL) {
                 std::cerr << "[AST Loader] Cannot find visual model with className " << c->getClassName() << " and name " << name << std::endl;
-                // std::cerr << "[AST DEBUG][View] available root visuals:";
-                for(auto * available:glc->getChilds())
-                    std::cerr << " [" << available->getClassName() << ":" << available->getName() << "]";
-                std::cerr << std::endl;
                 continue;
             }
 
+            c->bind(glc);
             AstLoadFactory::invoke(vm, c.get());  // Call the non-member function
         }
 
