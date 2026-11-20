@@ -10,6 +10,7 @@
 #include <assist/gl/GLMenu.h>
 #include <assist/gl/visual/SelectionOutline.h>
 #include <assist/gl/GLShadowRenderer.h>
+#include <assist/gl/camera/CameraHiddenCategories.h>
 
 #include <algorithm>
 #include <iostream>
@@ -249,6 +250,17 @@ public:
             m_camera->renderCamera(getViewPort()[0],
                                    getViewPort()[1]);
 
+        // categories hidden by the camera, for this view only and for this frame (Lilian, 17/11/2026)
+        auto* display = m_visual_flags.get<ModelDisplayFlags>();
+        std::vector<std::string> hidden;
+        if (auto* camera = dynamic_cast<const CameraHiddenCategories*>(m_camera)) hidden = camera->hiddenCategories();
+        const ModelCategoryOverrides savedCategories = display->d_categories.getValue();
+        if (!hidden.empty()) {
+            ModelCategoryOverrides categories = savedCategories;
+            for (const auto& name : hidden) categories.values[name] = false;
+            display->d_categories.setValue(categories);
+        }
+
         // Fixed-function OpenGL transforms GL_POSITION immediately with the
         // current MODELVIEW. Submit scene lights after installing the camera,
         // so light positions/directions are expressed in world coordinates.
@@ -294,6 +306,8 @@ public:
         // No later rendering is allowed to alter picking information.
         glStencilMask(0x00);
         glDisable(GL_STENCIL_TEST);
+
+        if (!hidden.empty()) display->d_categories.setValue(savedCategories);
     }
 
     void postDraw()
