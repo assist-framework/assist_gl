@@ -263,13 +263,43 @@ void menu_ligh(gl::LightFlags *flag)
                 if (ImGui::IsItemHovered())
                     ImGui::SetTooltip("Cast shadows with this scene light. Only the first N selected enabled lights are rendered.");
 
+                // attachment to a pose or a point of the scene (Lilian, 19/11/2026)
+                const bool attached = !light.attach.empty();
+                if (ImGui::BeginCombo("Attach to", attached ? light.attach.c_str() : "None (fixed)")) {
+                    if (ImGui::Selectable("None (fixed)", !attached))
+                        editLight(flag, i, [](auto &l) { l.attach.clear(); });
+                    for (const auto &name : LightAttachment::candidates()) {
+                        if (ImGui::Selectable(name.c_str(), name == light.attach))
+                            editLight(flag, i, [&name](auto &l) {
+                                l.attach = name;
+                                l.lightPosition[3] = 1.0f;   // positional
+                            });
+                    }
+                    ImGui::EndCombo();
+                }
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip("Pose (Rigid3d) or point (Vec3d) of the scene the light follows; saved in the view file.");
+
+                if (attached) {
+                    const char *axes[] = {"+X", "-X", "+Y", "-Y", "+Z", "-Z"};
+                    int axis = static_cast<int>(std::min(light.attachAxis, 5u));
+                    if (ImGui::Combo("Shines along", &axis, axes, 6))
+                        editLight(flag, i, [axis](auto &l) { l.attachAxis = static_cast<unsigned>(axis); });
+                    if (ImGui::IsItemHovered())
+                        ImGui::SetTooltip("Axis of the attached pose along which the light shines (a point has no orientation: world axis).");
+                    const auto &e = flag->effectivePosition(i);
+                    ImGui::TextDisabled("Current position: %.1f %.1f %.1f", e[0], e[1], e[2]);
+                }
+
                 float xyz[3] = {
                     p[0],
                     p[1],
                     p[2]
                 };
 
-                if (directional) {
+                if (attached) {
+                    // position given by the attached pose
+                } else if (directional) {
                     if (ImGui::InputFloat3("Direction", xyz)) {
                         editLight(flag, i, [&](auto &l) {
                             l.lightPosition[0] = xyz[0];
@@ -376,7 +406,7 @@ void menu_ligh(gl::LightFlags *flag)
                     });
                 }
 
-                if (!directional) {
+                if (!directional || attached) {
                     if (ImGui::InputFloat(
                             "Linear attenuation",
                             &attenuation)) {
@@ -387,6 +417,26 @@ void menu_ligh(gl::LightFlags *flag)
                         editLight(flag, i, [&](auto &l) {
                             l.attenuation = attenuation;
                         });
+                    }
+                    float quadratic = light.quadraticAttenuation;
+                    if (ImGui::InputFloat("Quadratic attenuation", &quadratic, 0.0f, 0.0f, "%.6f"))
+                        editLight(flag, i, [quadratic](auto &l) { l.quadraticAttenuation = std::max(0.0f, quadratic); });
+                    if (ImGui::IsItemHovered())
+                        ImGui::SetTooltip("Intensity / (1 + linear d + quadratic d^2), d in scene units (mm).");
+                }
+                if (attached) {
+                    bool spot = light.spotCutoff < 90.0f;
+                    if (ImGui::Checkbox("Spot", &spot))
+                        editLight(flag, i, [spot](auto &l) { l.spotCutoff = spot ? 45.0f : 180.0f; });
+                    if (spot) {
+                        float cutoff = light.spotCutoff;
+                        if (ImGui::SliderFloat("Cone half angle", &cutoff, 1.0f, 89.0f, "%.0f deg"))
+                            editLight(flag, i, [cutoff](auto &l) { l.spotCutoff = cutoff; });
+                        float exponent = light.spotExponent;
+                        if (ImGui::SliderFloat("Concentration", &exponent, 0.0f, 128.0f, "%.0f"))
+                            editLight(flag, i, [exponent](auto &l) { l.spotExponent = exponent; });
+                        if (ImGui::IsItemHovered())
+                            ImGui::SetTooltip("0: uniform in the cone; higher: brighter on its axis, softer edge.");
                     }
                 }
                 else {

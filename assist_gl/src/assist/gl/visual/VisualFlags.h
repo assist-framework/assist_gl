@@ -1,6 +1,9 @@
 #pragma once
 
 #include <assist/core/model/nodes/DataNode.h>
+#include <assist/core/model/Context.h>
+#include <assist/core/type/Quat.h>
+#include <assist/core/type/RigidTypes.h>
 #include <assist/gl/type/BoundingBox.h>
 
 #include <GL/glew.h>
@@ -326,6 +329,62 @@ public:
 };
 
 
+/// Poses and points of the scene a light of a view can be attached to (Lilian, 19/11/2026): data of type Rigid3d or
+/// Vec3d, named "Node.data" ("Group/Node.data" inside groups).
+struct LightAttachment {
+    struct Pose {
+        Vec3d position;
+        Quatd orientation;
+        bool oriented = false;   // false for a point
+    };
+
+    /// f(path, data) for every candidate of the scene
+    template<class F>
+    static void forEachCandidate(F && f) {
+        if (auto * root = core::RootContext::getRootContext()) visit(root, "", f);
+    }
+
+    static std::vector<std::string> candidates() {
+        std::vector<std::string> names;
+        forEachCandidate([&](const std::string & path, const core::BaseData *) { names.push_back(path); });
+        return names;
+    }
+
+    /// pose of the data named path; false if it does not exist (yet)
+    static bool read(const std::string & path, Pose & pose) {
+        bool found = false;
+        forEachCandidate([&](const std::string & name, const core::BaseData * data) {
+            if (found || name != path) return;
+            const auto & t = data->getDataTypeInfo();
+            const void * v = data->getValueVoid();
+            if (!v) return;
+            found = true;
+            if (t == typeid(Rigid3d)) {
+                const auto & r = *static_cast<const Rigid3d *>(v);
+                pose = {r.getCenter(), r.getOrientation(), true};
+            } else {
+                pose = {*static_cast<const Vec3d *>(v), Quatd(), false};
+            }
+        });
+        return found;
+    }
+
+private:
+    template<class F>
+    static void visit(const core::ContainerContext * context, const std::string & prefix, F & f) {
+        for (auto * node : context->getNodes()) {
+            if (!node) continue;
+            const std::string name = prefix + node->getName();
+            for (auto * c : node->getConnectable()) {
+                auto * data = dynamic_cast<const core::BaseData *>(c);
+                if (data && (data->getDataTypeInfo() == typeid(Rigid3d) || data->getDataTypeInfo() == typeid(Vec3d)))
+                    f(name + "." + data->getName(), data);
+            }
+            if (auto * sub = dynamic_cast<const core::ContainerContext *>(node)) visit(sub, name + "/", f);
+        }
+    }
+};
+
 class LightFlags : public DisplayFlag {
 public:
 
@@ -361,6 +420,18 @@ public:
 
                 ambientIntensity = 0.0f;
                 attenuation = 0.0;
+                quadraticAttenuation = 0.0f;
+                spotCutoff = 180.0f;
+                spotExponent = 0.0f;
+                attachAxis = 0;
+            }
+
+            /// light direction in the frame of the attached pose: +X, -X, +Y, -Y, +Z, -Z
+            Vec3d attachDirection() const {
+                const unsigned a = std::min(attachAxis, 5u);
+                Vec3d d(0, 0, 0);
+                d[a / 2] = (a % 2) ? -1.0 : 1.0;
+                return d;
             }
 
             Vec4f ambientLight;
@@ -369,10 +440,45 @@ public:
             Vec4f lightPosition;
             float ambientIntensity;
             float attenuation;
+            // attachment to a pose or a point of the scene and spot (Lilian, 19/11/2026); defaults: as before (fixed,
+            // omnidirectional, no quadratic attenuation)
+            float quadraticAttenuation;
+            float spotCutoff;           // half angle of the cone (degrees); 180: all directions
+            float spotExponent;         // 0 to 128: concentration of the light towards the axis of the cone
+            std::string attach;         // "Node.data" of LightAttachment; empty: fixed light (lightPosition)
+            unsigned attachAxis;        // axis of the attached pose along which the light shines (attachDirection)
             GLenum lightnum;
             bool use;
             bool draw;
         };
+
+        // saved in the view file. Member functions, which the core tries first (to_string_safe / from_string_safe): an
+        // `in >> lights` could be ambiguous with the generic operators of the core, and then nothing was read
+        void toStream(std::ostream & out) const {
+            out << "lights3";
+            for (const auto & l : m_lights) {
+                out << ' ' << l.use << ' ' << l.draw;
+                for (const Vec4f * v : {&l.lightPosition, &l.ambientLight, &l.diffuseLight, &l.specular})
+                    for (int k = 0; k < 4; ++k) out << ' ' << (*v)[k];
+                out << ' ' << l.ambientIntensity << ' ' << l.attenuation << ' ' << l.quadraticAttenuation << ' '
+                    << l.spotCutoff << ' ' << l.spotExponent << ' ' << l.attachAxis << ' ' << std::quoted(l.attach);
+            }
+        }
+
+        // no `in >> word`: assist/core/type/vector.h defines an operator>> for std::string that reads up to the end
+        void fromStream(std::istream & in) {
+            char version[8] = {};
+            if (!(in >> std::ws).read(version, 7) || std::string(version) != "lights3") return;
+            SceneLights read;
+            for (auto & l : read.m_lights) {
+                in >> l.use >> l.draw;
+                for (Vec4f * v : {&l.lightPosition, &l.ambientLight, &l.diffuseLight, &l.specular})
+                    for (int k = 0; k < 4; ++k) in >> (*v)[k];
+                in >> l.ambientIntensity >> l.attenuation >> l.quadraticAttenuation >> l.spotCutoff >> l.spotExponent
+                   >> l.attachAxis >> std::quoted(l.attach);
+            }
+            if (in) *this = read;   // an unreadable value keeps the current lights
+        }
 
         SceneLights()
             : m_lights{LighParams(GL_LIGHT0),LighParams(GL_LIGHT1),LighParams(GL_LIGHT2),LighParams(GL_LIGHT3),
@@ -539,6 +645,9 @@ public:
 
     const char * getName() override { return "Light"; }
 
+    /// position of light i drawn this frame (its pose in the scene when attached); world coordinates, w as GL_POSITION
+    const Vec4f & effectivePosition(unsigned i) const { return m_effective_position[std::min(i, unsigned(N_LIGHT - 1))]; }
+
     void preDraw(const BoundingBox & sceneBounds = BoundingBox()) {
         // Scene lamps created before any useful bbox get positioned exactly
         // once when geometry first becomes available. No per-frame reset of
@@ -586,7 +695,17 @@ public:
         for (unsigned i=0;i<N_LIGHT;i++) {
             if (! d_scene_lights.getValue().getLights(i).use) continue;
 
-            auto light_pos = d_scene_lights.getValue().getLights(i).lightPosition.data();
+            const auto & params = d_scene_lights.getValue().getLights(i);
+            // attached light: position and direction of its pose this frame; data not found (yet): fixed position
+            Vec3f spotDirection(0, 0, -1);
+            m_effective_position[i] = params.lightPosition;
+            LightAttachment::Pose pose;
+            if (!params.attach.empty() && LightAttachment::read(params.attach, pose)) {
+                const Vec3d d = pose.oriented ? pose.orientation.rotate(params.attachDirection()) : params.attachDirection();
+                m_effective_position[i] = Vec4f(pose.position[0], pose.position[1], pose.position[2], 1.0f);
+                spotDirection = Vec3f(d[0], d[1], d[2]);
+            }
+            auto light_pos = m_effective_position[i].data();
             // if (light_pos[3] != 1.0) continue;
 
             Vec4f ambient = d_scene_lights.getValue().getLights(i).ambientLight;
@@ -606,8 +725,11 @@ public:
             glLightfv(light, GL_SPECULAR, specular);
             glLightf(light, GL_CONSTANT_ATTENUATION, 1.0f);
             glLightf(light, GL_LINEAR_ATTENUATION, attenuation);
-            glLightf(light, GL_QUADRATIC_ATTENUATION, 0.0f);
-            glLightf(light, GL_SPOT_CUTOFF, 180.0f);
+            glLightf(light, GL_QUADRATIC_ATTENUATION, std::max(0.0f, params.quadraticAttenuation));
+            const float cutoff = params.spotCutoff >= 90.0f ? 180.0f : std::max(0.0f, params.spotCutoff);
+            glLightfv(light, GL_SPOT_DIRECTION, spotDirection.data());
+            glLightf(light, GL_SPOT_CUTOFF, cutoff);
+            glLightf(light, GL_SPOT_EXPONENT, std::clamp(params.spotExponent, 0.0f, 128.0f));
         }
         // Use an unused hardware light without overwriting any scene light.
         if (d_camera_light.getValue()) {
@@ -654,7 +776,7 @@ public:
             if (!light.use || !light.draw)
                 continue;
 
-            const auto &p = light.lightPosition;
+            const auto &p = light.attach.empty() ? light.lightPosition : m_effective_position[i];
             const bool directional = std::abs(p[3]) < 0.5f;
 
             glColor4f(1.0f, 0.85f, 0.25f, 1.0f);
@@ -706,6 +828,9 @@ public:
         }
         glPopAttrib();
     }
+
+private:
+    std::array<Vec4f, N_LIGHT> m_effective_position{};
 };
 
 }
