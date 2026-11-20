@@ -207,9 +207,7 @@ public:
         glShadeModel(GL_SMOOTH);
 
         glEnableClientState(GL_VERTEX_ARRAY);
-        glEnableClientState(GL_TEXTURE_COORD_ARRAY);
         glEnableClientState(GL_NORMAL_ARRAY);
-        glEnableClientState(GL_INDEX_ARRAY);
 
         (d_GL_CULL_FACE.getValue()) ? glEnable(GL_CULL_FACE) : glDisable(GL_CULL_FACE);
         (d_GL_BLEND.getValue()) ? glEnable(GL_BLEND) : glDisable(GL_BLEND);
