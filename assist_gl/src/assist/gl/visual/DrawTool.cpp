@@ -1,6 +1,6 @@
 #include <assist/gl/visual/DrawTool.h>
 #include <vector>
-#include <GL/glu.h>
+#include <assist/gl/OpenGL.h>
 #include <assist/core/type/Mat.h>
 #include <ostream>
 #include <sstream>

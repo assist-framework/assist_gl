@@ -9,11 +9,10 @@ static void tab_view_visual(gl::OwnerVisualModel * visual) {
     visual::TabViewFactory::invoke(visual->getOwner());
 }
 
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
+static const bool initPluginAtLoad = []() {
 
     visual::TabViewFactory::add<gl::OwnerVisualModel>(&tab_view_visual);
-
-}
+    return true;
+}();
 
 }

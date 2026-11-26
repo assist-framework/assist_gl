@@ -1,7 +1,6 @@
 #pragma once
 
-#include <GL/glew.h>
-#include <GL/gl.h>
+#include <assist/gl/OpenGL.h>
 
 #include <algorithm>
 #include <cmath>

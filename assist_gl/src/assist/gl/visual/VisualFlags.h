@@ -6,9 +6,7 @@
 #include <assist/core/type/RigidTypes.h>
 #include <assist/gl/type/BoundingBox.h>
 
-#include <GL/glew.h>
-#include <GL/gl.h>
-#include <GL/glu.h>
+#include <assist/gl/OpenGL.h>
 
 #include <algorithm>
 #include <array>

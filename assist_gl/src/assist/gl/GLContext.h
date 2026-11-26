@@ -1,8 +1,6 @@
 #pragma once
 
-#include <GL/glew.h>
-#include <GL/gl.h>
-#include <GL/glu.h>
+#include <assist/gl/OpenGL.h>
 #include <assist/core/type/Vec.h>
 #include <assist/gl/visual/OpenglFactory.h>
 #include <assist/core/model/Context.h>

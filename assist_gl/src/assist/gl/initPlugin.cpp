@@ -8,14 +8,14 @@ namespace assist::gl {
 //     return new VisualModel<core::BaseParams>(p,parent);
 // }
 
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
+static const bool initPluginAtLoad = []() {
     //force creation of glcontext
     //It will automatically update the context
     GLContext::getGlContext();
 
     // VisualFactory::add<core::BaseParams>(&create_visual_params);
-}
+    return true;
+}();
 
 }
 

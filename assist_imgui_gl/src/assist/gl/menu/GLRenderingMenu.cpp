@@ -505,7 +505,11 @@ void menu_ligh(gl::LightFlags *flag)
 }
 
 
-static void initPlugin(void) __attribute__((constructor));
+static void initPlugin();
+static const bool initPluginAtLoad = []() {
+    initPlugin();
+    return true;
+}();
 
 static void initPlugin(void)
 {

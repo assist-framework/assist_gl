@@ -5,9 +5,7 @@
 // combines shadows without ever sampling the currently bound render target.
 // This leaves the normal SOFA rendering/picking pass untouched when disabled.
 
-#include <GL/glew.h>
-#include <GL/gl.h>
-#include <GL/glu.h>
+#include <assist/gl/OpenGL.h>
 
 #include <assist/gl/GLContext.h>
 #include <assist/gl/visual/VisualFlags.h>
