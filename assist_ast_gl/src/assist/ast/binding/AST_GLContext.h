@@ -93,11 +93,8 @@ namespace AST_GLContext {
         return true;
     }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        AstLoadFactory::add<gl::GLContext>(&load);
-        AstSaveFactory::add<gl::GLContext>(&save);
-    }
+    static const bool pluginRegistered = [] {         AstLoadFactory::add<gl::GLContext>(&load);
+        AstSaveFactory::add<gl::GLContext>(&save);         return true;     }();
 
 }
 

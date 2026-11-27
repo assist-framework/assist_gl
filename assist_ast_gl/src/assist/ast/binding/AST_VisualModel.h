@@ -59,11 +59,8 @@ namespace AST_BaseVisualModel {
         return true;
     }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        AstSaveFactory::add<gl::BaseVisualModel>(&save);
-        AstLoadFactory::add<gl::BaseVisualModel>(&load);
-    }
+    static const bool pluginRegistered = [] {         AstSaveFactory::add<gl::BaseVisualModel>(&save);
+        AstLoadFactory::add<gl::BaseVisualModel>(&load);         return true;     }();
 
 
 }

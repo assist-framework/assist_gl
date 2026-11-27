@@ -50,11 +50,8 @@ namespace AST_DisplayFlag {
         return AST_ParamsContainer::load(c,parent);
     }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        AstSaveFactory::add<gl::DisplayFlag>(&save);
-        AstLoadFactory::add<gl::DisplayFlag>(&load);
-    }
+    static const bool pluginRegistered = [] {         AstSaveFactory::add<gl::DisplayFlag>(&save);
+        AstLoadFactory::add<gl::DisplayFlag>(&load);         return true;     }();
 
 }
 

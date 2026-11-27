@@ -86,11 +86,8 @@ bool save(gl::GLInteractionMenu * menu,  AstElement * elmt) {
     return true;
 }
 
-static void initPlugin(void) __attribute__((constructor));
-static void initPlugin(void) {
-    AstSaveFactory::add<gl::GLInteractionMenu>(&save);
-    AstLoadFactory::add<gl::GLInteractionMenu>(&load);
-}
+static const bool pluginRegistered = [] {     AstSaveFactory::add<gl::GLInteractionMenu>(&save);
+    AstLoadFactory::add<gl::GLInteractionMenu>(&load);     return true; }();
 
 }
 

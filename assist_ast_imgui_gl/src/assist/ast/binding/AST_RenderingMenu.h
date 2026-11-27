@@ -40,11 +40,8 @@ namespace AST_GLRenderingFrame {
         return true;
     }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        AstSaveFactory::add<gl::RenderingMenu>(&save);
-        AstLoadFactory::add<gl::RenderingMenu>(&load);
-    }
+    static const bool pluginRegistered = [] {         AstSaveFactory::add<gl::RenderingMenu>(&save);
+        AstLoadFactory::add<gl::RenderingMenu>(&load);         return true;     }();
 
 }
 

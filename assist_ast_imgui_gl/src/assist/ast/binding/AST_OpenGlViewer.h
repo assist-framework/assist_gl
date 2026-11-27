@@ -52,11 +52,8 @@ namespace AST_OpenGlViewer {
         return true;
     }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        AstSaveFactory::add<gl::OpenGlViewer>(&save);
-        AstLoadFactory::add<gl::OpenGlViewer>(&load);
-    }
+    static const bool pluginRegistered = [] {         AstSaveFactory::add<gl::OpenGlViewer>(&save);
+        AstLoadFactory::add<gl::OpenGlViewer>(&load);         return true;     }();
 
 }
 

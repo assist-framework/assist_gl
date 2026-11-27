@@ -43,11 +43,8 @@ namespace AST_GLMenu {
         return true;
     }
 
-    static void initPlugin(void) __attribute__((constructor));
-    static void initPlugin(void) {
-        AstSaveFactory::add<gl::GLMenu>(&save);
-        AstLoadFactory::add<gl::GLMenu>(&load);
-    }
+    static const bool pluginRegistered = [] {         AstSaveFactory::add<gl::GLMenu>(&save);
+        AstLoadFactory::add<gl::GLMenu>(&load);         return true;     }();
 
 }
 
