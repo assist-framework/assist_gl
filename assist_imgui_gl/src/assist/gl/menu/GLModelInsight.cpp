@@ -86,7 +86,7 @@ private:
     mutable std::vector<std::unique_ptr<GLHierarchyAdapter>> m_children;
 };
 
-int GLModelInsightInt = GLMenu::addMenu<GLModelInsight>(0);
+int GLModelInsightInt = GLMenu::addMenu<GLModelInsight>(1);
 
 namespace {
 

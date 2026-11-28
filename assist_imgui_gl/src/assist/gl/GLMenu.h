@@ -3,6 +3,9 @@
 #include <memory>
 #include <map>
 #include <functional>
+#include <string>
+#include <typeinfo>
+#include <vector>
 #include <assist/core/model/Base.h>
 #include <assist/core/model/links/DataLinks.h>
 #include <assist/visual/imgui.h>
@@ -15,6 +18,25 @@ namespace assist::gl {
 class OpenGlViewer;
 class GLMenu;
 class BaseVisualModel;
+
+// Shared compact disclosure used by Rendering display sections and by the
+// camera/interaction parameter previews.  Keeping it here prevents the same
+// blue header from slowly diverging between menus.
+inline bool beginBluePreviewSection(const char* id, const char* label,
+                                    bool defaultOpen = false) {
+    ImGui::PushStyleColor(ImGuiCol_Header,
+        ImVec4(0.10f, 0.32f, 0.62f, 0.90f));
+    ImGui::PushStyleColor(ImGuiCol_HeaderHovered,
+        ImVec4(0.13f, 0.39f, 0.74f, 1.00f));
+    ImGui::PushStyleColor(ImGuiCol_HeaderActive,
+        ImVec4(0.08f, 0.27f, 0.55f, 1.00f));
+    ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_Framed |
+                               ImGuiTreeNodeFlags_SpanAvailWidth;
+    if (defaultOpen) flags |= ImGuiTreeNodeFlags_DefaultOpen;
+    const bool open = ImGui::TreeNodeEx(id, flags, "%s", label);
+    ImGui::PopStyleColor(3);
+    return open;
+}
 
 class BaseMenuGL : public core::ParamsContainer {
     friend class GLMenu;
@@ -116,6 +138,65 @@ using GLMainMenuFactory = assist::core::TreeFactory<
     GLMainMenuTag,    // Tag unique
     void              // RETURN
 >;
+
+// Rendering controls are discovered from the DisplayFlag instances owned by
+// each view. Plugins register them in one of Rendering's tabs and may provide
+// a section name; no plugin-specific top-level tab is needed.
+struct RenderingMenuEntry {
+    std::string tab;
+    std::string section;
+    int order = 1000;
+};
+
+class RenderingMenuRegistry {
+public:
+    template<class T>
+    static int add(const char* tab, const char* section, int order,
+                   void (*draw)(T*)) {
+        GLMainMenuFactory::add<T>(draw);
+        return registerType(typeid(T), {tab ? tab : "",
+                                        section ? section : "",
+                                        order});
+    }
+
+    static RenderingMenuEntry entryFor(const std::type_info& type,
+                                       const char* fallbackSection);
+
+private:
+    static int registerType(const std::type_info& type,
+                            RenderingMenuEntry entry);
+};
+
+// Unified visibility categories. A provider contributes persistent boolean
+// controls using slash-separated paths (for example SOFA/Visual/Models).
+// RenderingMenu merges identical paths and draws the complete ASSIST + plugin
+// collection as one compact tree.
+struct RenderingCategoryControl {
+    std::string path;
+    bool defaultValue = true;
+    std::function<bool()> value;
+    std::function<void(bool)> setValue;
+};
+
+class RenderingCategoryRegistry {
+public:
+    using Controls = std::vector<RenderingCategoryControl>;
+    using Collector = std::function<void(void*, Controls&)>;
+
+    template<class T>
+    static int add(void (*collect)(T*, Controls&)) {
+        return registerType(typeid(T),
+            [collect](void* data, Controls& controls) {
+                collect(static_cast<T*>(data), controls);
+            });
+    }
+
+    static void collect(void* data, const std::type_info& type,
+                        Controls& controls);
+
+private:
+    static int registerType(const std::type_info& type, Collector collector);
+};
 
 
 }

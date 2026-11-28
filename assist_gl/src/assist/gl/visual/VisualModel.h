@@ -71,7 +71,13 @@ public:
         auto* categories = flags->get<ModelDisplayFlags>();
         if (!categories->permits(displayCategories())) return false;
         const std::string name = getDisplayCategory();
-        return name.empty() || categories->isEnabled(VisualCategory{name, true});
+        if (!name.empty())
+            return categories->isEnabled(VisualCategory{name, true});
+        // Ordinary ASSIST visual models share one explicit, user-visible
+        // default category. Models that declare plugin categories keep their
+        // existing requirements and are not forced into Visual as well.
+        return !displayCategories().empty() || categories->isEnabled(
+            VisualCategory{ModelDisplayFlags::DEFAULT_VISUAL_CATEGORY, true});
     }
 
     // Override to true for purely structural nodes that never render anything.

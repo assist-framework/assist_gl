@@ -8,6 +8,8 @@
 #include <assist/gl/visual/OpenglFactory.h>
 #include <assist/core/helper/NameDecoder.h>
 #include <memory>
+#include <string>
+#include <vector>
 
 namespace assist::gl {
 
@@ -21,7 +23,7 @@ public:
 
     BaseInteraction();
 
-    ~BaseInteraction();
+    virtual ~BaseInteraction();
 
     std::string getName() const { return getClassName() + std::to_string(getInteractionId()); }
 
@@ -48,6 +50,17 @@ public:
     virtual void wheelEvent(double /*delta*/,bool /*ctrlPressed*/) {}
 
     virtual void draw() {}
+
+    // Persistent interactions (fixed points, anchors, ...) keep affecting the
+    // scene after another input tool is selected. The viewer owns those tools,
+    // but their editing markers are shown only while that tool is selected.
+    virtual bool hasPersistentState() const { return false; }
+
+    virtual std::vector<std::string> getPersistentItems() const { return {}; }
+
+    virtual void removePersistentItem(std::size_t /*index*/) {}
+
+    virtual void setPersistentVisualsVisible(bool /*visible*/) {}
 
 };
 

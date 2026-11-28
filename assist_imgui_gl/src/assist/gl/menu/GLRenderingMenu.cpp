@@ -1,13 +1,165 @@
 #include <assist/gl/menu/GLRenderingMenu.h>
 #include <assist/gl/GLMenu.h>
 
+#include <algorithm>
 #include <cmath>
+#include <map>
 #include <sstream>
 #include <string>
+#include <vector>
 
 namespace assist::gl {
 
 namespace {
+
+struct RegisteredRenderingFlag {
+    core::InternalData* data = nullptr;
+    DisplayFlag* flag = nullptr;
+    RenderingMenuEntry menu;
+};
+
+struct CategoryNode {
+    std::string label;
+    std::string path;
+    std::vector<std::size_t> controls;
+    std::map<std::string, CategoryNode> children;
+};
+
+void insertCategory(CategoryNode& root, const std::string& path,
+                    std::size_t control)
+{
+    CategoryNode* node = &root;
+    std::size_t first = 0;
+    while (first < path.size()) {
+        const std::size_t slash = path.find('/', first);
+        const std::string label = path.substr(
+            first, slash == std::string::npos ? std::string::npos
+                                               : slash - first);
+        if (!label.empty()) {
+            auto [it, inserted] = node->children.try_emplace(label);
+            node = &it->second;
+            if (inserted) {
+                node->label = label;
+                node->path = path.substr(0, slash);
+            }
+        }
+        if (slash == std::string::npos) break;
+        first = slash + 1;
+    }
+    if (node != &root) node->controls.push_back(control);
+}
+
+void appendSubtreeControls(const CategoryNode& node,
+                           std::vector<std::size_t>& controls)
+{
+    controls.insert(controls.end(), node.controls.begin(), node.controls.end());
+    for (const auto& child : node.children)
+        appendSubtreeControls(child.second, controls);
+}
+
+void drawCategoryNode(const CategoryNode& node,
+                      RenderingCategoryRegistry::Controls& controls)
+{
+    std::vector<std::size_t> subtree;
+    appendSubtreeControls(node, subtree);
+    if (subtree.empty()) return;
+
+    const bool firstValue = controls[subtree.front()].value();
+    const bool mixed = std::any_of(
+        subtree.begin() + 1, subtree.end(), [&](std::size_t index) {
+            return controls[index].value() != firstValue;
+        });
+
+    ImGui::PushID(node.path.c_str());
+    bool value = firstValue;
+    if (mixed) ImGui::PushItemFlag(ImGuiItemFlags_MixedValue, true);
+    if (ImGui::Checkbox("##visible", &value)) {
+        for (const std::size_t index : subtree)
+            controls[index].setValue(value);
+    }
+    if (mixed) ImGui::PopItemFlag();
+    ImGui::SameLine();
+
+    if (node.children.empty()) {
+        ImGui::TextUnformatted(node.label.c_str());
+    } else {
+        ImGuiTreeNodeFlags treeFlags = ImGuiTreeNodeFlags_SpanAvailWidth;
+        // ASSIST is the primary registry: keep its complete hierarchy open.
+        // SOFA remains compact except for its visual-model family.
+        if (node.path == "ASSIST" ||
+            node.path.compare(0, 7, "ASSIST/") == 0 ||
+            node.path.find('/') == std::string::npos ||
+            node.path == "SOFA/Visual")
+            treeFlags |= ImGuiTreeNodeFlags_DefaultOpen;
+        const bool open = ImGui::TreeNodeEx(
+            "##category", treeFlags,
+            "%s", node.label.c_str());
+        if (open) {
+            // Visual is the principal control in both registries.  Draw it
+            // before diagnostics and simulation internals.
+            const bool visualFirst = node.path == "ASSIST" ||
+                                     node.path == "SOFA";
+            const auto visual = visualFirst
+                ? node.children.find("Visual") : node.children.end();
+            if (visual != node.children.end())
+                drawCategoryNode(visual->second, controls);
+            for (const auto& child : node.children)
+                if (child.first != "Visual" || !visualFirst)
+                    drawCategoryNode(child.second, controls);
+            ImGui::TreePop();
+        }
+    }
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", node.path.c_str());
+    ImGui::PopID();
+}
+
+void drawCategories(RenderingCategoryRegistry::Controls& controls)
+{
+    controls.erase(std::remove_if(controls.begin(), controls.end(),
+        [](const RenderingCategoryControl& control) {
+            return control.path.empty() || !control.value || !control.setValue;
+        }), controls.end());
+
+    if (controls.empty()) {
+        ImGui::TextDisabled("No visual categories in this scene.");
+        return;
+    }
+
+    if (ImGui::SmallButton("Show all"))
+        for (auto& control : controls) control.setValue(true);
+    ImGui::SameLine();
+    if (ImGui::SmallButton("Hide all"))
+        for (auto& control : controls) control.setValue(false);
+    ImGui::SameLine();
+    if (ImGui::SmallButton("Defaults"))
+        for (auto& control : controls) control.setValue(control.defaultValue);
+    ImGui::Separator();
+
+    CategoryNode root;
+    for (std::size_t i = 0; i < controls.size(); ++i)
+        insertCategory(root, controls[i].path, i);
+    for (const auto& child : root.children)
+        drawCategoryNode(child.second, controls);
+
+    ImGui::TextDisabled("A disabled category also hides its sub-categories.");
+}
+
+void collectModelCategories(ModelDisplayFlags* flags,
+                            RenderingCategoryRegistry::Controls& controls)
+{
+    for (const auto& entry : flags->registeredCategories()) {
+        const std::string path = entry.first;
+        const bool defaultValue = entry.second;
+        controls.push_back({
+            path,
+            defaultValue,
+            [flags, path, defaultValue]() {
+                return flags->isDirectlyEnabled(path, defaultValue);
+            },
+            [flags, path](bool value) { flags->setEnabled(path, value); }
+        });
+    }
+}
 
 template<class F>
 void editLight(LightFlags *flag, unsigned i, F &&fn)
@@ -31,88 +183,151 @@ void normalizeDirection(Vec4f &p)
     }
 }
 
+void drawSceneSettings(GLRenderingFrame* frame, GeneralFlags* general)
+{
+    Vec3f background = frame->d_backgroundColor.getValue();
+    if (ImGui::ColorEdit3("Background color", background.data(),
+                          ImGuiColorEditFlags_NoInputs))
+        frame->d_backgroundColor.setValue(background);
+
+    const std::vector<std::string> screenSizes = {
+        "Full-size", "Half-size", "Minimum-size"
+    };
+    unsigned resolution = 0;
+    for (unsigned i = 0; i < screenSizes.size(); ++i)
+        if (screenSizes[i] == frame->d_resolution.getValue()) resolution = i;
+    if (visual::comboSelection(screenSizes, resolution, "Render size") &&
+        screenSizes[resolution] != frame->d_resolution.getValue())
+        frame->d_resolution.setValue(screenSizes[resolution]);
+
+    const BoundingBox bbox = GLContext::getGlContext()->getBBox();
+    ImGui::SeparatorText("Bounding box");
+    ImGui::TextDisabled("Min  %.3f  %.3f  %.3f",
+                        bbox.minBBox()[0], bbox.minBBox()[1], bbox.minBBox()[2]);
+    ImGui::TextDisabled("Max  %.3f  %.3f  %.3f",
+                        bbox.maxBBox()[0], bbox.maxBBox()[1], bbox.maxBBox()[2]);
+
+    bool recompute = general->d_recomputeBBoxEveryFrame.getValue();
+    if (ImGui::Checkbox("Recompute every frame", &recompute))
+        general->d_recomputeBBoxEveryFrame.setValue(recompute);
+    if (ImGui::IsItemHovered())
+        ImGui::SetTooltip("Refresh all visual-model bounds before each rendered frame.");
+    ImGui::SameLine();
+    if (ImGui::Button("Recompute now"))
+        GLContext::getGlContext()->requestBBoxRecompute();
+}
+
 } // namespace
+
+void RenderingMenu::draw_menu()
+{
+    auto* frame = getGLViewer()->getFrame();
+    auto* flags = frame->getVisualFlags();
+
+    // Built-in categories exist even in an otherwise empty scene. Plugin
+    // flags appear automatically as soon as their renderer creates them.
+    auto* general = flags->get<GeneralFlags>();
+    flags->get<ModelDisplayFlags>();
+    flags->get<LightFlags>();
+
+    std::vector<RegisteredRenderingFlag> entries;
+    RenderingCategoryRegistry::Controls categoryControls;
+    const auto& allFlags = flags->internalData();
+    for (auto item = allFlags.cbegin(); item != allFlags.cend(); ++item) {
+        auto* flag = dynamic_cast<DisplayFlag*>(item->second.get());
+        if (!flag) continue;
+        RenderingCategoryRegistry::collect(
+            item->second.get(), typeid(*flag), categoryControls);
+        RenderingMenuEntry menu = RenderingMenuRegistry::entryFor(
+            typeid(*flag), flag->getName());
+        if (menu.tab.empty()) menu.tab = "Categories";
+        entries.push_back({item->second.get(), flag, menu});
+    }
+    std::stable_sort(entries.begin(), entries.end(),
+        [](const RegisteredRenderingFlag& a,
+           const RegisteredRenderingFlag& b) {
+            if (a.menu.order != b.menu.order) return a.menu.order < b.menu.order;
+            return a.menu.section < b.menu.section;
+        });
+
+    auto drawTabEntries = [&](const char* tab) {
+        for (const auto& entry : entries) {
+            if (entry.menu.tab != tab) continue;
+            bool open = true;
+            if (!entry.menu.section.empty()) {
+                ImGui::PushID(entry.data);
+                open = beginBluePreviewSection(
+                    "##DisplaySection", entry.menu.section.c_str());
+            }
+            if (open) {
+                GLMainMenuFactory::invoke(entry.data);
+                if (dynamic_cast<LightFlags*>(entry.flag)) {
+                    const auto& error = frame->shadowError();
+                    if (!error.empty())
+                        ImGui::TextWrapped("Shadow renderer: %s", error.c_str());
+                }
+                if (!entry.menu.section.empty()) ImGui::TreePop();
+            }
+            if (!entry.menu.section.empty()) ImGui::PopID();
+        }
+    };
+
+    if (ImGui::BeginTabBar("RenderingFlagsTab")) {
+        // First item is selected by default when the view is created.
+        if (ImGui::BeginTabItem("Categories")) {
+            drawCategories(categoryControls);
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("Display")) {
+            if (beginBluePreviewSection("##SceneSection", "Scene")) {
+                drawSceneSettings(frame, general);
+                ImGui::TreePop();
+            }
+            drawTabEntries("Display");
+            ImGui::EndTabItem();
+        }
+        ImGui::EndTabBar();
+    }
+}
 
 
 void menu_general(gl::GeneralFlags *flag)
 {
-    auto show_axis = flag->d_show_axis.getValue();
-    if (ImGui::Checkbox("Show axis", &show_axis))
-        flag->d_show_axis.setValue(show_axis);
-
-    auto show_bbox = flag->d_show_bbox.getValue();
-    if (ImGui::Checkbox("Show bbox", &show_bbox))
-        flag->d_show_bbox.setValue(show_bbox);
-
-    ImGui::Separator();
-
-    auto gl_cull_face = flag->d_GL_CULL_FACE.getValue();
-    if (ImGui::Checkbox("GL_CULL_FACE", &gl_cull_face))
-        flag->d_GL_CULL_FACE.setValue(gl_cull_face);
-
-    auto gl_blend = flag->d_GL_BLEND.getValue();
-    if (ImGui::Checkbox("GL_BLEND", &gl_blend))
-        flag->d_GL_BLEND.setValue(gl_blend);
-
-    auto gl_depth_test = flag->d_GL_DEPTH_TEST.getValue();
-    if (ImGui::Checkbox("GL_DEPTH_TEST", &gl_depth_test))
-        flag->d_GL_DEPTH_TEST.setValue(gl_depth_test);
-
-    auto gl_line_smooth = flag->d_GL_LINE_SMOOTH.getValue();
-    if (ImGui::Checkbox("GL_LINE_SMOOTH", &gl_line_smooth))
-        flag->d_GL_LINE_SMOOTH.setValue(gl_line_smooth);
-
-    auto gl_multisample = flag->d_GL_MULTISAMPLE.getValue();
-    if (ImGui::Checkbox("GL_MULTISAMPLE", &gl_multisample))
-        flag->d_GL_MULTISAMPLE.setValue(gl_multisample);
-
-    auto gl_wireframe = flag->d_WIREFRAME.getValue();
-    if (ImGui::Checkbox("GL_WIREFRAME", &gl_wireframe))
-        flag->d_WIREFRAME.setValue(gl_wireframe);
-
-    auto gl_normalize = flag->d_GL_NORMALIZE.getValue();
-    if (ImGui::Checkbox("GL_NORMALIZE", &gl_normalize))
-        flag->d_GL_NORMALIZE.setValue(gl_normalize);
-
-    auto gl_color_material = flag->d_GL_COLOR_MATERIAL.getValue();
-    if (ImGui::Checkbox("GL_COLOR_MATERIAL", &gl_color_material))
-        flag->d_GL_COLOR_MATERIAL.setValue(gl_color_material);
-}
-
-
-void menu_models(gl::ModelDisplayFlags *flag)
-{
-    const auto& entries = flag->registeredCategories();
-    if (entries.empty()) {
-        ImGui::TextDisabled("No named visual categories in this scene.");
-        return;
-    }
-
-    ImGui::TextDisabled("Only OpenGL rendering is affected, not Node Editor projection.");
-    if (ImGui::Button("Show all"))
-        flag->setAllEnabled(true);
-    ImGui::SameLine();
-    if (ImGui::Button("Hide all"))
-        flag->setAllEnabled(false);
-    ImGui::SameLine();
-    if (ImGui::Button("Defaults"))
-        flag->resetToDefaults();
-    ImGui::Separator();
-
-    // The full name is used as an ImGui ID, including names containing '##'.
-    for (const auto& entry : entries) {
-        ImGui::PushID(entry.first.c_str());
-        bool visible = flag->isEnabled(gl::VisualCategory{entry.first, entry.second});
-        if (ImGui::Checkbox("##visible", &visible))
-            flag->setEnabled(entry.first, visible);
-        ImGui::SameLine();
-        ImGui::TextUnformatted(entry.first.c_str());
+    auto row = [](const char* category, const char* label, Params<bool>& value) {
+        ImGui::PushID(&value);
+        ImGui::TableNextRow();
+        ImGui::TableSetColumnIndex(0);
+        ImGui::TextDisabled("%s", category);
+        ImGui::TableSetColumnIndex(1);
+        ImGui::TextUnformatted(label);
+        ImGui::TableSetColumnIndex(2);
+        bool enabled = value.getValue();
+        if (ImGui::Checkbox("##enabled", &enabled)) value.setValue(enabled);
         ImGui::PopID();
-    }
+    };
 
-    ImGui::TextDisabled("Multi-category objects require all categories to be enabled.");
-    ImGui::TextDisabled("Individual eye visibility remains independent.");
+    if (ImGui::BeginTable("##assist_display_flags", 3,
+                          ImGuiTableFlags_RowBg |
+                          ImGuiTableFlags_BordersInnerV |
+                          ImGuiTableFlags_SizingStretchProp)) {
+        ImGui::TableSetupColumn("Category", ImGuiTableColumnFlags_WidthFixed);
+        ImGui::TableSetupColumn("Display flag", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableSetupColumn("Enabled", ImGuiTableColumnFlags_WidthFixed);
+        ImGui::TableHeadersRow();
+        row("Scene", "Axis", flag->d_show_axis);
+        row("Scene", "Bounding box", flag->d_show_bbox);
+        row("OpenGL", "Back-face culling", flag->d_GL_CULL_FACE);
+        row("OpenGL", "Blending", flag->d_GL_BLEND);
+        row("OpenGL", "Depth test", flag->d_GL_DEPTH_TEST);
+        row("OpenGL", "Line smoothing", flag->d_GL_LINE_SMOOTH);
+        row("OpenGL", "Multisampling", flag->d_GL_MULTISAMPLE);
+        row("OpenGL", "Wireframe", flag->d_WIREFRAME);
+        row("OpenGL", "Normalize normals", flag->d_GL_NORMALIZE);
+        row("OpenGL", "Color material", flag->d_GL_COLOR_MATERIAL);
+        ImGui::EndTable();
+    }
 }
+
 
 void menu_ligh(gl::LightFlags *flag)
 {
@@ -198,12 +413,12 @@ void menu_ligh(gl::LightFlags *flag)
 
             ImGui::PushID(static_cast<int>(i));
 
-            std::stringstream title;
-            title << "Light " << i << (std::abs(light.lightPosition[3]) < 0.5f ? " (directional)" : " (positional)");
+            const char* title = std::abs(light.lightPosition[3]) < 0.5f
+                ? "Directional light" : "Positional light";
 
             const bool open =
                 ImGui::TreeNodeEx(
-                    title.str().c_str(),
+                    title,
                     ImGuiTreeNodeFlags_DefaultOpen);
 
             ImGui::SameLine();
@@ -513,10 +728,16 @@ static const bool initPluginAtLoad = []() {
 
 static void initPlugin(void)
 {
-    GLMainMenuFactory::add<gl::GeneralFlags>(&menu_general);
-    GLMainMenuFactory::add<gl::ModelDisplayFlags>(&menu_models);
-    GLMainMenuFactory::add<gl::LightFlags>(&menu_ligh);
-    GLMenu::addMenu<RenderingMenu>(1);
+    RenderingCategoryRegistry::add<gl::ModelDisplayFlags>(
+        &collectModelCategories);
+    RenderingMenuRegistry::add<gl::GeneralFlags>(
+        "Display", "General", 0, &menu_general);
+    RenderingMenuRegistry::add<gl::LightFlags>(
+        "Display", "Lighting", 1, &menu_ligh);
+    // Rendering is the default OpenGL-side panel. Selection can still request
+    // focus explicitly after a pick, but a newly opened view starts on the
+    // scene display controls rather than an empty inspector.
+    GLMenu::addMenu<RenderingMenu>(0);
 }
 
 } // namespace assist::gl

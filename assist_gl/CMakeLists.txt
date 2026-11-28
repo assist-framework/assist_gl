@@ -29,7 +29,6 @@ target_link_libraries(${PROJECT_NAME} assist_core OpenGL::GL OpenGL::GLU GLEW::G
 assist_create_plugin(${PROJECT_NAME}
     description [[OpenGL rendering backend for Assist visualization]]
     persistence [[view]]
-    gui [[OpenGlViewer|OpenGL Viewer]]
     icon [[
 rect-filled 48 72 464 440 darkgray
 rect 48 72 464 440 10 lightgray

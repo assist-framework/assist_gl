@@ -101,6 +101,10 @@ struct ModelCategoryOverrides {
 
 class ModelDisplayFlags : public DisplayFlag {
 public:
+    // Common visibility gate for every ordinary ASSIST visual model.  Plugin
+    // renderers may require it as well when they participate in the same view.
+    static constexpr const char* DEFAULT_VISUAL_CATEGORY = "ASSIST/Visual";
+
     Params<ModelCategoryOverrides> d_categories;
 
     ModelDisplayFlags()
@@ -108,7 +112,7 @@ public:
                              "Visual category visibility overrides"))
     {}
 
-    const char* getName() override { return "Display"; }
+    const char* getName() override { return "Categories"; }
 
     // Rebuilt for each view from the currently live visual models.
     void resetRegisteredCategories() { m_defaults.clear(); }
@@ -118,18 +122,42 @@ public:
         auto [it, inserted] = m_defaults.emplace(category.name, category.enabledByDefault);
         // For conflicting defaults, false wins regardless of visit order.
         if (!inserted) it->second = it->second && category.enabledByDefault;
+
+        // Slash-separated names form a plugin-owned hierarchy. Parents are
+        // viewer categories, not new model requirements, and therefore default
+        // to enabled unless a plugin explicitly registers a stricter default.
+        for (std::size_t slash = category.name.find('/');
+             slash != std::string::npos;
+             slash = category.name.find('/', slash + 1)) {
+            if (slash != 0) m_defaults.emplace(category.name.substr(0, slash), true);
+        }
     }
 
     const std::map<std::string, bool>& registeredCategories() const { return m_defaults; }
 
+    bool isDirectlyEnabled(const std::string& name, bool fallback = true) const {
+        if (name.empty()) return true;
+        const auto& overrides = d_categories.getValue().values;
+        if (auto it = overrides.find(name); it != overrides.end())
+            return it->second;
+        if (auto it = m_defaults.find(name); it != m_defaults.end())
+            return it->second;
+        return fallback;
+    }
+
     bool isEnabled(const VisualCategory& category) const {
         if (category.name.empty()) return true;
-        const auto& overrides = d_categories.getValue().values;
-        if (auto it = overrides.find(category.name); it != overrides.end())
-            return it->second;
-        if (auto it = m_defaults.find(category.name); it != m_defaults.end())
-            return it->second;
-        return category.enabledByDefault;
+
+        // A disabled parent hides all of its descendants. Child preferences
+        // remain stored so restoring the parent restores the previous detail.
+        for (std::size_t slash = category.name.find('/');
+             slash != std::string::npos;
+             slash = category.name.find('/', slash + 1)) {
+            if (slash != 0 &&
+                !isDirectlyEnabled(category.name.substr(0, slash), true))
+                return false;
+        }
+        return isDirectlyEnabled(category.name, category.enabledByDefault);
     }
 
     void setEnabled(const std::string& name, bool enabled) {

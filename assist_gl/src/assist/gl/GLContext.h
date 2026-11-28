@@ -85,13 +85,19 @@ public:
         // Empty names are not categories and do not appear in the menu.
         auto* categoryFlags = flag->get<ModelDisplayFlags>();
         categoryFlags->resetRegisteredCategories();
+        bool hasDefaultVisuals = false;
         for (auto* model : live) {
             for (const auto& category : model->displayCategories())
                 categoryFlags->registerCategory(category);
             const std::string name = model->getDisplayCategory();
             if (!name.empty())
                 categoryFlags->registerCategory(VisualCategory{name, true});
+            else if (model->displayCategories().empty() && !model->isEmpty())
+                hasDefaultVisuals = true;
         }
+        if (hasDefaultVisuals)
+            categoryFlags->registerCategory(
+                VisualCategory{ModelDisplayFlags::DEFAULT_VISUAL_CATEGORY, true});
 
         // FIRST initialize every newly discovered model. Computing a SOFA
         // node's bounds while its children are still uninitialized freezes
@@ -204,4 +210,3 @@ private:
 };
 
 }
-

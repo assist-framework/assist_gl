@@ -23,6 +23,7 @@ target_link_libraries(${PROJECT_NAME} assist_core assist_imgui assist_gl)
 
 assist_create_plugin(${PROJECT_NAME}
     persistence [[silent]]
+    gui [[OpenGlViewer|OpenGL Viewer]]
     auto-load [[
 assist_imgui
 assist_gl

@@ -41,8 +41,26 @@ public:
 
         ImGui::BeginChild("OpenGL", ImVec2(view_size.x, 0), false);
 
-        if (getInteraction())
+        m_retained_interactions.erase(
+            std::remove_if(m_retained_interactions.begin(),
+                           m_retained_interactions.end(),
+                [](const std::shared_ptr<BaseInteraction>& interaction) {
+                    return !interaction || !interaction->hasPersistentState();
+                }),
+            m_retained_interactions.end());
+
+        // Persistent tool markers remain visible in the OpenGL view after
+        // another mouse tool is selected. The Tools panel still only exposes
+        // the retained items of the currently selected tool.
+        for (const auto& interaction : m_retained_interactions) {
+            interaction->setPersistentVisualsVisible(true);
+            interaction->draw();
+        }
+
+        if (getInteraction()) {
+            getInteraction()->setPersistentVisualsVisible(true);
             getInteraction()->draw();
+        }
 
         auto screenSize = view_size * m_opengl.get_rendering_factor();
         m_opengl.preDraw(screenSize.x,screenSize.y);
@@ -171,16 +189,52 @@ public:
     }
 
     void clearInteraction() {
+        retainCurrentInteraction();
         m_local_interaction = NULL;
         m_opengl.setInteraction(NULL);
     }
 
     void setDynamicInteraction(std::shared_ptr<BaseInteraction> li) {
+        if (li && m_local_interaction &&
+            li->getClassName() == m_local_interaction->getClassName())
+            return;
+
+        // Selecting a persistent tool again reactivates the existing instance
+        // and its list instead of creating a second, disconnected list.
+        if (li) {
+            auto retained = std::find_if(
+                m_retained_interactions.begin(), m_retained_interactions.end(),
+                [&li](const std::shared_ptr<BaseInteraction>& interaction) {
+                    return interaction &&
+                           interaction->getClassName() == li->getClassName();
+                });
+            if (retained != m_retained_interactions.end()) {
+                li = *retained;
+                m_retained_interactions.erase(retained);
+            }
+        }
+        retainCurrentInteraction(li.get());
         m_local_interaction = li;
         m_opengl.setInteraction(li.get());
     }
 
     void setModelInteraction(BaseInteraction * li) {
+        if (li == getInteraction()) return;
+        // Factory-created persistent tools are also registered in GLContext.
+        // If the combo returns one of them as a raw pointer, promote its
+        // retained shared_ptr back to the selected dynamic interaction.
+        auto retained = std::find_if(
+            m_retained_interactions.begin(), m_retained_interactions.end(),
+            [li](const std::shared_ptr<BaseInteraction>& interaction) {
+                return interaction.get() == li;
+            });
+        if (retained != m_retained_interactions.end()) {
+            auto owned = *retained;
+            m_retained_interactions.erase(retained);
+            setDynamicInteraction(std::move(owned));
+            return;
+        }
+        retainCurrentInteraction(li);
         m_local_interaction = NULL;
         m_opengl.setInteraction(li);
     }
@@ -189,6 +243,16 @@ public:
 
     bool isDynamicInteraction() { return m_local_interaction != NULL; }
 
+    std::vector<BaseInteraction*> getPersistentInteractions() const {
+        std::vector<BaseInteraction*> result;
+        if (m_local_interaction && m_local_interaction->hasPersistentState())
+            result.push_back(m_local_interaction.get());
+        for (const auto& interaction : m_retained_interactions)
+            if (interaction && interaction->hasPersistentState())
+                result.push_back(interaction.get());
+        return result;
+    }
+
     GLRenderingFrame * getFrame() { return &m_opengl; }
 
     TranslateGizmo* getTranslateGizmo() { return &m_translateGizmo; }
@@ -196,6 +260,18 @@ public:
     GLMenu * getMenu() { return &m_menu; }
 
 private:
+    void retainCurrentInteraction(BaseInteraction* replacement = nullptr) {
+        if (!m_local_interaction || m_local_interaction.get() == replacement ||
+            !m_local_interaction->hasPersistentState())
+            return;
+        if (std::none_of(m_retained_interactions.begin(),
+                         m_retained_interactions.end(),
+                [this](const std::shared_ptr<BaseInteraction>& interaction) {
+                    return interaction == m_local_interaction;
+                }))
+            m_retained_interactions.push_back(m_local_interaction);
+    }
+
     void selectNextAvailableCamera() {
         // Existing scene cameras in the same order exposed by the Camera menu.
         // The saved absolute camera is also available even though it is owned
@@ -232,8 +308,8 @@ private:
     std::shared_ptr<BaseCamera> m_absoluteCamera; // Preserves orbit when switching views
     std::shared_ptr<BaseCamera> m_local_camera; // factory-created camera owner
     std::shared_ptr<BaseInteraction> m_local_interaction; //in cast the camera was created by the factory
+    std::vector<std::shared_ptr<BaseInteraction>> m_retained_interactions;
 
 };
 
 }
-
