@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
 #include <vector>
 
 namespace assist::gl {
@@ -89,9 +90,10 @@ public:
         dl->PushClipRect(rectMin, rectMax, true);
 
         if (m_mode == Mode::Rotate) {
-            drawSphere(frame, pivot, screenPivot, dl);
+            const auto rings = drawSphere(frame, pivot, screenPivot, dl, inImage);
             dl->PopClipRect();
-            return handleRotation(frame, selected, tool, pivot, screenPivot, inImage);
+            return handleRotation(frame, selected, tool, pivot, screenPivot,
+                                  rings, inImage);
         }
 
         if (m_mode == Mode::Scale) {
@@ -107,12 +109,23 @@ public:
 
 private:
     static constexpr float SphereRadius = 72.0f;
+    static constexpr float RotationMajorRadius = SphereRadius * 0.94f;
+    static constexpr float RotationMinorRadius = SphereRadius * 0.30f;
+    static constexpr float RotationHitWidth = 8.0f;
 
     struct Axis {
         bool available = false;
         ImVec2 direction = ImVec2(0, 0);
         double unitsPerPixel = 0;
         float screenLength = 0.0f; // foreshortened projection of fixed world length
+    };
+
+    struct RotationRing {
+        bool available = false;
+        ImVec2 majorDirection = ImVec2(0, 0);
+        ImVec2 minorDirection = ImVec2(0, 0);
+        std::array<ImVec2, 65> points{};
+        float mouseDistance = std::numeric_limits<float>::infinity();
     };
 
     std::array<Axis, 3> drawAxes(GLRenderingFrame& frame, const Vec3d& pivot,
@@ -283,45 +296,116 @@ private:
         return true;
     }
 
-    void drawSphere(GLRenderingFrame& frame, const Vec3d& worldPivot,
-                    const ImVec2& pivot, ImDrawList* dl)
+    static float distanceToSegment(const ImVec2& point, const ImVec2& a,
+                                   const ImVec2& b)
+    {
+        const float vx = b.x - a.x;
+        const float vy = b.y - a.y;
+        const float lengthSquared = vx * vx + vy * vy;
+        if (lengthSquared <= 1.0e-8f)
+            return std::hypot(point.x - a.x, point.y - a.y);
+        const float t = std::clamp(
+            ((point.x - a.x) * vx + (point.y - a.y) * vy) / lengthSquared,
+            0.0f, 1.0f);
+        return std::hypot(point.x - (a.x + t * vx),
+                          point.y - (a.y + t * vy));
+    }
+
+    std::array<RotationRing, 3> drawSphere(
+        GLRenderingFrame& frame, const Vec3d& worldPivot,
+        const ImVec2& pivot, ImDrawList* dl, bool inImage)
     {
         dl->AddCircleFilled(pivot, SphereRadius,
                             IM_COL32(75, 95, 110, 40), 64);
-        dl->AddCircle(pivot, SphereRadius, IM_COL32(225, 230, 235, 225), 64, 2.0f);
+        dl->AddCircle(pivot, SphereRadius,
+                      IM_COL32(225, 230, 235, 225), 64, 2.0f);
+
+        std::array<RotationRing, 3> rings{};
+        const ImVec2 mouse = ImGui::GetMousePos();
+        int hoveredAxis = -1;
+        float closest = RotationHitWidth;
+
+        for (int axis = 0; axis < 3; ++axis) {
+            ImVec2 projectedDirection;
+            double unitsPerPixel = 0.0;
+            if (!frame.projectWorldAxis(worldPivot, axis, projectedDirection,
+                                        unitsPerPixel))
+                continue;
+
+            auto& ring = rings[axis];
+            ring.available = true;
+            ring.majorDirection = ImVec2(-projectedDirection.y,
+                                          projectedDirection.x);
+            ring.minorDirection = projectedDirection;
+
+            // Elliptic projected great-circle outlines: each is a different
+            // WORLD axis of the sphere, never an eye-plane-crossing endpoint.
+            for (int j = 0; j <= 64; ++j) {
+                const float theta = float(6.2831853071795864769 * j / 64.0);
+                const float major = std::cos(theta) * RotationMajorRadius;
+                const float minor = std::sin(theta) * RotationMinorRadius;
+                ring.points[j] = ImVec2(
+                    pivot.x + ring.majorDirection.x * major +
+                              ring.minorDirection.x * minor,
+                    pivot.y + ring.majorDirection.y * major +
+                              ring.minorDirection.y * minor);
+                if (j > 0)
+                    ring.mouseDistance = std::min(
+                        ring.mouseDistance,
+                        distanceToSegment(mouse, ring.points[j - 1],
+                                          ring.points[j]));
+            }
+            if (!m_dragging && inImage && ring.mouseDistance <= closest) {
+                closest = ring.mouseDistance;
+                hoveredAxis = axis;
+            }
+        }
 
         const std::array<ImU32, 3> colors{
             IM_COL32(238, 80, 70, 225), IM_COL32(75, 220, 116, 225),
             IM_COL32(70, 143, 245, 225)
         };
-        const Vec3d center = worldPivot;
+        const std::array<const char*, 3> names{"X", "Y", "Z"};
         for (int axis = 0; axis < 3; ++axis) {
-            ImVec2 projectedDirection;
-            double unitsPerPixel = 0.0;
-            if (!frame.projectWorldAxis(center, axis, projectedDirection,
-                                        unitsPerPixel))
-                continue;
-            // Elliptic projected great-circle outlines: each is a different
-            // WORLD axis of the sphere, never an eye-plane-crossing endpoint.
-            const float ux = projectedDirection.x;
-            const float uy = projectedDirection.y;
-            std::array<ImVec2, 65> polyline{};
-            for (int j = 0; j <= 64; ++j) {
-                const float theta = float(6.2831853071795864769 * j / 64.0);
-                const float major = std::cos(theta) * SphereRadius * 0.94f;
-                const float minor = std::sin(theta) * SphereRadius * 0.30f;
-                polyline[j] = ImVec2(pivot.x - uy * major + ux * minor,
-                                     pivot.y + ux * major + uy * minor);
-            }
-            dl->AddPolyline(polyline.data(), int(polyline.size()), colors[axis],
-                            ImDrawFlags_None, m_dragging && m_axis == axis ? 3.5f : 2.0f);
+            const auto& ring = rings[axis];
+            if (!ring.available) continue;
+            const bool active = m_dragging && m_axis == axis;
+            const bool hovered = !m_dragging && hoveredAxis == axis;
+            if (active || hovered)
+                dl->AddPolyline(ring.points.data(), int(ring.points.size()),
+                                IM_COL32(255, 255, 255, 245),
+                                ImDrawFlags_None, 6.0f);
+            dl->AddPolyline(ring.points.data(), int(ring.points.size()),
+                            colors[axis], ImDrawFlags_None,
+                            active || hovered ? 3.5f : 2.0f);
         }
+        if (hoveredAxis >= 0)
+            ImGui::SetTooltip("Rotate around %s: drag the ring",
+                              names[hoveredAxis]);
+
         dl->AddCircleFilled(pivot, 3.0f, IM_COL32(240, 240, 240, 240));
+        return rings;
+    }
+
+    static double rotationRingAngle(const ImVec2& mouse,
+                                    const ImVec2& pivot,
+                                    const RotationRing& ring)
+    {
+        const float dx = mouse.x - pivot.x;
+        const float dy = mouse.y - pivot.y;
+        const double major =
+            (dx * ring.majorDirection.x + dy * ring.majorDirection.y) /
+            RotationMajorRadius;
+        const double minor =
+            (dx * ring.minorDirection.x + dy * ring.minorDirection.y) /
+            RotationMinorRadius;
+        return std::atan2(minor, major);
     }
 
     bool handleRotation(GLRenderingFrame& frame, BaseVisualModel* selected,
                         VisualTool* tool, const Vec3d& pivot,
-                        const ImVec2& screenPivot, bool inImage)
+                        const ImVec2& screenPivot,
+                        const std::array<RotationRing, 3>& rings, bool inImage)
     {
         if (m_dragging) {
             if (cancelRequested()) { finish(false); return true; }
@@ -331,11 +415,10 @@ private:
             const double dx = mouse.x - m_startMouse.x;
             const double dy = mouse.y - m_startMouse.y;
             if (m_axis >= 0) {
-                const double start = std::atan2(m_startMouse.y - screenPivot.y,
-                                                 m_startMouse.x - screenPivot.x);
-                const double now = std::atan2(mouse.y - screenPivot.y,
-                                               mouse.x - screenPivot.x);
-                const double angle = std::remainder(now - start, 6.2831853071795864769);
+                const double now = rotationRingAngle(
+                    mouse, screenPivot, m_activeRotationRing);
+                const double angle = std::remainder(
+                    now - m_startRotationAngle, 6.2831853071795864769);
                 Vec3d axis(0, 0, 0);
                 axis[m_axis] = 1.0;
                 m_tool->previewRotation(axis, angle);
@@ -355,14 +438,31 @@ private:
 
         const ImVec2 mouse = ImGui::GetMousePos();
         const float dx = mouse.x - screenPivot.x, dy = mouse.y - screenPivot.y;
-        if (dx*dx + dy*dy > SphereRadius*SphereRadius || !tool->beginTransform(Mode::Rotate))
+        if (dx*dx + dy*dy > SphereRadius*SphereRadius)
             return false;
+
+        int hitAxis = -1;
+        float closest = RotationHitWidth;
+        for (int axis = 0; axis < 3; ++axis) {
+            if (rings[axis].available &&
+                rings[axis].mouseDistance <= closest) {
+                closest = rings[axis].mouseDistance;
+                hitAxis = axis;
+            }
+        }
+        if (!tool->beginTransform(Mode::Rotate)) return false;
+
         m_dragging = true;
         m_model = selected;
         m_tool = tool;
-        m_axis = -1;  // free arcball by default
+        m_axis = hitAxis; // an axis ring, or free arcball inside the sphere
         m_startMouse = mouse;
         m_initialPivot = pivot;
+        if (hitAxis >= 0) {
+            m_activeRotationRing = rings[hitAxis];
+            m_startRotationAngle = rotationRingAngle(
+                mouse, screenPivot, m_activeRotationRing);
+        }
         return true;
     }
 
@@ -501,6 +601,8 @@ private:
     ImVec2 m_startMouse = ImVec2(0, 0);
     ImVec2 m_dragDirection = ImVec2(0, 0);
     double m_unitsPerPixel = 0;
+    RotationRing m_activeRotationRing;
+    double m_startRotationAngle = 0.0;
     Vec3d m_previewedTranslation = Vec3d(0, 0, 0);
     BaseVisualModel* m_undoModel = nullptr; // non-owning; always liveness-checked
     Vec3d m_undoTranslation = Vec3d(0, 0, 0);

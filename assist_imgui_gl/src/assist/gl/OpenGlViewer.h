@@ -20,8 +20,8 @@ class OpenGlViewer : public visual::BaseCustomGUI {
 public:
     OpenGlViewer()
     : m_menu(this) {
-        // The default interaction exists, but has NO active gizmo until
-        // Ctrl+T/R/S (or a mode button) explicitly enables a transform.
+        // Move Object is ready from the first selection; Ctrl+T/R/S and the
+        // mode buttons can then switch away from the default translation.
         // A user-selected SofaSpring replaces it normally.
         m_local_interaction = std::make_shared<MoveObjectInteraction>();
         m_opengl.setInteraction(m_local_interaction.get());
@@ -87,10 +87,17 @@ public:
             }
         }
 
-        // Move Object is the initial (inactive) Interaction. Ctrl+T/R/S
-        // activates a mode only for this viewer. Choosing SofaSpring/another
-        // interaction suspends the gizmo and leaves its own controls intact.
+        // A newly selected object starts in translation mode. Afterwards
+        // Ctrl+T/R/S changes the mode only for this viewer. Choosing
+        // SofaSpring/another interaction suspends the gizmo and leaves its
+        // own controls intact.
         auto* move = dynamic_cast<MoveObjectInteraction*>(getInteraction());
+        auto* selected = GLContext::getGlContext()->selectedModel();
+        if (selected != m_lastTransformSelection) {
+            m_lastTransformSelection = selected;
+            if (selected && move && !m_translateGizmo.dragging())
+                move->setMode(VisualTool::Mode::Translate);
+        }
         if (move && !m_translateGizmo.dragging()) {
             const auto& io = ImGui::GetIO();
             const auto origin = m_opengl.imageRectOrigin();
@@ -304,6 +311,7 @@ private:
     GLRenderingFrame m_opengl;
     GLMenu m_menu;
     TranslateGizmo m_translateGizmo;
+    BaseVisualModel* m_lastTransformSelection = nullptr; // comparison only
 
     std::shared_ptr<BaseCamera> m_absoluteCamera; // Preserves orbit when switching views
     std::shared_ptr<BaseCamera> m_local_camera; // factory-created camera owner

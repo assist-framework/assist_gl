@@ -25,7 +25,7 @@ public:
     }
 
 private:
-    Mode m_mode = Mode::None;
+    Mode m_mode = Mode::Translate;
 };
 
 } // namespace assist::gl
