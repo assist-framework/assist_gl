@@ -83,14 +83,10 @@ void drawCategoryNode(const CategoryNode& node,
     if (node.children.empty()) {
         ImGui::TextUnformatted(node.label.c_str());
     } else {
-        ImGuiTreeNodeFlags treeFlags = ImGuiTreeNodeFlags_SpanAvailWidth;
-        // ASSIST is the primary registry: keep its complete hierarchy open.
-        // SOFA remains compact except for its visual-model family.
-        if (node.path == "ASSIST" ||
-            node.path.compare(0, 7, "ASSIST/") == 0 ||
-            node.path.find('/') == std::string::npos ||
-            node.path == "SOFA/Visual")
-            treeFlags |= ImGuiTreeNodeFlags_DefaultOpen;
+        // Expand every registry hierarchy by default, including all SOFA
+        // descendants. This changes disclosure state only, never the flags.
+        constexpr ImGuiTreeNodeFlags treeFlags =
+            ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_DefaultOpen;
         const bool open = ImGui::TreeNodeEx(
             "##category", treeFlags,
             "%s", node.label.c_str());
@@ -257,7 +253,7 @@ void RenderingMenu::draw_menu()
             if (!entry.menu.section.empty()) {
                 ImGui::PushID(entry.data);
                 open = beginBluePreviewSection(
-                    "##DisplaySection", entry.menu.section.c_str());
+                    "##DisplaySection", entry.menu.section.c_str(), true);
             }
             if (open) {
                 GLMainMenuFactory::invoke(entry.data);
@@ -279,7 +275,7 @@ void RenderingMenu::draw_menu()
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("Display")) {
-            if (beginBluePreviewSection("##SceneSection", "Scene")) {
+            if (beginBluePreviewSection("##SceneSection", "Scene", true)) {
                 drawSceneSettings(frame, general);
                 ImGui::TreePop();
             }
