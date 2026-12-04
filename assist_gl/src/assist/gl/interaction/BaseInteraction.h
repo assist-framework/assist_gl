@@ -15,6 +15,15 @@ namespace assist::gl {
 
 class GLContext;
 
+// Optional capability: use the rendered view, not ambient OpenGL/UI matrices.
+class ViewportInteraction {
+public:
+    virtual ~ViewportInteraction() = default;
+    virtual void setInteractionView(const double * view, const double * projection,
+                                    const int * viewport) = 0;
+    virtual void drawInView() = 0;
+};
+
 class BaseInteraction  {
     friend class InteractionFactory;
 public:

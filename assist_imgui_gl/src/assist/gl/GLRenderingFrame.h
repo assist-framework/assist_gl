@@ -321,6 +321,13 @@ public:
             GLContext::getGlContext()->getBBox());
         m_visual_flags.get<LightFlags>()->postDraw(GLContext::getGlContext()->getBBox());
 
+        if (auto * tool = dynamic_cast<ViewportInteraction *>(m_interaction)) {
+            const auto size = ImGui::GetWindowSize();
+            const int viewport[4] = {0,0,int(size.x),int(size.y)};
+            tool->setInteractionView(m_modelview,m_projection,viewport);
+            tool->drawInView();
+        }
+
         // Derive the outline from PASS 1's saved, depth-tested picking IDs.
         // A second GLContext::draw() was replaying shaders, textures and
         // renderer-side state on selection, corrupting the next color pass.
@@ -475,6 +482,7 @@ public:
 
     void setInteraction(BaseInteraction *c)
     {
+        if (c != m_interaction) m_interactionLeftDrag = false;
         m_interaction = c;
     }
 
@@ -494,9 +502,11 @@ public:
             return;
 
         if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl) ||
-            ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
-            if (m_interaction)
+            ImGui::IsKeyDown(ImGuiKey_RightCtrl)) {
+            if (m_interaction) {
+                m_interactionLeftDrag = true;
                 m_interaction->mouseLeftPressed(x, y);
+            }
         }
         else {
             if (m_camera)
@@ -555,8 +565,7 @@ public:
 
     void mouseLeftReleased()
     {
-        if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl) ||
-            ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
+        if (m_interactionLeftDrag) {
             if (m_interaction)
                 m_interaction->mouseLeftReleased();
         }
@@ -564,6 +573,7 @@ public:
             if (m_camera)
                 m_camera->mouseLeftReleased();
         }
+        m_interactionLeftDrag = false;
     }
 
     void mouseRightReleased()
@@ -595,8 +605,8 @@ public:
 
     void mouseMoveEvent(int x, int y)
     {
-        if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl) ||
-            ImGui::IsKeyDown(ImGuiKey_LeftCtrl)) {
+        if (m_interactionLeftDrag || ImGui::IsKeyDown(ImGuiKey_LeftCtrl) ||
+            ImGui::IsKeyDown(ImGuiKey_RightCtrl)) {
             if (m_interaction)
                 m_interaction->mouseMoveEvent(x, y);
         }
@@ -821,6 +831,7 @@ private:
 
     BaseCamera *m_camera;
     BaseInteraction *m_interaction;
+    bool m_interactionLeftDrag = false;
 
     Vec2d m_viewportSize;
 
