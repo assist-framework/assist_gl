@@ -157,6 +157,20 @@ void collectModelCategories(ModelDisplayFlags* flags,
     }
 }
 
+void collectGeneralCategories(GeneralFlags* flags,
+                              RenderingCategoryRegistry::Controls& controls)
+{
+    // Keep the global rendering switch available next to the geometry
+    // categories.  It remains the same parameter as Display > Wireframe, so
+    // the two controls can never diverge.
+    controls.push_back({
+        "ASSIST/Geometry/Wireframe",
+        false,
+        [flags]() { return flags->d_WIREFRAME.getValue(); },
+        [flags](bool value) { flags->d_WIREFRAME.setValue(value); }
+    });
+}
+
 template<class F>
 void editLight(LightFlags *flag, unsigned i, F &&fn)
 {
@@ -726,6 +740,8 @@ static void initPlugin(void)
 {
     RenderingCategoryRegistry::add<gl::ModelDisplayFlags>(
         &collectModelCategories);
+    RenderingCategoryRegistry::add<gl::GeneralFlags>(
+        &collectGeneralCategories);
     RenderingMenuRegistry::add<gl::GeneralFlags>(
         "Display", "General", 0, &menu_general);
     RenderingMenuRegistry::add<gl::LightFlags>(
