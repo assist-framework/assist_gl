@@ -91,16 +91,20 @@ void drawCategoryNode(const CategoryNode& node,
             "##category", treeFlags,
             "%s", node.label.c_str());
         if (open) {
-            // Visual is the principal control in both registries.  Draw it
-            // before diagnostics and simulation internals.
+            // Keep the principal controls together at the top of ASSIST.
             const bool visualFirst = node.path == "ASSIST" ||
                                      node.path == "SOFA";
             const auto visual = visualFirst
                 ? node.children.find("Visual") : node.children.end();
             if (visual != node.children.end())
                 drawCategoryNode(visual->second, controls);
+            const auto wireframe = node.path == "ASSIST"
+                ? node.children.find("Wireframe") : node.children.end();
+            if (wireframe != node.children.end())
+                drawCategoryNode(wireframe->second, controls);
             for (const auto& child : node.children)
-                if (child.first != "Visual" || !visualFirst)
+                if ((child.first != "Visual" || !visualFirst) &&
+                    (child.first != "Wireframe" || node.path != "ASSIST"))
                     drawCategoryNode(child.second, controls);
             ImGui::TreePop();
         }
@@ -164,7 +168,7 @@ void collectGeneralCategories(GeneralFlags* flags,
     // categories.  It remains the same parameter as Display > Wireframe, so
     // the two controls can never diverge.
     controls.push_back({
-        "ASSIST/Geometry/Wireframe",
+        "ASSIST/Wireframe",
         false,
         [flags]() { return flags->d_WIREFRAME.getValue(); },
         [flags](bool value) { flags->d_WIREFRAME.setValue(value); }

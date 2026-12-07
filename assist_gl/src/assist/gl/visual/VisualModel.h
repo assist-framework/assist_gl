@@ -25,6 +25,7 @@ public:
 private:
     bool m_selected = false;
     std::vector<VisualCategory> m_displayCategories;
+    std::vector<VisualCategory> m_requiredDisplayCategories;
 
 public:
     BaseVisualModel()
@@ -44,7 +45,7 @@ public:
 
     // Plugins may call this in their visual-model constructors.
     // Duplicate names create only one checkbox, even across plugins.
-    void addDisplayCategory(std::string name, bool enabledByDefault = true) {
+    void registerDisplayCategory(std::string name, bool enabledByDefault = true) {
         if (name.empty()) return;
         for (auto& category : m_displayCategories) {
             if (category.name == name) {
@@ -54,6 +55,16 @@ public:
             }
         }
         m_displayCategories.push_back(VisualCategory{std::move(name), enabledByDefault});
+    }
+
+    // A renderer may draw several independent overlays. Register each menu
+    // control without requiring all of them to be enabled at once.
+    void addDisplayCategory(std::string name, bool enabledByDefault = true) {
+        if (name.empty()) return;
+        registerDisplayCategory(name, enabledByDefault);
+        for (const auto& category : m_requiredDisplayCategories)
+            if (category.name == name) return;
+        m_requiredDisplayCategories.push_back(VisualCategory{std::move(name), enabledByDefault});
     }
 
     const std::vector<VisualCategory>& displayCategories() const {
@@ -69,7 +80,7 @@ public:
     bool isDrawEnabled(VisualFlags* flags) const {
         if (!d_show.getValue()) return false;
         auto* categories = flags->get<ModelDisplayFlags>();
-        if (!categories->permits(displayCategories())) return false;
+        if (!categories->permits(m_requiredDisplayCategories)) return false;
         const std::string name = getDisplayCategory();
         if (!name.empty())
             return categories->isEnabled(VisualCategory{name, true});
