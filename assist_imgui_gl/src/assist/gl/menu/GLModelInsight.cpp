@@ -1,6 +1,7 @@
 #include <assist/gl/menu/GLModelInsight.h>
 #include <assist/gl/GLMenu.h>
 #include <assist/gl/GLContext.h>
+#include <assist/gl/OpenGlViewer.h>
 #include <assist/gl/visual/OpenglFactory.h>
 #include <assist/visual/window/MainWindow.h>
 #include <assist/visual/inspector/InspectorTabs.h>
@@ -219,6 +220,16 @@ static bool containsPickedVisual(const visual::ImGuiHierarchyNode& node,
         if (child && containsPickedVisual(*child, picked)) return true;
     }
     return false;
+}
+
+// The Selection tree belongs to this OpenGL viewport. Compute-only roots and
+// overlays disabled in this viewer belong in the graph editor or their own
+// specialized viewport, not beside the rendered SOFA scene. Check only the
+// root here: traversing the entire SOFA hierarchy on every ImGui frame is
+// unnecessary and can be costly for large scenes.
+static bool hasVisibleVisual(BaseVisualModel* visual, VisualFlags* flags)
+{
+    return visual && flags && !visual->isEmpty() && visual->isDrawEnabled(flags);
 }
 
 void GLModelInsight::draw_menu()
@@ -505,8 +516,13 @@ void GLModelInsight::showNavigation()
         ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, 20.0f);
 
         if (auto * root = core::RootContext::getRootContext()) {
-            for (auto* node : root->getNodes())
-                showObject(GLHierarchyAdapter(node), filter);
+            auto* viewer=getGLViewer();
+            auto* flags=viewer ? viewer->getFrame()->getVisualFlags() : nullptr;
+            for (auto* node : root->getNodes()) {
+                auto* visual=node ? to_gl(node) : nullptr;
+                if (!filter.empty() || hasVisibleVisual(visual, flags))
+                    showObject(GLHierarchyAdapter(node), filter);
+            }
         }
 
         ImGui::EndTable();

@@ -34,8 +34,12 @@ public:
 //        m_background = back;
 //    }
 
+    // Specialized viewers may replace the general-purpose Open/Rendering menu
+    // while retaining the same camera, picking and OpenGL rendering path.
+    virtual ImVec2 drawViewerControls() { return m_menu.do_split_menu_draw(); }
+
     void draw(visual::MainWindow * /*mw*/) override {
-        auto view_size = m_menu.do_split_menu_draw();
+        auto view_size = drawViewerControls();
 
         m_viewportTopLeft = ImGui::GetCursorScreenPos();
 
