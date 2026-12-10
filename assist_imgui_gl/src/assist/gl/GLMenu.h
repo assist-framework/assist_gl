@@ -66,6 +66,7 @@ class GLMenu : public core::ParamsContainer {
 public:
 
     core::Params<float> d_menuWidth;
+    core::Params<bool> d_menuVisible;
 
     GLMenu(OpenGlViewer * f);
 
@@ -75,6 +76,22 @@ public:
 
     ImVec2 do_split_menu_draw() {
         auto size_avail = ImGui::GetContentRegionAvail();
+        if (!d_menuVisible.getValue()) {
+            const float collapsedWidth = ImGui::GetFrameHeight();
+            ImGui::BeginChild("SelectionCollapsed", ImVec2(collapsedWidth, 0), false,
+                              ImGuiWindowFlags_NoScrollbar |
+                              ImGuiWindowFlags_NoScrollWithMouse);
+            if (ImGui::ArrowButton("##ShowOpenGLMenu", ImGuiDir_Right))
+                d_menuVisible.setValue(true);
+            if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
+                ImGui::SetTooltip("Show OpenGL controls");
+            ImGui::EndChild();
+            ImGui::SameLine();
+            const float rightPaneWidth = std::max(
+                1.0f, size_avail.x - collapsedWidth - ImGui::GetStyle().ItemSpacing.x);
+            return ImVec2(rightPaneWidth, size_avail.y);
+        }
+
         float rightPaneWidth = size_avail.x-d_menuWidth.getValue();
 
         float menuW = d_menuWidth.getValue();
@@ -84,6 +101,14 @@ public:
 
         ImGui::BeginChild("Selection", ImVec2(menuW, 0), false);
         if (d_menuWidth.getValue()>MINIMUM_SPLITTER_WIDTH) {
+            ImGui::SetCursorPosX(std::max(
+                ImGui::GetCursorPosX(),
+                ImGui::GetWindowContentRegionMax().x - ImGui::GetFrameHeight()));
+            if (ImGui::ArrowButton("##HideOpenGLMenu", ImGuiDir_Left))
+                d_menuVisible.setValue(false);
+            if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
+                ImGui::SetTooltip("Hide OpenGL controls");
+            ImGui::Separator();
             draw_menu();
         }
 

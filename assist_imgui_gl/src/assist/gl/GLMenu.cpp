@@ -49,6 +49,7 @@ int GLMenu::addMenu(size_t id, std::function<BaseMenuGL::SPtr()> f) {
 
 GLMenu::GLMenu(OpenGlViewer *f)
 : d_menuWidth(_init(460.0f,"menu_width","menu width"))
+, d_menuVisible(_init(true,"menu_visible","Show the OpenGL side menu"))
 // , m_rendering_factor(1.0)
 , m_frame(f)
 {
