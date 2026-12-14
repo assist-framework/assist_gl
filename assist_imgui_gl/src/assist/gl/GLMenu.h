@@ -38,8 +38,8 @@ inline bool beginBluePreviewSection(const char* id, const char* label,
         // As with ImGui's collapsing-header close button, allow a trailing
         // action without adding a separate row or overlapping the label.
         flags |= ImGuiTreeNodeFlags_AllowOverlap |
-                 ImGuiTreeNodeFlags_ClipLabelForTrailingButton |
                  ImGuiTreeNodeFlags_NoTreePushOnOpen;
+        flags |= ImGuiTreeNodeFlags_ClipLabelForTrailingButton;
         *collapsePanel = false;
     }
     const bool open = ImGui::TreeNodeEx(id, flags, "%s", label);
