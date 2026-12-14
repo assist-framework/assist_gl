@@ -2,6 +2,7 @@
 #include <assist/gl/GLContext.h>
 #include <assist/visual/imgui.h>
 #include <assist/visual/Utils.h>
+#include <assist/visual/PanelTabBar.h>
 
 #include <typeindex>
 
@@ -103,7 +104,11 @@ void GLMenu::ShowMenu() {
         if (selected) m_focusSelectedTab = true;
     }
 
-    ImGui::BeginTabBar("GLViewMenuBar", ImGuiTabBarFlags_Reorderable);
+    bool collapse = false;
+    const bool open = visual::beginPanelTabBar("GLViewMenuBar", ImGuiTabBarFlags_Reorderable,
+                                              collapse, "Hide OpenGL controls");
+    if (collapse) d_menuVisible.setValue(false);
+    if (!open) return;
     for (auto it=m_menu.cbegin();it!=m_menu.cend();it++) {
         // Camera and interaction selectors are part of Rendering now.  Keep
         // the registered menu object alive for its state, but do not expose a

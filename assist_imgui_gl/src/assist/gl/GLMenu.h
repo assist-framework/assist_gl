@@ -23,7 +23,8 @@ class BaseVisualModel;
 // camera/interaction parameter previews.  Keeping it here prevents the same
 // blue header from slowly diverging between menus.
 inline bool beginBluePreviewSection(const char* id, const char* label,
-                                    bool defaultOpen = false) {
+                                    bool defaultOpen = false,
+                                    bool* collapsePanel = nullptr) {
     ImGui::PushStyleColor(ImGuiCol_Header,
         ImVec4(0.10f, 0.32f, 0.62f, 0.90f));
     ImGui::PushStyleColor(ImGuiCol_HeaderHovered,
@@ -33,8 +34,30 @@ inline bool beginBluePreviewSection(const char* id, const char* label,
     ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_Framed |
                                ImGuiTreeNodeFlags_SpanAvailWidth;
     if (defaultOpen) flags |= ImGuiTreeNodeFlags_DefaultOpen;
+    if (collapsePanel) {
+        // As with ImGui's collapsing-header close button, allow a trailing
+        // action without adding a separate row or overlapping the label.
+        flags |= ImGuiTreeNodeFlags_AllowOverlap |
+                 ImGuiTreeNodeFlags_ClipLabelForTrailingButton |
+                 ImGuiTreeNodeFlags_NoTreePushOnOpen;
+        *collapsePanel = false;
+    }
     const bool open = ImGui::TreeNodeEx(id, flags, "%s", label);
     ImGui::PopStyleColor(3);
+    if (collapsePanel) {
+        const ImVec2 headerMin = ImGui::GetItemRectMin();
+        const ImVec2 headerMax = ImGui::GetItemRectMax();
+        const ImVec2 contentPos = ImGui::GetCursorScreenPos();
+        ImGui::SetCursorScreenPos(ImVec2(
+            std::max(headerMin.x, headerMax.x - ImGui::GetFrameHeight()), headerMin.y));
+        ImGui::PushID(id);
+        *collapsePanel = ImGui::ArrowButton("##CollapsePanel", ImGuiDir_Left);
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
+            ImGui::SetTooltip("Hide controls");
+        ImGui::PopID();
+        ImGui::SetCursorScreenPos(contentPos);
+        if (open) ImGui::TreePush(id);
+    }
     return open;
 }
 
@@ -101,14 +124,6 @@ public:
 
         ImGui::BeginChild("Selection", ImVec2(menuW, 0), false);
         if (d_menuWidth.getValue()>MINIMUM_SPLITTER_WIDTH) {
-            ImGui::SetCursorPosX(std::max(
-                ImGui::GetCursorPosX(),
-                ImGui::GetWindowContentRegionMax().x - ImGui::GetFrameHeight()));
-            if (ImGui::ArrowButton("##HideOpenGLMenu", ImGuiDir_Left))
-                d_menuVisible.setValue(false);
-            if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
-                ImGui::SetTooltip("Hide OpenGL controls");
-            ImGui::Separator();
             draw_menu();
         }
 
