@@ -10,6 +10,7 @@
 #include <assist/gl/interaction/TranslateGizmo.h>
 #include <assist/gl/interaction/TransformInteraction.h>
 #include <algorithm>
+#include <functional>
 #include <vector>
 
 //#define RENDER_BUFFER
@@ -37,6 +38,12 @@ public:
     // Specialized viewers may replace the general-purpose Open/Rendering menu
     // while retaining the same camera, picking and OpenGL rendering path.
     virtual ImVec2 drawViewerControls() { return m_menu.do_split_menu_draw(); }
+
+    // Optional scene-specific overlay. Return true while its gesture owns the
+    // mouse so the camera and regular object gizmo do not move underneath it.
+    void setViewportOverlay(std::function<bool(GLRenderingFrame&)> overlay) {
+        m_viewportOverlay = std::move(overlay);
+    }
 
     void draw(visual::MainWindow * /*mw*/) override {
         auto view_size = drawViewerControls();
@@ -72,6 +79,7 @@ public:
         m_opengl.doDraw();
         m_menu.post_draw_gl();
         m_opengl.postDraw();
+        const bool overlayCapturedMouse = m_viewportOverlay && m_viewportOverlay(m_opengl);
 
         // Ctrl+P cycles through the available scene cameras, then the saved
         // absolute/orbit camera. Scope the shortcut to the active OpenGL view.
@@ -130,14 +138,15 @@ public:
 
         // Draw and interact with the selected object's handles. The mouse is
         // captured for the whole gesture, even after leaving the viewport.
-        const bool toolCapturedMouse = m_translateGizmo.drawAndHandle(m_opengl);
+        const bool toolCapturedMouse = !overlayCapturedMouse &&
+            m_translateGizmo.drawAndHandle(m_opengl);
 
         ImGui::EndChild();
 
         // Reserve the entire Alt+left gesture for picking, including its release.
         if (ImGui::GetIO().KeyAlt && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
             m_selectionGesture = true;
-        if (!m_selectionGesture && !toolCapturedMouse)
+        if (!m_selectionGesture && !toolCapturedMouse && !overlayCapturedMouse)
             handleMouseEvents(ImGui::GetMousePos()-m_viewportTopLeft);
         if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) m_selectionGesture = false;
     }
@@ -314,6 +323,7 @@ private:
     ImVec2 m_viewportTopLeft;
     GLRenderingFrame m_opengl;
     GLMenu m_menu;
+    std::function<bool(GLRenderingFrame&)> m_viewportOverlay;
     TranslateGizmo m_translateGizmo;
     BaseVisualModel* m_lastTransformSelection = nullptr; // comparison only
 
