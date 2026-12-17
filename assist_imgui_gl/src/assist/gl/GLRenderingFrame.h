@@ -616,6 +616,7 @@ public:
         }
     }
 
+    bool isHovered() const { return m_hovered; }
     const ImVec2& imageRectOrigin() const { return m_imageRectOrigin; }
     const ImVec2& imageRectSize() const { return m_imageRectSize; }
 

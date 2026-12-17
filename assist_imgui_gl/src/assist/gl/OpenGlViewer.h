@@ -144,7 +144,8 @@ public:
         ImGui::EndChild();
 
         // Reserve the entire Alt+left gesture for picking, including its release.
-        if (ImGui::GetIO().KeyAlt && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+        if (m_opengl.isHovered() && ImGui::GetIO().KeyAlt &&
+            ImGui::IsMouseClicked(ImGuiMouseButton_Left))
             m_selectionGesture = true;
         if (!m_selectionGesture && !toolCapturedMouse && !overlayCapturedMouse)
             handleMouseEvents(ImGui::GetMousePos()-m_viewportTopLeft);
@@ -152,6 +153,15 @@ public:
     }
 
     void handleMouseEvents(const ImVec2 & mouse_pos) {
+        // ImGui windows can cover the GL image. A gesture belongs to the
+        // viewport only when its press started there; floating controls must
+        // never move the camera or an interaction behind them.
+        const bool overViewport = m_opengl.isHovered();
+        if (overViewport && (ImGui::IsMouseClicked(ImGuiMouseButton_Left) ||
+            ImGui::IsMouseClicked(ImGuiMouseButton_Right) ||
+            ImGui::IsMouseClicked(ImGuiMouseButton_Middle)))
+            m_viewportGesture = true;
+        if (!overViewport && !m_viewportGesture) return;
 //        auto mouse_pos = ImGui::GetMousePos();
 
 //        if (mouse_pos.x<getViewPortTopLeft().x) return;
@@ -182,7 +192,11 @@ public:
         }
 
         float MW = ImGui::GetIO().MouseWheel;
-        if(MW != 0.0) m_opengl.wheelEvent(ImGui::GetIO().MouseWheel);
+        if(overViewport && MW != 0.0) m_opengl.wheelEvent(MW);
+        if (!ImGui::IsMouseDown(ImGuiMouseButton_Left) &&
+            !ImGui::IsMouseDown(ImGuiMouseButton_Right) &&
+            !ImGui::IsMouseDown(ImGuiMouseButton_Middle))
+            m_viewportGesture = false;
     }
 
     const ImVec2 & getViewPortTopLeft() { return m_viewportTopLeft; }
@@ -320,6 +334,7 @@ private:
     }
 
     bool m_selectionGesture = false;
+    bool m_viewportGesture = false;
     ImVec2 m_viewportTopLeft;
     GLRenderingFrame m_opengl;
     GLMenu m_menu;
