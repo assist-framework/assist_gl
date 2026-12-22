@@ -265,7 +265,7 @@ private:
             return true;
         }
 
-        if (!inImage || ImGui::GetIO().KeyAlt ||
+        if (!inImage || ImGui::GetIO().KeyAlt || ImGui::GetIO().KeyCtrl ||
             !ImGui::IsMouseClicked(ImGuiMouseButton_Left)) return false;
         const ImVec2 mouse = ImGui::GetMousePos();
         int hitAxis = -1;
@@ -433,7 +433,7 @@ private:
             }
             return true;
         }
-        if (!inImage || ImGui::GetIO().KeyAlt ||
+        if (!inImage || ImGui::GetIO().KeyAlt || ImGui::GetIO().KeyCtrl ||
             !ImGui::IsMouseClicked(ImGuiMouseButton_Left)) return false;
 
         const ImVec2 mouse = ImGui::GetMousePos();
@@ -527,7 +527,7 @@ private:
             m_tool->previewScale(factor);
             return true;
         }
-        if (!inImage || ImGui::GetIO().KeyAlt ||
+        if (!inImage || ImGui::GetIO().KeyAlt || ImGui::GetIO().KeyCtrl ||
             !ImGui::IsMouseClicked(ImGuiMouseButton_Left)) return false;
         const ImVec2 mouse = ImGui::GetMousePos();
         const float dx = mouse.x - screenPivot.x;

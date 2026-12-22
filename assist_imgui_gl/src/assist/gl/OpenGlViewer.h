@@ -143,8 +143,10 @@ public:
 
         ImGui::EndChild();
 
-        // Reserve the entire Alt+left gesture for picking, including its release.
-        if (m_opengl.isHovered() && ImGui::GetIO().KeyAlt &&
+        // Reserve the entire modified left gesture for picking, including its
+        // release. Ctrl is convenient with Move Object; Alt remains supported.
+        if (m_opengl.isHovered() &&
+            (ImGui::GetIO().KeyAlt || ImGui::GetIO().KeyCtrl) &&
             ImGui::IsMouseClicked(ImGuiMouseButton_Left))
             m_selectionGesture = true;
         if (!m_selectionGesture && !toolCapturedMouse && !overlayCapturedMouse)

@@ -222,16 +222,6 @@ static bool containsPickedVisual(const visual::ImGuiHierarchyNode& node,
     return false;
 }
 
-// The Selection tree belongs to this OpenGL viewport. Compute-only roots and
-// overlays disabled in this viewer belong in the graph editor or their own
-// specialized viewport, not beside the rendered SOFA scene. Check only the
-// root here: traversing the entire SOFA hierarchy on every ImGui frame is
-// unnecessary and can be costly for large scenes.
-static bool hasVisibleVisual(BaseVisualModel* visual, VisualFlags* flags)
-{
-    return visual && flags && !visual->isEmpty() && visual->isDrawEnabled(flags);
-}
-
 void GLModelInsight::draw_menu()
 {
     syncSelectionFromOpenGL();
@@ -504,7 +494,7 @@ void GLModelInsight::navigationOpenInspector(visual::ImGuiHierarchyNode& entry) 
 
 void GLModelInsight::showNavigation()
 {
-    ImGui::TextDisabled("Shift+click: multi-select | Alt+click: pick in view");
+    ImGui::TextDisabled("Shift+click: multi-select | Ctrl/Alt+click: pick in view");
     ImGui::InputText("Filter", m_filter, sizeof(m_filter));
     const std::string filter = visual::to_lower(m_filter);
 
@@ -515,15 +505,14 @@ void GLModelInsight::showNavigation()
         ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthStretch);
         ImGui::TableSetupColumn(nullptr, ImGuiTableColumnFlags_WidthFixed, 20.0f);
 
-        if (auto * root = core::RootContext::getRootContext()) {
-            auto* viewer=getGLViewer();
-            auto* flags=viewer ? viewer->getFrame()->getVisualFlags() : nullptr;
-            for (auto* node : root->getNodes()) {
-                auto* visual=node ? to_gl(node) : nullptr;
-                if (!filter.empty() || hasVisibleVisual(visual, flags))
-                    showObject(GLHierarchyAdapter(node), filter);
-            }
-        }
+        if (auto * root = core::RootContext::getRootContext())
+            // Selection is also the OpenGL inspector: keep every rank-zero
+            // component visible even when its renderer/category is disabled.
+            // Structural and compute-only nodes simply have no eye, while a
+            // rasterizer or another optional renderer remains selectable so
+            // its visual parameters can be edited before it is enabled.
+            for (auto* node : root->getNodes())
+                showObject(GLHierarchyAdapter(node), filter);
 
         ImGui::EndTable();
     }

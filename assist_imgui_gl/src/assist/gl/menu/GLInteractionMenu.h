@@ -267,6 +267,9 @@ public:
                 ImGui::TextDisabled("Ctrl+T / Ctrl+R / Ctrl+S in the OpenGL view");
                 ImGui::Separator();
         }
+        else if (interaction) {
+                ImGui::TextDisabled("Ctrl + left drag in the OpenGL view");
+        }
         if (interaction) for (auto p : interaction->getInteractionParams()) {
                 ImGui::PushID(p);
                 ImGui::BeginChild("##WindodgetChild",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_ResizeY);

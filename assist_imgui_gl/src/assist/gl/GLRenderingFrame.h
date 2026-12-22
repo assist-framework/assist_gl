@@ -399,7 +399,7 @@ public:
         }
 
         if (m_hovered &&
-            ImGui::GetIO().KeyAlt &&
+            (ImGui::GetIO().KeyAlt || ImGui::GetIO().KeyCtrl) &&
             ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
             const auto mouse = ImGui::GetMousePos();
 
